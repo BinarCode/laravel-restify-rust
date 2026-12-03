@@ -1,17 +1,28 @@
 ---
 name: restify-migrate
-description: Converting a Laravel Restify (PHP) application into a Laravel for Rust application that answers every request the same way. Use when asked to migrate, port or convert a Restify PHP API to Rust.
+description: Converting a Laravel Restify (PHP) application into a Laravel for Rust application that answers every request the same way. Use when asked to migrate, port or convert a Restify PHP API to Rust, from the PHP application or from the Rust one.
 ---
 
 # Migrating a Restify PHP application to Rust
 
 The goal: a Rust application whose API answers like the PHP one, proven by replaying what the PHP application answered. Follow the steps in order. Don't skip step 3.
 
-The full guide is `migrating-from-php.md`. After step 2, `.agents/skills/restify-migrate/scripts/docs-path.sh` prints the folder of the guides. Before that, they are in `restify/docs/` of the Restify for Rust repository, https://github.com/BinarCode/laravel-restify-rust.
+**Two applications, side by side.** The PHP application and the new Rust application live in sibling folders. This skill calls them `php-app` and `my-api`: from the PHP application the Rust one is `../my-api`, and from the Rust application the PHP one is `../php-app`. Use the real folder names. Each step says which application its commands run in: `cd` there first. You may start in either one: `php artisan restify:rust-install` puts this skill in the PHP application, and `restify:install` (step 2) puts it in the Rust one.
+
+**Ask the owner only for what a person must decide:** whether to go on after the `--check` list (step 3), which users to record as and on which database (step 4), and whether Rust may answer differently where PHP is wrong (step 9). Do everything else yourself.
+
+**The guides.** The full guide is `migrating-from-php.md`. Once step 2 has added `laravel-restify` to the Rust application's `Cargo.toml`, this script prints the folder of the guides for the installed version:
+
+```bash
+.agents/skills/restify-migrate/scripts/docs-path.sh            # in the Rust application
+.agents/skills/restify-migrate/scripts/docs-path.sh ../my-api  # in the PHP application
+```
+
+Before that, read them in `restify/docs/` of the Restify for Rust repository, https://github.com/BinarCode/laravel-restify-rust.
 
 ## 1. Export the PHP application
 
-In the PHP application, install the package that holds `restify:export` and `restify:record`, as a development dependency. It needs Restify for PHP 10.4.59 or later, and Laravel 12 or 13. Then export:
+**In the PHP application.** The package that holds `restify:export` and `restify:record` is a development dependency. It needs Restify for PHP 10.4.59 or later, and Laravel 12 or 13. Install it, then export. If `composer show binarcode/laravel-restify-rust-migrate` already finds it, skip the `composer require` line.
 
 ```bash
 composer require --dev binarcode/laravel-restify-rust-migrate
@@ -33,7 +44,15 @@ Tell the owner about each one you hit.
 
 ## 2. Create the Rust application
 
-Copy the official starter application. It needs only Git and Rust 1.99 or later:
+**In the folder that holds the PHP application** (`cd ..` from it). Skip this step if the Rust application already exists.
+
+First check what is installed: `cargo --version` (Rust 1.99 or later), `git --version`, `laravel --version` and `npm --version`. If `laravel --version` starts with `Laravel CLI` and `npm` works, create the application in one step:
+
+```bash
+laravel new my-api --rust
+```
+
+Otherwise copy the official starter application, which needs only Git and Rust. Laravel Herd's `laravel` command is an older installer, without `--rust`. If Rust is missing, ask the owner to install it (https://rustup.rs) and stop.
 
 ```bash
 git clone --depth 1 --branch 0.x https://github.com/laravel/rust.git my-api
@@ -42,9 +61,9 @@ rm -rf .git && git init
 cargo run -- key:generate
 ```
 
-`key:generate` creates `.env` from `.env.example` with a new `APP_KEY`. If the new Laravel CLI is installed (`curl -fsSL https://laravel.com/install.sh | sh`, then `laravel --version` starts with `Laravel CLI`), `laravel new my-api --rust` does the same in one step. Laravel Herd's `laravel` command is an older installer: it has no `--rust`.
+`key:generate` creates `.env` from `.env.example` with a new `APP_KEY`.
 
-Add the crate to `Cargo.toml`, with the features the migration uses:
+**From here, in the Rust application** (`my-api`). Add the crate to `Cargo.toml`, with the features the migration uses:
 
 ```toml
 [dependencies]
@@ -69,7 +88,7 @@ Application::configure()
     })
 ```
 
-Then install the skills and the script that finds the guides:
+Then install the skills and the script that finds the guides. It writes them to `.agents/skills` and to `.claude/skills` (for Claude Code's slash commands):
 
 ```bash
 cargo run -- restify:install
@@ -79,6 +98,8 @@ Build output: the starter's `.cargo/config.toml` sets `build-dir` to `~/.cargo/b
 
 ## 3. Check what won't migrate, and tell the owner
 
+**In the Rust application:**
+
 ```bash
 cargo run -- restify:import ../php-app/restify-manifest.json --check
 ```
@@ -87,7 +108,10 @@ Show the owner the whole list, each line with its reason, **before you go on**. 
 
 ## 4. Record what PHP answers
 
-In the PHP application, against a database with real data:
+**In the PHP application.** Ask the owner two things first, and wait for the answers:
+
+- **Which users to record as.** Each `--as` is a user's email or id, such as an admin and an ordinary member. The emails below are examples only.
+- **Which database to record on.** `--allow-writes` sends the writing requests (`POST`, `PUT`, `DELETE`) to the database. Each one is rolled back, but use a **copy** of the database, never production: point the PHP application's `.env` at the copy while recording. If the owner allows no writes, leave out `--allow-writes` and the writing requests.
 
 ```bash
 php artisan restify:record --generate --as=admin@example.com --as=member@example.com
@@ -123,7 +147,7 @@ Any method but `GET` needs `--allow-writes`.
 
 ## 5. Import
 
-Copy the recordings first, so the parity test gets a test for each cassette:
+**In the Rust application.** Copy the recordings first, so the parity test gets a test for each cassette:
 
 ```bash
 cp -r ../php-app/restify-oracle .
@@ -142,19 +166,21 @@ Don't pass `--migrations` when the tests read a copy of the PHP database (step 6
 
 The cassettes were recorded against real rows. The Rust tests must start from the same rows. Put a dump of the PHP database, with its rows, in `restify-oracle/database/schema/<connection>-schema.sql`. Every test then starts from a fresh database built from that file, and what a test writes is rolled back. The file isn't in the application's `database/schema`, so it never ends up in the release binary.
 
-Run these in the PHP application's folder. First make the folder: `mkdir -p <rust-app>/restify-oracle/database/schema`.
+**In the PHP application**, make the dump into the Rust application's folder. First make the folder: `mkdir -p ../my-api/restify-oracle/database/schema`. Then run the tests **in the Rust application**.
 
 | Database | Make the dump | Run the tests with |
 | --- | --- | --- |
-| SQLite | `sqlite3 database/database.sqlite .dump > <rust-app>/restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory:` |
-| PostgreSQL | `pg_dump --no-owner --no-privileges <db> > <rust-app>/restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/<new-empty-db>` |
-| MySQL | `mysqldump --routines --no-tablespaces <db> > <rust-app>/restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/<new-empty-db>` |
+| SQLite | `sqlite3 database/database.sqlite .dump > ../my-api/restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory:` |
+| PostgreSQL | `pg_dump --no-owner --no-privileges <db> > ../my-api/restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/<new-empty-db>` |
+| MySQL | `mysqldump --routines --no-tablespaces <db> > ../my-api/restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/<new-empty-db>` |
 
 Never point the tests at the PHP database itself, only at a new, empty one: Laravel for Rust builds numbered copies next to it and drops their tables. PostgreSQL and MySQL need the `psql` or `mysql` client on the `PATH` to load the dump. In-memory SQLite doesn't need a client. The dump also holds PHP's `migrations` table, so the Rust migrations with the same names, such as `0001_01_01_000000_create_users_table`, are skipped. Delete any other starter migration the dump already covers.
 
 What is proven and what isn't is in `migrating-from-php.md`, "Testing against a copy of the database". Tell the owner.
 
 ## 7. Work through the tasks, one group at a time
+
+**In the Rust application:**
 
 ```bash
 cargo build

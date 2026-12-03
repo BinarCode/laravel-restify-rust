@@ -27,7 +27,7 @@ These guides ship inside the `laravel-restify` crate, so they always match the v
 
 ## For AI coding agents
 
-Run `laravel restify:install` once in an application. It writes a skill to `.agents/skills/building-apis-with-restify` that tells an agent how to work with Restify and where these guides are, and the skill `restify-migrate`, which moves a Restify for PHP application to Rust. Run `laravel restify:list --json` to see what an application serves.
+Run `laravel restify:install` once in an application. It writes a skill to `.agents/skills/building-apis-with-restify` that tells an agent how to work with Restify and where these guides are, and the skill `restify-migrate`, which moves a Restify for PHP application to Rust. It writes the same files to `.claude/skills`, where Claude Code finds them as `/building-apis-with-restify` and `/restify-migrate`. In a PHP application, `php artisan restify:rust-install` writes `restify-migrate` ([Migrating from Restify for PHP](migrating-from-php.md#with-an-ai-coding-agent)). Run `laravel restify:list --json` to see what an application serves.
 
 ## Status
 

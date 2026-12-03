@@ -121,7 +121,7 @@ The guides ship inside the crate, in [`docs/`](documentation.md), so they match 
 [MCP](mcp.md), [OpenAPI](openapi.md), [reference](reference.md), [testing](testing.md),
 [troubleshooting](troubleshooting.md) and [migrating from Restify for PHP](migrating-from-php.md).
 
-For AI coding agents, run `laravel restify:install` in an application once `Restify::new()` is registered in its providers: the command comes with the provider. It writes two skills to `.agents/skills`: one that tells an agent how to work with Restify and where the guides are, and one that moves a Restify for PHP application to Rust.
+For AI coding agents, run `laravel restify:install` in an application once `Restify::new()` is registered in its providers: the command comes with the provider. It writes two skills to `.agents/skills`, and the same files to `.claude/skills` for Claude Code's slash commands: one that tells an agent how to work with Restify and where the guides are, and one that moves a Restify for PHP application to Rust. To start a migration from the PHP application, `php artisan restify:rust-install` from the Composer package `binarcode/laravel-restify-rust-migrate` writes that second skill there.
 
 
 ---
@@ -157,7 +157,7 @@ These guides ship inside the `laravel-restify` crate, so they always match the v
 
 ## For AI coding agents
 
-Run `laravel restify:install` once in an application. It writes a skill to `.agents/skills/building-apis-with-restify` that tells an agent how to work with Restify and where these guides are, and the skill `restify-migrate`, which moves a Restify for PHP application to Rust. Run `laravel restify:list --json` to see what an application serves.
+Run `laravel restify:install` once in an application. It writes a skill to `.agents/skills/building-apis-with-restify` that tells an agent how to work with Restify and where these guides are, and the skill `restify-migrate`, which moves a Restify for PHP application to Rust. It writes the same files to `.claude/skills`, where Claude Code finds them as `/building-apis-with-restify` and `/restify-migrate`. In a PHP application, `php artisan restify:rust-install` writes `restify-migrate` ([Migrating from Restify for PHP](migrating-from-php.md#with-an-ai-coding-agent)). Run `laravel restify:list --json` to see what an application serves.
 
 ## Status
 
@@ -240,7 +240,7 @@ If AI coding agents work on your application, install the Restify skill once, af
 laravel restify:install
 ```
 
-The command writes two skills to `.agents/skills/`, and lists them in your `AGENTS.md` when you have one. `building-apis-with-restify` tells an agent the rules of a repository and where to find these guides for your installed version. `restify-migrate` takes an agent through moving a Restify for PHP application to this one ([Migrating from Restify for PHP](migrating-from-php.md)). Running the command again updates the skill and changes nothing else. Run it again after you upgrade Restify.
+The command writes two skills to `.agents/skills/`, and lists them in your `AGENTS.md` when you have one. It writes the same files to `.claude/skills/`, because Claude Code reads skills only from there, and only skills there become slash commands such as `/restify-migrate`. Other agents read `.agents/skills/`. `building-apis-with-restify` tells an agent the rules of a repository and where to find these guides for your installed version. `restify-migrate` takes an agent through moving a Restify for PHP application to this one ([Migrating from Restify for PHP](migrating-from-php.md)). To start that migration from the PHP application instead, `php artisan restify:rust-install` writes the same skill there. Running the command again updates the skill and changes nothing else. Run it again after you upgrade Restify.
 
 ## Serving a first model
 
@@ -3995,7 +3995,7 @@ An MCP tool returns an error as a tool result with `isError: true`, in the words
 | --- | --- |
 | `laravel restify:list` | Prints each repository, its endpoint and its columns, then its actions and getters |
 | `laravel restify:list --json` | Prints the same as JSON, with the MCP tool names. An action or getter the MCP server doesn't serve, such as one of a repository with no `const MCP`, has no tool: `-` in the table, `null` in the JSON |
-| `laravel restify:install` | Writes the two skills for AI coding agents to `.agents/skills` |
+| `laravel restify:install` | Writes the two skills for AI coding agents to `.agents/skills` and `.claude/skills` |
 | `laravel restify:install --path <dir>` | Writes them to another application directory |
 | `laravel restify:openapi` | Prints the [OpenAPI document](openapi.md) as JSON |
 | `laravel restify:openapi --output <path>` | Writes it to a file |
@@ -4801,6 +4801,7 @@ Sanctum's token lifetime, `config('sanctum.expiration')`, must be a number of mi
 # Migrating from Restify for PHP
 
 - [Introduction](#introduction)
+- [With an AI coding agent](#with-an-ai-coding-agent)
 - [How it works](#how-it-works)
 - [Export the PHP application](#export-the-php-application)
 - [Create the Rust application](#create-the-rust-application)
@@ -4821,7 +4822,18 @@ This guide moves an API built with Restify for PHP to Restify for Rust, so that 
 
 You know you are done when the Rust application replays every recording of what PHP answered, and gets the same answer.
 
-For an AI coding agent, `restify:install` writes the skill `restify-migrate`, which follows this guide step by step.
+## With an AI coding agent
+
+The skill `restify-migrate` takes an agent through this guide step by step, starting in the PHP application. Install the helper package there and write the skill into the application:
+
+```bash
+composer require --dev binarcode/laravel-restify-rust-migrate
+php artisan restify:rust-install
+```
+
+Then tell the agent: "migrate this application to Rust with the restify-migrate skill". In Claude Code you can type `/restify-migrate` instead. The agent exports the application, creates the Rust application next to it, and stops to ask you only what a person must decide: whether to go on after the list of what won't migrate, which users to record as, and which database to record on. Record on a copy of the database, never production.
+
+`restify:rust-install` writes the skill to `.agents/skills/restify-migrate`, which agents share, and the same files to `.claude/skills/restify-migrate`, because Claude Code reads skills only from there and only those become slash commands. It lists the skill in `AGENTS.md` if the application has one, and changes nothing else. Later, `restify:install` writes the same skill into the Rust application.
 
 ## How it works
 
@@ -4909,7 +4921,7 @@ Application::configure()
     })
 ```
 
-Then write the skills for AI coding agents, and the script that prints where these guides are:
+Then write the skills for AI coding agents, and the script that prints where these guides are, to `.agents/skills` and `.claude/skills`:
 
 ```bash
 cargo run -- restify:install

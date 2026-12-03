@@ -92,7 +92,7 @@
     <div class="prose">
       <section>
 <h2 id="for-ai-coding-agents">For AI coding agents <a class="anchor" href="#for-ai-coding-agents" aria-label="Link to For AI coding agents">#</a></h2>
-<p>Run <code class="whole">laravel restify:install</code> once in an application. It writes a skill to <code>.agents/skills/building-apis-with-restify</code> that tells an agent how to work with Restify and where these guides are, and the skill <code class="whole">restify-migrate</code>, which moves a Restify for PHP application to Rust. Run <code>laravel restify:list --json</code> to see what an application serves.</p>
+<p>Run <code class="whole">laravel restify:install</code> once in an application. It writes a skill to <code>.agents/skills/building-apis-with-restify</code> that tells an agent how to work with Restify and where these guides are, and the skill <code class="whole">restify-migrate</code>, which moves a Restify for PHP application to Rust. It writes the same files to <code class="whole">.claude/skills</code>, where Claude Code finds them as <code>/building-apis-with-restify</code> and <code class="whole">/restify-migrate</code>. In a PHP application, <code>php artisan restify:rust-install</code> writes <code class="whole">restify-migrate</code> (<a href="migrating-from-php.html#with-an-ai-coding-agent">Migrating from Restify for PHP</a>). Run <code>laravel restify:list --json</code> to see what an application serves.</p>
       </section>
       <section>
 <h2 id="status">Status <a class="anchor" href="#status" aria-label="Link to Status">#</a></h2>

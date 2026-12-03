@@ -86,6 +86,7 @@
       <h2>On this page</h2>
       <ul>
         <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#with-an-ai-coding-agent">With an AI coding agent</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#export-the-php-application">Export the PHP application</a></li>
         <li><a href="#create-the-rust-application">Create the Rust application</a></li>
@@ -107,7 +108,12 @@
 <h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
 <p>This guide moves an API built with Restify for PHP to Restify for Rust, so that it answers every request the same way, only faster. It is one command plus a list of tasks, not one command alone. The import writes everything it can translate. Everything it can't, such as the body of a policy method, becomes a numbered task in <code class="whole">MIGRATION.md</code>, with a closed stub in the code until the task is done.</p>
 <p>You know you are done when the Rust application replays every recording of what PHP answered, and gets the same answer.</p>
-<p>For an AI coding agent, <code class="whole">restify:install</code> writes the skill <code class="whole">restify-migrate</code>, which follows this guide step by step.</p>
+<h2 id="with-an-ai-coding-agent">With an AI coding agent <a class="anchor" href="#with-an-ai-coding-agent" aria-label="Link to With an AI coding agent">#</a></h2>
+<p>The skill <code class="whole">restify-migrate</code> takes an agent through this guide step by step, starting in the PHP application. Install the helper package there and write the skill into the application:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">composer</span> require <span class="t-c">--dev</span> binarcode/laravel-restify-rust-migrate
+<span class="t-m">php</span> artisan restify:rust-install</code></pre>
+<p>Then tell the agent: "migrate this application to Rust with the restify-migrate skill". In Claude Code you can type <code class="whole">/restify-migrate</code> instead. The agent exports the application, creates the Rust application next to it, and stops to ask you only what a person must decide: whether to go on after the list of what won't migrate, which users to record as, and which database to record on. Record on a copy of the database, never production.</p>
+<p><code class="whole">restify:rust-install</code> writes the skill to <code>.agents/skills/restify-migrate</code>, which agents share, and the same files to <code>.claude/skills/restify-migrate</code>, because Claude Code reads skills only from there and only those become slash commands. It lists the skill in <code class="whole">AGENTS.md</code> if the application has one, and changes nothing else. Later, <code class="whole">restify:install</code> writes the same skill into the Rust application.</p>
 <h2 id="how-it-works">How it works <a class="anchor" href="#how-it-works" aria-label="Link to How it works">#</a></h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Step</th><th scope="col">Where</th><th scope="col">Command</th></tr></thead>
@@ -163,7 +169,7 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
     .with_providers(|providers| {
         providers.add(restify::Restify::new());
     })</code></pre>
-<p>Then write the skills for AI coding agents, and the script that prints where these guides are:</p>
+<p>Then write the skills for AI coding agents, and the script that prints where these guides are, to <code class="whole">.agents/skills</code> and <code class="whole">.claude/skills</code>:</p>
 <pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> run -- restify:install</code></pre>
 <p>Where the build goes: the starter's <code class="whole">.cargo/config.toml</code> sends most of it to <code>~/.cargo/build/laravel-rust</code>, a cache that every Laravel application on the machine shares (the framework's <code class="whole">development.md</code>, "The shared build cache"). Clean one application with <code class="whole">cargo clean --workspace</code>. A plain <code class="whole">cargo clean</code> deletes the shared cache too. To keep the whole build in <code class="whole">target/</code>, delete the <code class="whole">build-dir</code> line.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>

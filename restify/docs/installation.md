@@ -70,7 +70,7 @@ If AI coding agents work on your application, install the Restify skill once, af
 laravel restify:install
 ```
 
-The command writes two skills to `.agents/skills/`, and lists them in your `AGENTS.md` when you have one. `building-apis-with-restify` tells an agent the rules of a repository and where to find these guides for your installed version. `restify-migrate` takes an agent through moving a Restify for PHP application to this one ([Migrating from Restify for PHP](migrating-from-php.md)). Running the command again updates the skill and changes nothing else. Run it again after you upgrade Restify.
+The command writes two skills to `.agents/skills/`, and lists them in your `AGENTS.md` when you have one. It writes the same files to `.claude/skills/`, because Claude Code reads skills only from there, and only skills there become slash commands such as `/restify-migrate`. Other agents read `.agents/skills/`. `building-apis-with-restify` tells an agent the rules of a repository and where to find these guides for your installed version. `restify-migrate` takes an agent through moving a Restify for PHP application to this one ([Migrating from Restify for PHP](migrating-from-php.md)). To start that migration from the PHP application instead, `php artisan restify:rust-install` writes the same skill there. Running the command again updates the skill and changes nothing else. Run it again after you upgrade Restify.
 
 ## Serving a first model
 

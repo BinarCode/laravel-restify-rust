@@ -109,7 +109,7 @@ That application serves:
 - **Proven against PHP.** 41 recordings of what Restify for PHP answered, 697 requests in all, are replayed against the example application on SQLite, PostgreSQL, MySQL and MariaDB. Every difference that is accepted is listed, with its reason, in [`oracle/divergences.json`](oracle/divergences.json).
 - **Made for AI agents.** `#[derive(Schema)]` turns an input struct, its doc comments and its validation rules into the schema an agent reads. `restify:install` writes skills that teach a coding agent to use Restify.
 - **An OpenAPI 3.1 document** of every endpoint, for API clients and SDK generators.
-- **A way off PHP.** `restify:import` writes a Rust application's Restify code from a PHP application, and lists what is left to do by hand.
+- **A way off PHP.** `restify:import` writes a Rust application's Restify code from a PHP application, and lists what is left to do by hand. With an AI coding agent, it starts with two commands in the PHP application, `composer require --dev binarcode/laravel-restify-rust-migrate` and `php artisan restify:rust-install`, then `/restify-migrate` in Claude Code, or one sentence to any other agent.
 - **Pay only for what you use.** The MCP server and the OpenAPI document are Cargo features, `mcp` and `openapi`, both on by default. Turn them off and their code leaves your binary.
 
 ## Install
@@ -189,7 +189,7 @@ To free the disk space afterwards: `docker volume rm restify-rust-target restify
 - `restify-macros/`: `#[derive(Schema)]`.
 - `example/`: a real Laravel for Rust application, and every test.
 - `oracle/`: the recordings of Restify for PHP.
-- `php/`: the Composer package with `restify:export` and `restify:record`, which a PHP application installs to migrate. Its tests make the recordings. Its `composer.json` is at the root.
+- `php/`: the Composer package with `restify:export`, `restify:record` and `restify:rust-install`, which a PHP application installs to migrate. Its tests make the recordings. Its `composer.json` is at the root.
 - `imported/`: what `restify:import` writes for the PHP test application, checked by `bin/check-import`.
 - `bench/`: the benchmark.
 - `site/`: the website.

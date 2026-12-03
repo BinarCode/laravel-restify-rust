@@ -340,4 +340,6 @@ jobs:
         run: |
           git archive HEAD | tar -t | sort > archive.txt
           cat archive.txt
-          ! grep -v -E '^(composer\.json|LICENSE|php/|php/README\.md|php/src/.*)$' archive.txt
+          ! grep -v -E '^(composer\.json|LICENSE|php/|php/README\.md|php/src/.*|restify/|restify/skills/|restify/skills/restify-migrate/.*)$' archive.txt
+          grep -x -F restify/skills/restify-migrate/SKILL.md archive.txt
+          grep -x -F restify/skills/restify-migrate/scripts/docs-path.sh archive.txt

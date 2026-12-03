@@ -227,7 +227,7 @@
     })</code></pre>
     <h3>Brief your AI coding agent</h3>
     <pre><code tabindex="0" class="language-shell" data-source="docs/installation.md" data-has="laravel restify:install"><span class="t-m">laravel</span> restify:install</code></pre>
-    <p>The command writes two skills into <code>.agents/skills</code> and lists them in <code>AGENTS.md</code>. An agent working in the application then knows how a repository is written, and where the guides for your installed version are.</p>
+    <p>The command writes two skills into <code>.agents/skills</code> and <code>.claude/skills</code> (where Claude Code finds them as slash commands), and lists them in <code>AGENTS.md</code>. An agent working in the application then knows how a repository is written, and where the guides for your installed version are.</p>
     <h3>Write one file per model</h3>
     <p>The file says what clients may send, what a response shows, what is related, and who may do what. This is the comments repository of the example application, <code>src/models/comment.rs</code>: the input that creates a comment, with its validation rules, then the repository’s fields, relationships and <code>authorize</code>.</p>
     <pre class="tall"><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::input(fills = Comment)]</span>
@@ -516,7 +516,7 @@
     <p>BinarCode also make <a href="https://github.com/BinarCode/laravel-restify">Restify for Laravel</a>, the PHP package. The Rust crate has one goal: the same URLs, query parameters, JSON and statuses, so that a team can move an application from PHP to Rust and its frontends, mobile apps and agents keep working unchanged.</p>
     <p>Moving an application takes three steps:</p>
     <ol>
-      <li>In the PHP application, <code>composer require --dev binarcode/laravel-restify-rust-migrate</code>, then <code>php artisan restify:export</code> describes it and <code>php artisan restify:record</code> saves what it really answers.</li>
+      <li>In the PHP application, <code>composer require --dev binarcode/laravel-restify-rust-migrate</code>, then <code>php artisan restify:rust-install</code> writes the <code>restify-migrate</code> skill. An AI coding agent can take it from there: type <code>/restify-migrate</code> in Claude Code, or tell another agent “migrate this application to Rust with the restify-migrate skill”. By hand, <code>php artisan restify:export</code> describes the application and <code>php artisan restify:record</code> saves what it really answers.</li>
       <li>In a new Laravel for Rust application, <code>restify:import</code> writes the models, repositories, fields, filters and routes in Rust, and <code>MIGRATION.md</code>: a numbered task for each part that is code in PHP, such as the body of a policy.</li>
       <li><code>cargo test --test restify_parity</code> replays PHP’s recorded answers and names every difference. When it passes, point the Rust application at the same database: the tokens and the clients keep working. <a href="docs/migrating-from-php.html">The whole guide</a>.</li>
     </ol>

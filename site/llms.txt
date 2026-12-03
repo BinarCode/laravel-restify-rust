@@ -12,18 +12,24 @@ Key facts:
 - Measured against Restify for PHP on one migrated project-tracker application (3 December 2026; the same SQLite data on the same disk, a token on every request, 10 connections; PHP on nginx and php-fpm with opcache): show one record 17,564 requests a second against 1,720 (10.2 times), list of 15 3,593 against 801 (4.5 times), list of 100 with related data 1,425 against 155 (9.2 times), create a record 3,384 against 1,837 (1.8 times), and 125 MiB of memory against 384.
 - Measured against the same endpoints written by hand on the same framework (2 December 2026, Docker Desktop on a Mac): under load the whole server peaked at 31 to 45 MiB of memory in every test, the same as with the hand-written ones; showing or creating one record showed no measurable difference (smaller than the run-to-run noise). In the benchmark's source, the hand-written list, show and create take 135 lines; the Restify repository takes 33 and also serves update, delete, bulk and the MCP tools (both use the same 11-line input struct). There are no measurements against PHP or against other frameworks.
 - Install it with `cargo add laravel-restify` (crates.io, version 0.1). It needs a Laravel for Rust application on `laravel-rust` 0.1 and Rust 1.99 or later. The Composer package a PHP application installs to migrate is `binarcode/laravel-restify-rust-migrate`, on Packagist.
-- For AI coding agents: `laravel restify:install` writes a skill to `.agents/skills/building-apis-with-restify`, and `laravel restify:list --json` lists what an application serves.
+- For AI coding agents: `laravel restify:install` writes a skill to `.agents/skills/building-apis-with-restify` (and the same files to `.claude/skills`, for Claude Code's slash commands), and `laravel restify:list --json` lists what an application serves.
 
 ## Building a new backend
 
 1. Create a Laravel for Rust application: `laravel new my-api --rust`.
 2. Add the crate: `cargo add laravel-restify`. The package is `laravel-restify`; code imports it as `restify`.
 3. Register the provider in `src/app.rs`, inside `.with_providers(..)`: `providers.add(restify::Restify::new());`. Restify's commands come with it.
-4. Run `laravel restify:install`. It writes two skills into `.agents/skills` (`building-apis-with-restify` and `restify-migrate`) and lists them in `AGENTS.md`, so an AI coding agent working in the application knows how a repository is written and where the guides for the installed version are.
+4. Run `laravel restify:install`. It writes two skills into `.agents/skills` (`building-apis-with-restify` and `restify-migrate`), the same files into `.claude/skills` for Claude Code, and lists them in `AGENTS.md`, so an AI coding agent working in the application knows how a repository is written and where the guides for the installed version are.
 5. Write one file per model, such as `src/models/comment.rs`: the input structs with their validation rules (`#[validate(required, min_length(2))]`), and a repository with `fields()` (what a response shows, and what clients may search, filter and sort by), `related()` (the relationships clients may load) and `authorize()` (who may do what). Register it with `Restify::new().repository::<CommentRepository>()`.
 6. No controllers and no routes are written. That one file serves `GET /api/restify/comments` (a page, with `?search=`, `?post_id=`, `?related=user,post`, `?page=`, `?perPage=`), `GET`, `PUT`, `PATCH` and `DELETE /api/restify/comments/{id}`, `POST /api/restify/comments`, the OpenAPI 3.1 document of every endpoint (`laravel restify:openapi`), and, with `const MCP`, the MCP tools `comments-index-tool` and `comments-show-tool` under the same `authorize`. Declared in the same file, it also serves bulk requests, actions and getters, nested routes and file uploads.
 
 The repository above is the example application's `CommentRepository`; [Repositories](docs/repositories.md) lists everything a repository can declare.
+
+## Moving from Restify for PHP
+
+1. In the PHP application: `composer require --dev binarcode/laravel-restify-rust-migrate`, then `php artisan restify:rust-install`, which writes the `restify-migrate` skill into `.agents/skills` and `.claude/skills`. An AI coding agent can take it from there: tell it "migrate this application to Rust with the restify-migrate skill", or type `/restify-migrate` in Claude Code. By hand: `php artisan restify:export` describes the application and `php artisan restify:record` saves what it really answers.
+2. In a new Laravel for Rust application next to it: `laravel restify:import ../php-app/restify-manifest.json` writes the models, repositories, fields, filters and routes, and `MIGRATION.md`, a numbered task for each part that is code in PHP.
+3. `cargo test --test restify_parity` replays PHP's recorded answers and names every difference, until there is none.
 
 ## Guides
 

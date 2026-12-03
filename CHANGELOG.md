@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+### Migration from Restify for PHP
+
+- `php artisan restify:rust-install`, a new command of the Composer package `binarcode/laravel-restify-rust-migrate`: it writes the `restify-migrate` skill into the PHP application, in `.agents/skills` and `.claude/skills`, and lists it in `AGENTS.md` when that file exists. An agent can now run the whole migration from the PHP application: say "migrate this application to Rust with the restify-migrate skill", or type `/restify-migrate` in Claude Code.
+- The `restify-migrate` skill says in which application each step runs, checks the tools it needs before it creates the Rust application, and asks the owner which users to record as and to record on a copy of the database.
+- The skill's `docs-path.sh` takes the Rust application's folder as an optional argument, so it also works from the PHP application: `docs-path.sh ../my-api`.
+
+### Documentation
+
+- `restify:install` also writes both skills to `.claude/skills`, where Claude Code finds skills and offers them as `/building-apis-with-restify` and `/restify-migrate`. `.agents/skills` stays the folder the guides name.
+
 ## [0.1.0] - 2026-12-03
 
 The first version, 0.1.0, on `laravel-rust` 0.1 (exactly 0.1.6): the crates `laravel-restify` and `laravel-restify-macros` on crates.io, and the Composer package `binarcode/laravel-restify-rust-migrate` on Packagist.

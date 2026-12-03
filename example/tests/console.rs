@@ -135,5 +135,29 @@ async fn the_install_command_writes_the_skill_for_coding_agents(app: Application
     assert!(agents.contains("- `building-apis-with-restify` — Exposing models"));
     assert!(agents.contains("\n- `restify-migrate` — "));
 
+    // The same files in `.claude/skills`, where Claude Code finds skills and makes them slash commands.
+    for name in ["building-apis-with-restify", "restify-migrate"] {
+        let agents_skill = directory.join(".agents/skills").join(name);
+        let claude_skill = directory.join(".claude/skills").join(name);
+        for file in ["SKILL.md", "scripts/docs-path.sh"] {
+            assert_eq!(
+                std::fs::read(claude_skill.join(file)).expect("the Claude Code copy"),
+                std::fs::read(agents_skill.join(file)).expect("the skill"),
+                "`.claude/skills/{name}/{file}` differs from `.agents/skills/{name}/{file}`",
+            );
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+
+            let mode = std::fs::metadata(claude_skill.join("scripts/docs-path.sh"))
+                .expect("the script")
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o111, 0o111, "the script is executable");
+        }
+    }
+    assert!(!directory.join("CLAUDE.md").exists(), "no `CLAUDE.md` is created");
+
     std::fs::remove_dir_all(&directory).expect("the directory is removed");
 }

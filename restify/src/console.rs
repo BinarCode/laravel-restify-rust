@@ -8,8 +8,15 @@ use laravel::container::Inject;
 
 use crate::registry::Registry;
 
-/// The script each skill runs to find the guides of the installed version.
-const DOCS_PATH: &str = include_str!("../skills/building-apis-with-restify/scripts/docs-path.sh");
+/// The script each skill runs to find the guides of the installed version. Both skills get the same
+/// file. It is kept once, in the `restify-migrate` folder, because the Composer package of the PHP
+/// helper ships that folder whole and writes it into PHP applications.
+const DOCS_PATH: &str = include_str!("../skills/restify-migrate/scripts/docs-path.sh");
+
+/// Where the skills go. `.agents/skills` is the folder agents share, and the one the guides name.
+/// Claude Code reads skills only from `.claude/skills`, and only skills there are slash commands
+/// such as `/restify-migrate`, so the same files go there too.
+const SKILL_DIRS: [&str; 2] = [".agents/skills", ".claude/skills"];
 
 /// The skills `restify:install` writes: each one's name, its `SKILL.md`, and its line in `AGENTS.md`.
 const SKILLS: [(&str, &str, &str); 2] = [
@@ -25,7 +32,7 @@ const SKILLS: [(&str, &str, &str); 2] = [
     ),
 ];
 
-/// Install Restify's skills for AI coding agents into `.agents/skills`.
+/// Install Restify's skills for AI coding agents into `.agents/skills` and `.claude/skills`.
 #[command("restify:install")]
 pub async fn install(
     /// The application's directory. Defaults to the directory the application runs in.
@@ -37,14 +44,16 @@ pub async fn install(
     let base = path.unwrap_or_else(|| app.config().app.base_path.clone());
 
     for (name, skill_md, line) in SKILLS {
-        let skill = base.join(".agents/skills").join(name);
-        let script = skill.join("scripts/docs-path.sh");
+        for dir in SKILL_DIRS {
+            let skill = base.join(dir).join(name);
+            let script = skill.join("scripts/docs-path.sh");
 
-        std::fs::create_dir_all(skill.join("scripts"))?;
-        std::fs::write(skill.join("SKILL.md"), skill_md)?;
-        std::fs::write(&script, DOCS_PATH)?;
-        make_executable(&script)?;
-        console.success(format!("Wrote `.agents/skills/{name}`."));
+            std::fs::create_dir_all(skill.join("scripts"))?;
+            std::fs::write(skill.join("SKILL.md"), skill_md)?;
+            std::fs::write(&script, DOCS_PATH)?;
+            make_executable(&script)?;
+            console.success(format!("Wrote `{dir}/{name}`."));
+        }
 
         let agents = base.join("AGENTS.md");
         match std::fs::read_to_string(&agents) {

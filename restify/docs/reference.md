@@ -150,7 +150,7 @@ An MCP tool returns an error as a tool result with `isError: true`, in the words
 | --- | --- |
 | `laravel restify:list` | Prints each repository, its endpoint and its columns, then its actions and getters |
 | `laravel restify:list --json` | Prints the same as JSON, with the MCP tool names. An action or getter the MCP server doesn't serve, such as one of a repository with no `const MCP`, has no tool: `-` in the table, `null` in the JSON |
-| `laravel restify:install` | Writes the two skills for AI coding agents to `.agents/skills` |
+| `laravel restify:install` | Writes the two skills for AI coding agents to `.agents/skills` and `.claude/skills` |
 | `laravel restify:install --path <dir>` | Writes them to another application directory |
 | `laravel restify:openapi` | Prints the [OpenAPI document](openapi.md) as JSON |
 | `laravel restify:openapi --output <path>` | Writes it to a file |

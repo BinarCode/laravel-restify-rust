@@ -1,7 +1,8 @@
 # Restify for Rust: migrate from PHP
 
-Two Artisan commands that you run inside a Restify for Laravel (PHP) application, to move it to Restify for Laravel for Rust:
+Three Artisan commands that you run inside a Restify for Laravel (PHP) application, to move it to Restify for Laravel for Rust:
 
+- `php artisan restify:rust-install` writes the `restify-migrate` skill into the application, so that an AI coding agent can do the whole migration.
 - `php artisan restify:export` writes `restify-manifest.json`, a description of the application. The Rust crate's `restify:import` turns it into Rust code.
 - `php artisan restify:record` sends requests to the application and saves its answers as JSON files called *cassettes*. The Rust application's tests replay them, to prove it answers the same.
 
@@ -15,7 +16,7 @@ In the PHP application, as a development dependency:
 composer require --dev binarcode/laravel-restify-rust-migrate
 ```
 
-The package lives in the Restify for Rust repository. Its `composer.json` is at the root of that repository, and its code is in `php/src`. What Composer downloads holds only that code, `composer.json`, this README and the licence.
+The package lives in the Restify for Rust repository. Its `composer.json` is at the root of that repository, and its code is in `php/src`. What Composer downloads holds only that code, `composer.json`, this README, the licence, and the `restify-migrate` skill (`restify/skills/restify-migrate`, the same folder the Rust crate ships).
 
 Laravel finds the commands by itself (package discovery). `restify:record --as` also needs `laravel/sanctum`.
 
@@ -31,6 +32,27 @@ Laravel finds the commands by itself (package discovery). `restify:record --as` 
 Older releases of `binaryk/laravel-restify` don't work: two exports of the same application differ, because those releases change a repository's `$cacheTags` each time it is used. Releases before 10.5.10 also fail on Laravel 13.44 and later, for a reason inside Restify itself. PHP 8.3 is allowed, as Restify allows it, and is tested only on CI.
 
 Remove it when the migration is done: `composer remove --dev binarcode/laravel-restify-rust-migrate`.
+
+## `restify:rust-install`
+
+```bash
+php artisan restify:rust-install
+```
+
+Then tell your AI coding agent: "migrate this application to Rust with the restify-migrate skill". In Claude Code, type `/restify-migrate` instead.
+
+The command writes the skill to two folders:
+
+| Folder | Read by |
+| --- | --- |
+| `.agents/skills/restify-migrate/` | Agents that follow the shared `.agents/skills` convention |
+| `.claude/skills/restify-migrate/` | Claude Code, which reads skills only from `.claude/skills` and offers them as slash commands |
+
+Each holds `SKILL.md` and `scripts/docs-path.sh`, which prints where the Restify guides are once the Rust application exists (`.agents/skills/restify-migrate/scripts/docs-path.sh ../my-api`). If the application has an `AGENTS.md`, the skill is added to its list of skills. Nothing else changes, and no file is created besides the skill's. Running the command again rewrites the skill's files, so run it again after you update the package.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--path=` | the base path | The application folder to write the skill into. |
 
 ## `restify:export`
 

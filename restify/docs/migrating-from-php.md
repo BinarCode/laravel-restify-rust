@@ -1,6 +1,7 @@
 # Migrating from Restify for PHP
 
 - [Introduction](#introduction)
+- [With an AI coding agent](#with-an-ai-coding-agent)
 - [How it works](#how-it-works)
 - [Export the PHP application](#export-the-php-application)
 - [Create the Rust application](#create-the-rust-application)
@@ -21,7 +22,18 @@ This guide moves an API built with Restify for PHP to Restify for Rust, so that 
 
 You know you are done when the Rust application replays every recording of what PHP answered, and gets the same answer.
 
-For an AI coding agent, `restify:install` writes the skill `restify-migrate`, which follows this guide step by step.
+## With an AI coding agent
+
+The skill `restify-migrate` takes an agent through this guide step by step, starting in the PHP application. Install the helper package there and write the skill into the application:
+
+```bash
+composer require --dev binarcode/laravel-restify-rust-migrate
+php artisan restify:rust-install
+```
+
+Then tell the agent: "migrate this application to Rust with the restify-migrate skill". In Claude Code you can type `/restify-migrate` instead. The agent exports the application, creates the Rust application next to it, and stops to ask you only what a person must decide: whether to go on after the list of what won't migrate, which users to record as, and which database to record on. Record on a copy of the database, never production.
+
+`restify:rust-install` writes the skill to `.agents/skills/restify-migrate`, which agents share, and the same files to `.claude/skills/restify-migrate`, because Claude Code reads skills only from there and only those become slash commands. It lists the skill in `AGENTS.md` if the application has one, and changes nothing else. Later, `restify:install` writes the same skill into the Rust application.
 
 ## How it works
 
@@ -109,7 +121,7 @@ Application::configure()
     })
 ```
 
-Then write the skills for AI coding agents, and the script that prints where these guides are:
+Then write the skills for AI coding agents, and the script that prints where these guides are, to `.agents/skills` and `.claude/skills`:
 
 ```bash
 cargo run -- restify:install

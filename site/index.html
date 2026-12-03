@@ -144,7 +144,7 @@
         <li>
           <h3>Brief your AI coding agent</h3>
           <pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:install</code></pre>
-          <p>It writes two skills into <code>.agents/skills</code> and lists them in <code>AGENTS.md</code>. An agent working in the app then knows how a repository is written, and where the guides for your version are.</p>
+          <p>It writes two skills into <code>.agents/skills</code> and <code>.claude/skills</code>, and lists them in <code>AGENTS.md</code>. An agent working in the app then knows how a repository is written, and where the guides for your version are.</p>
         </li>
       </ol>
     </div>
@@ -241,8 +241,9 @@
       <ol class="commands">
         <li>
           <h3>Describe and record the PHP app</h3>
-          <pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:export</code></pre>
-          <p>From the Composer package <code>binarcode/laravel-restify-rust-migrate</code>. Then <code>restify:record</code> saves what the app really answers.</p>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">composer</span> require <span class="t-c">--dev</span> binarcode/laravel-restify-rust-migrate
+<span class="t-m">php</span> artisan restify:rust-install</code></pre>
+          <p>Your AI coding agent can take it from there: type <code>/restify-migrate</code> in Claude Code. By hand, <code>restify:export</code> describes the app and <code>restify:record</code> saves what it really answers.</p>
         </li>
         <li>
           <h3>Write the Rust app from it</h3>
