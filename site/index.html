@@ -96,6 +96,7 @@
   <a class="mark" href="#one">Restify <span>for Laravel for Rust</span></a>
   <nav aria-label="Site">
     <a class="lit" href="#build">Build a backend</a>
+    <a href="#migrate">Move from PHP</a>
     <a href="read.html">Read instead</a>
     <a href="docs/">Docs</a>
   </nav>
@@ -231,6 +232,32 @@
     </div>
   </section>
 
+  <section class="shot build" id="migrate">
+    <div class="title">
+      <h2>Move a PHP app.</h2>
+      <p>Export it, import it, replay it until every answer matches.</p>
+    </div>
+    <div class="panel">
+      <ol class="commands">
+        <li>
+          <h3>Describe and record the PHP app</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:export</code></pre>
+          <p>From the Composer package <code>binarcode/laravel-restify-rust-migrate</code>. Then <code>restify:record</code> saves what the app really answers.</p>
+        </li>
+        <li>
+          <h3>Write the Rust app from it</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:import ../php-app/restify-manifest.json</code></pre>
+          <p>Models, repositories, fields, filters and routes, in Rust. What is code in PHP, such as the body of a policy, becomes a numbered task in <code>MIGRATION.md</code> for your agent.</p>
+        </li>
+        <li>
+          <h3>Replay until it matches</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> test <span class="t-c">--test</span> restify_parity</code></pre>
+          <p>It replays PHP’s recorded answers and names every difference. Green means the same API, on the same database, with the same tokens. <a href="docs/migrating-from-php.html">The whole guide</a>.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section class="shot" id="proof">
     <div class="title">
       <h2>Recorded in PHP. Replayed in Rust.</h2>
@@ -261,6 +288,7 @@
   <a href="#build" aria-label="Build a new backend"></a>
   <a href="#repository" aria-label="One file per model"></a>
   <a href="#served" aria-label="The whole API, served"></a>
+  <a href="#migrate" aria-label="Move a PHP app"></a>
   <a href="#proof" aria-label="Recorded in PHP, replayed in Rust"></a>
   <a href="#memory" aria-label="Memory under load"></a>
   <a href="#end" aria-label="Where to read more"></a>

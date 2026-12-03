@@ -514,6 +514,12 @@
       <div><dt>4</dt><dd>databases: SQLite, PostgreSQL, MySQL and MariaDB</dd></div>
     </dl>
     <p>BinarCode also make <a href="https://github.com/BinarCode/laravel-restify">Restify for Laravel</a>, the PHP package. The Rust crate has one goal: the same URLs, query parameters, JSON and statuses, so that a team can move an application from PHP to Rust and its frontends, mobile apps and agents keep working unchanged.</p>
+    <p>Moving an application takes three steps:</p>
+    <ol>
+      <li>In the PHP application, <code>composer require --dev binarcode/laravel-restify-rust-migrate</code>, then <code>php artisan restify:export</code> describes it and <code>php artisan restify:record</code> saves what it really answers.</li>
+      <li>In a new Laravel for Rust application, <code>restify:import</code> writes the models, repositories, fields, filters and routes in Rust, and <code>MIGRATION.md</code>: a numbered task for each part that is code in PHP, such as the body of a policy.</li>
+      <li><code>cargo test --test restify_parity</code> replays PHP’s recorded answers and names every difference. When it passes, point the Rust application at the same database: the tokens and the clients keep working. <a href="docs/migrating-from-php.html">The whole guide</a>.</li>
+    </ol>
     <p>The proof is a recording. A blog application on the real PHP package receives a list of requests, and each answer is saved. The Rust application loads the same rows, receives the same requests, and every answer is compared with what PHP said. Any difference fails the test.</p>
     <table>
       <thead><tr><th scope="col">Compared</th><th scope="col">How</th></tr></thead>

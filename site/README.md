@@ -22,7 +22,7 @@ Then open <http://localhost:8000>. Opening `index.html` straight from disk won't
 
 ## The film
 
-Nine shots. Each holds the screen with one title and one line under it. Scrolling, the arrow keys, Space, Page Up and Down, Home and End move between them, and so do the nine marks on the right edge.
+Ten shots. Each holds the screen with one title and one line under it. Scrolling, the arrow keys, Space, Page Up and Down, Home and End move between them, and so do the nine marks on the right edge.
 
 | Shot | Title | What is on screen |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Without JavaScript every page is complete: the form, the filter, the copy button
 | Path | What it is |
 | --- | --- |
 | `base.css` | The palette, the three typefaces, the look of a code sample and the bar at the top, for every page. No other file names a colour or a font, but for the standalone pictures (`scenes/`, `og.svg`, `favicon.svg`) |
-| `index.html`, `film.css` | The film's page: meta tags, JSON-LD, the nine titles, the panels of shots 4 to 6, the corner links and the progress marks |
+| `index.html`, `film.css` | The film's page: meta tags, JSON-LD, the ten titles, the panels of shots 4 to 7, the corner links and the progress marks |
 | `js/film/film.js` | Plays it: the camera of each shot, and what each part of the picture does at each moment |
 | `js/film/timeline.js` | Turns the scroll position into a position in the film; titles, progress marks, keys |
 | `js/film/stage.js` | Renderer, camera, bloom, grain and vignette, and the quality it gives up when frames are slow |

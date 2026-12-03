@@ -1,4 +1,4 @@
-// Plays the film: nine shots, driven by the scroll position.
+// Plays the film: ten shots, driven by the scroll position.
 //
 //   0  one definition       the slab of code, alone in the light
 //   1  three interfaces     the screen opens behind it: HTTP, OpenAPI, MCP
@@ -6,11 +6,12 @@
 //   3  build                three commands
 //   4  the repository       one file for a model
 //   5  what it serves       the endpoints, the document and the tools of that file
-//   6  the proof            the PHP trace and the Rust trace become one
-//   7  the memory           by hand and with Restify, the peak memory of each request lies on one line
-//   8  the end              the whole set, from far
+//   6  move a PHP app       three commands
+//   7  the proof            the PHP trace and the Rust trace become one
+//   8  the memory           by hand and with Restify, the peak memory of each request lies on one line
+//   9  the end              the whole set, from far
 //
-// Shots 3 to 5 are read: their words are panels in index.html, over the set seen from far
+// Shots 3 to 6 are read: their words are panels in index.html, over the set seen from far
 // and dimmed. The picture only drifts closer.
 //
 // The inline script in index.html has already sent visitors without WebGL to read.html.
@@ -32,13 +33,14 @@ const SHOTS = [
   { eye: [0, 3.2, 30], look: [0, 0.4, -1], aside: -5.6, tall: { back: 1.2, drop: 0 } },
   { eye: [0, 3.0, 28], look: [0, 0.4, -1], aside: -5.3, tall: { back: 1.2, drop: 0 } },
   { eye: [0, 2.8, 26], look: [0, 0.4, -1], aside: -5.0, tall: { back: 1.2, drop: 0 } },
+  { eye: [0, 2.6, 24], look: [0, 0.4, -1], aside: -4.7, tall: { back: 1.2, drop: 0 } },
   { eye: [FAR + 2.5, 2.2, 19.5], look: [FAR - 0.7, -0.2, 0], aside: 0, tall: { back: 1.5, drop: 1.6 } },
   { eye: [FAR - 0.4, 2.7, 14.5], look: [FAR - 0.4, 0.1, 0], aside: 0, tall: { back: 2.0, drop: 2.2 } },
   { eye: [0, 5.5, 22], look: [0, 4.4, -1], aside: 0, tall: { back: 1.5, drop: 0 } },
 ];
 /** The moves that cross from one set to the other pass through darkness. */
-const CROSSINGS = [2, 5, 7];
-/** How dark the picture stays behind the panels of shots 3 to 5: in a wide window, where the set is beside them, and in a tall one, where it is under them. */
+const CROSSINGS = [2, 6, 8];
+/** How dark the picture stays behind the panels of shots 3 to 6: in a wide window, where the set is beside them, and in a tall one, where it is under them. */
 const READING = { wide: 0.45, tall: 0.8 };
 
 const smooth = THREE.MathUtils.smoothstep;
@@ -132,18 +134,18 @@ const stage = createStage(
     // The picture follows the scroll with some weight, so a jump becomes a move.
     at += (timeline.position() - at) * (1 - Math.exp(-delta * 3.2));
     light = Math.min(1, light + delta / 2.6);
-    merged = clamp(merged + (at > 5.82 ? delta : -delta) / 2.8, 0, 1);
-    settled = clamp(settled + (at > 6.82 ? delta : -delta) / 2.4, 0, 1);
+    merged = clamp(merged + (at > 6.82 ? delta : -delta) / 2.8, 0, 1);
+    settled = clamp(settled + (at > 7.82 ? delta : -delta) / 2.4, 0, 1);
     closed = clamp(closed + (state.authorize === 'none' ? delta : -delta) / 0.7, 0, 1);
 
     aim(stage.camera, at, seconds, delta);
     const open = smooth(at, 0.22, 0.9);
     world.update(seconds, { light: light * light * (3 - 2 * light), open, refused: closed, presence: 1 });
     traffic.update(delta, { power: smooth(at, 1.4, 1.9) * (1 - smooth(at, 2.15, 2.45)), closed });
-    traces.update({ power: smooth(at, 5.45, 5.75) * (1 - smooth(at, 7.25, 7.5)), merged, memory: smooth(at, 6.3, 6.85), settled });
+    traces.update({ power: smooth(at, 6.45, 6.75) * (1 - smooth(at, 8.25, 8.5)), merged, memory: smooth(at, 7.3, 7.85), settled });
 
     const crossing = CROSSINGS.includes(Math.floor(at)) ? Math.pow(Math.sin(Math.PI * smooth(at % 1, 0.1, 0.9)), 2) : 0;
-    const reading = (stage.camera.aspect < 1 ? READING.tall : READING.wide) * smooth(at, 2.5, 2.9) * (1 - smooth(at, 5.1, 5.5));
+    const reading = (stage.camera.aspect < 1 ? READING.tall : READING.wide) * smooth(at, 2.5, 2.9) * (1 - smooth(at, 6.1, 6.5));
     stage.veil(Math.max(crossing * 0.92, reading, 1 - smooth(light, 0, 0.35)));
   },
   pinned,
