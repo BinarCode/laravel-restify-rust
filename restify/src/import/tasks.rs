@@ -169,8 +169,11 @@ pub(crate) fn document(manifest: &Manifest, tasks: &Tasks, unsupported: &[Unsupp
          and refuses: a gate or a policy says no, an action answers `501`, a computed value is `null`. So \
          the application builds and runs now, and is never more open than PHP was.\n\n\
          ## How to work through it\n\n\
-         1. Do the tasks in order. After each one, run `cargo build`, then the parity test, \
-         `cargo test --test restify_parity`.\n\
+         1. Work one group of \"Tasks by kind\" at a time. If there is a task for the `viewRestify` gate, do \
+         it first: until it is done, no cassette can pass. Then do the groups in this order: policy methods, \
+         gates, field values, validation rules, write hooks, queries, actions and getters, then the rest (setup, \
+         column types, relationships, other). After each group, run `cargo build`, then the parity test, \
+         `cargo test --test restify_parity`. The number of cassettes that pass should go up, never down.\n\
          2. Each replayed cassette is a recording of what PHP answered. A failing one prints the request \
          and one line per difference, such as `/body/data/0/attributes/title: PHP \"A\", Rust \"B\"`.\n\
          3. When PHP's answer is a bug you don't want to keep, ask the owner of the application. If they \

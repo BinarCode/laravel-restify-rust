@@ -306,7 +306,7 @@ Each task in `MIGRATION.md` has a number, the PHP code to read, the Rust code to
 
 So an unfinished migration answers `403` or `501` where PHP answered, never with data PHP would have hidden.
 
-Do the tasks one group at a time, in the order `MIGRATION.md`'s "Tasks by kind" lists them. After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: `grep -rn "TODO(restify-import" src` lists what is left.
+Do the tasks one group of `MIGRATION.md`'s "Tasks by kind" at a time. If there is a task for the `viewRestify` gate, do it first: until it is done, no cassette can pass. Then do the groups in this order: policy methods, gates, field values, validation rules, write hooks, queries, actions and getters, then the rest (setup, column types, relationships, other). After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: `grep -rn "TODO(restify-import" src` lists what is left.
 
 ## Reading a replay failure
 
