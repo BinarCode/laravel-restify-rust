@@ -82,28 +82,30 @@ Then add Restify to `Cargo.toml`, with the features the migration uses:
 ```toml
 [dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [dev-dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }
 ```
 
+The generated code also uses `serde` (with its `derive` feature) and `serde_json`. The starter already has both, so add them only if they are missing.
+
 Use the database the PHP application uses. The starter's `laravel-rust` line has `database-postgres`: replace it with `database-sqlite` or `database-mysql` (for MySQL and MariaDB) if PHP uses one of those, and set `DB_CONNECTION` and `DATABASE_URL` in `.env`. For MariaDB, start `DATABASE_URL` with `mariadb://`, so the framework writes MariaDB's SQL. When the feature is missing, `restify:import` adds a task that says which one to add.
 
+While you migrate, point the Rust application at the copy you record on ([Record what PHP answers](#record-what-php-answers)), never at PHP's real database. Point it at PHP's database only when you cut over.
+
 ```ini
-# SQLite: the full path of the PHP application's file. `mode=rw` stops with an
-# error if the path is wrong, instead of creating a new empty file.
+# SQLite: the full path of the copy. `mode=rw` stops with an error if the path
+# is wrong, instead of creating a new empty file.
 DB_CONNECTION=sqlite
-DATABASE_URL=sqlite:///var/www/php-app/database/database.sqlite?mode=rw
+DATABASE_URL=sqlite:///var/www/php-app/database/record.sqlite?mode=rw
 
 # PostgreSQL
 DB_CONNECTION=postgres
-DATABASE_URL=postgres://user:password@127.0.0.1/php_db
+DATABASE_URL=postgres://user:password@127.0.0.1/php_db_record
 
 # MySQL (for MariaDB, start the URL with mariadb://)
 DB_CONNECTION=mysql
-DATABASE_URL=mysql://user:password@127.0.0.1/php_db
+DATABASE_URL=mysql://user:password@127.0.0.1/php_db_record
 ```
 
 Restify needs one exact version of the framework, and says so in its `Cargo.toml` (`laravel-rust = "=0.1.x"`). So adding Restify can move the starter's `laravel-rust` to that version, up or down. Cargo does this on its own when it builds. To see the version in use, run `cargo tree -i laravel-rust`.
@@ -174,13 +176,21 @@ This prints what the PHP application uses that Restify for Rust doesn't serve th
 
 ## Record what PHP answers
 
-The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a database with real data, such as a copy of production:
+The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a copy of a database with real data, such as a copy of production, never against production itself. Point the PHP application's `.env` at the copy while you record. If the application has no `.env`, make one first:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+- SQLite: copy the file, such as `cp database/database.sqlite database/record.sqlite`, and set `DB_DATABASE` in `.env` to the copy's full path. Laravel 12 and 13 read the SQLite file from `DB_DATABASE`, unless `DB_URL` is set.
+- PostgreSQL or MySQL: restore a dump of the database into a new database, such as `php_db_record`, and set `DB_DATABASE` to its name.
 
 ```bash
 php artisan restify:record --generate --as=admin@example.com --as=member@example.com
 ```
 
-Pass one `--as` user for each kind of user that sees different data. `--generate` writes these scenarios to `restify-oracle/scenarios`, and stops:
+Pass one `--as` user for each kind of user that sees different data. `--generate` writes these scenarios to `restify-oracle/scenarios`, and stops. It never overwrites a scenario file that is already there: it prints `kept` for that file. To generate one again, delete it first.
 
 - One per repository, with every step sent as each `--as` user.
 - `guest`: each list, and the first record of each public repository, sent without a token.
@@ -252,7 +262,7 @@ restify-oracle/database/schema/<connection>-schema.sql
 
 The generated test, `tests/restify_parity.rs`, reads its database dumps from `restify-oracle` when that folder has a `database/schema` folder. Each test then gets a fresh database built from the dump, and what the test writes is rolled back, as PHP rolled back each scenario. The dump stays out of the application's own `database/schema`, which is built into the binary, so your data never ships in the release binary.
 
-Run these in the Rust application's folder, `my-api`, next to the PHP application's folder, `php-app`. First make the folder for the dump:
+Dump the database you recorded on, the copy, not PHP's real one. Run these in the Rust application's folder, `my-api`, next to the PHP application's folder, `php-app`. First make the folder for the dump:
 
 ```bash
 mkdir -p restify-oracle/database/schema
@@ -262,9 +272,9 @@ Then make the dump, and run the tests:
 
 | Database | Make the dump | Run the tests with |
 | --- | --- | --- |
-| SQLite | `sqlite3 ../php-app/database/database.sqlite .dump > restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity` |
-| PostgreSQL | `pg_dump --no-owner --no-privileges php_db > restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
-| MySQL | `mysqldump --routines --no-tablespaces php_db > restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
+| SQLite | `sqlite3 ../php-app/database/record.sqlite .dump > restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity` |
+| PostgreSQL | `pg_dump --no-owner --no-privileges php_db_record > restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
+| MySQL | `mysqldump --routines --no-tablespaces php_db_record > restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
 
 - Point the tests at a new, empty database, such as `parity`, never at the PHP database itself. Laravel for Rust creates numbered copies of it, such as `parity_1`, and rebuilds them from the dump.
 - PostgreSQL and MySQL need the `psql` or `mysql` client on the `PATH` to load the dump. In-memory SQLite loads it without a client.
@@ -420,7 +430,7 @@ Switch production to the Rust application when all of these hold:
 - `cargo test` passes, and every recording replays or is listed in `divergences.json` with the owner's reason.
 - No `TODO(restify-import` marker is left.
 - The owner has read the `--check` list again and accepted each line.
-- The Rust application reads the same database as PHP, and runs no migration that changes PHP's tables. Without `--migrations`, the import writes none.
+- The Rust application reads the same database as PHP: its `.env` now names PHP's real database, not the copy you recorded on. It runs no migration that changes PHP's tables. Without `--migrations`, the import writes none.
 - A token made by PHP works with Rust ([Sanctum tokens](sanctum.md)).
 - Both applications save files on the same disk, such as the same S3 bucket or the same `storage/app/public` folder, so each finds the files the other saved. A path in the database is only a path: the file must be there too. Point the Rust application's disk at PHP's before the switch, and check that a file uploaded through PHP shows in Rust.
 - The release binary was built without the dump: it lives in `restify-oracle/`, not in `database/schema`.

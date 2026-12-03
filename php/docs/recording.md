@@ -28,13 +28,7 @@ Debug mode is off while it records, whatever `APP_DEBUG` says, as in production.
 
    This writes one cassette per scenario to `restify-oracle/cassettes/`.
 
-4. **Copy the database.** The Rust replay must run against the same rows. Dump the database you recorded from with its own tool, and load the dump into the database the Rust tests use:
-
-   ```bash
-   pg_dump --no-owner my_app > my_app.sql      # PostgreSQL
-   mysqldump my_app > my_app.sql               # MySQL
-   cp database/database.sqlite rust-copy.sqlite  # SQLite
-   ```
+4. **Dump the database.** The Rust replay must run against the same rows. Dump the database you recorded on, with its rows, into the Rust application's `restify-oracle/database/schema/`. The crate guide [Migrating from PHP](../../restify/docs/migrating-from-php.md), "Testing against a copy of the database", has the command for each database.
 
 5. **Replay** the cassettes in the Rust application's tests with `restify::testing::replay`. See [`oracle/README.md`](../../oracle/README.md) and the crate guide [Migrating from PHP](../../restify/docs/migrating-from-php.md).
 
