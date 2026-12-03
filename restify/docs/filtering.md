@@ -193,6 +193,18 @@ fn scopes() -> Vec<Scope<Post>> {
 
 The closure gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`. The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
 
+`value` is the item's `value` exactly as the client sent it, or `null` when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:
+
+| Filter | Item | `value` |
+| --- | --- | --- |
+| `boolean` | `{"key": "featureds", "value": {"featured": true}}` | An object, one key per option: read it with `value.get("featured")` |
+| `select` | `{"key": "status", "value": "published"}` | A string: `value.as_str()` |
+| `timestamp` | `{"key": "published-after", "value": "2026-01-04"}` | A string |
+| `multiselect` | `{"key": "authors", "value": [2]}` | A list |
+| `value` | `{"key": "votes", "value": 20, "operator": "<="}` | Anything. Here a number, and `operator` is in the rest |
+
+In PHP, `filter()`'s `$value` is the same value, and `$this->input('featured')` reads one key of it, as `value.get("featured")` does.
+
 | Method | Does |
 | --- | --- |
 | `.title(..)`, `.description(..)`, `.placeholder(..)` | The texts the listing shows |
@@ -235,6 +247,21 @@ Filter::boolean("featureds", |posts, value, _| {
 ```
 
 `restify:import` writes the same `php::Boolean` for a PHP filter that lists `boolean`.
+
+PHP filters often compare dates with `whereDate`. Call `.date()` on the column, then compare. The example app's `published-after` filter is PHP's `$query->whereDate('published_at', '>', $value)`:
+
+```rust
+Filter::timestamp("published-after", |posts, value, _| {
+    match value.as_str().and_then(|day| day.parse::<Date>().ok()) {
+        Some(day) => posts.filter(Post::published_at.expr().date().gt(day)),
+        None => posts,
+    }
+})
+.title("Published After Filter")
+.placeholder("YYYY-MM-DD"),
+```
+
+PHP's `now()->toDateString()` is `laravel::time::today()`. So `whereDate('due_date', '<', now()->toDateString())` is `db::col("due_date").date().lt(laravel::time::today())`, or shorter, `db::col("due_date").is_before_today()`. See "Dates" in the framework's `queries.md`, and its `time.md`.
 
 As in Restify for PHP:
 

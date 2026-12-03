@@ -557,6 +557,11 @@ async fn a_filter_rule_the_framework_has_is_translated(app: Application) {
     assert!(!task.contains("Rule::prohibited()"), "{task}");
     let migration = read(&folder.join("MIGRATION.md"));
     assert!(!migration.contains("`date` on `due_date`"), "{migration}");
+    // Its PHP calls `whereDate`, so its task says how to write that.
+    assert!(
+        migration.contains("PHP's `whereDate(column, op, day)` is `.date()` on the column"),
+        "{migration}"
+    );
 
     std::fs::remove_dir_all(&folder).expect("the folder is removed");
 }

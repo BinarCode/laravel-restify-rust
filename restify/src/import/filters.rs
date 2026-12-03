@@ -103,7 +103,10 @@ impl Generator<'_> {
             .filter(|rules| rules.as_object().is_some_and(|rules| !rules.is_empty()));
         let mut todo = format!(
             "Write what PHP's `filter()` does in `{function}`. It gets the query, the item's `value` and the item's \
-             other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class {}{}.",
+             other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a \
+             `boolean` filter an object such as `{{\"overdue\": true}}`, where PHP's `$this->input('overdue')` is \
+             `value.get(\"overdue\")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's \
+             code is the class {}{}.",
             code(&filter.class),
             filter
                 .file
@@ -111,6 +114,17 @@ impl Generator<'_> {
                 .map(|file| format!(", in {}", code(file)))
                 .unwrap_or_default()
         );
+        let source = filter
+            .filter
+            .as_deref()
+            .and_then(|span| self.manifest.source(span))
+            .map_or("", |source| source.code.as_str());
+        if source.contains("whereDate") {
+            todo.push_str(
+                " PHP's `whereDate(column, op, day)` is `.date()` on the column, then the comparison, and \
+                 `now()->toDateString()` is `laravel::time::today()`.",
+            );
+        }
         if let Some(rules) = rules {
             uses.add("serde_json::json");
             let rules_function = format!("{prefix}_rules");
