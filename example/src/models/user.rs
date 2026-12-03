@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken, policy};
+use laravel::db::{self, Builder, col};
 use laravel::hash::PasswordHash;
 use laravel::http::{Next, Response, middleware};
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
@@ -158,3 +159,46 @@ impl Repository for UserRepository {
 
 /// The global search shows the key as the title, as Restify for PHP does by default.
 impl restify::GlobalSearch for UserRepository {}
+
+/// The users again, as a list of authors: PHP's `indexQuery` with
+/// `$query->where('id', $request->user()->id)->orWhereHas('posts')`. The app doesn't serve it: a
+/// test adds it with `app::testing::configure_with(app::restify().repository::<AuthorRepository>())`.
+pub struct AuthorRepository;
+
+impl Repository for AuthorRepository {
+    type Model = User;
+    type Store = NewUser;
+    type Update = EditUser;
+
+    fn uri_key() -> String {
+        "authors".to_owned()
+    }
+
+    fn fields() -> Vec<Field<User>> {
+        vec![Field::new(User::name).sortable()]
+    }
+
+    /// The list shows the logged-in user, and every user with a post that isn't deleted.
+    async fn query(query: Builder<User>, request: &Request, action: Action) -> laravel::Result<Builder<User>> {
+        if action != Action::Index {
+            return Ok(query);
+        }
+        let user: User = request.user().await?.or_abort(401)?;
+        // PHP's `whereHas('posts')` leaves out soft-deleted posts, so the subquery does too.
+        let wrote = db::exists(
+            db::table("posts")
+                .filter(col("posts.user_id").eq(col("users.id")))
+                .filter(col("posts.deleted_at").is_null()),
+        );
+
+        Ok(query.filter(User::id.eq(user.id) | wrote))
+    }
+
+    /// Any logged-in user may read the authors. Nobody changes one here.
+    async fn authorize(action: Action, _request: &Request, _user: Option<&User>) -> laravel::Result<()> {
+        match action {
+            Action::AllowRestify | Action::Index | Action::Show => Ok(()),
+            _ => Err(laravel::abort(403)),
+        }
+    }
+}

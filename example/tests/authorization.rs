@@ -110,3 +110,61 @@ async fn a_hook_sets_a_column_no_field_shows(app: Application) -> laravel::Resul
 
     Ok(())
 }
+
+/// The example app, plus the milestones and their tasks.
+fn tasks() -> Application {
+    app::testing::configure_with(
+        app::restify()
+            .repository::<app::models::MilestoneRepository>()
+            .repository::<app::models::TaskRepository>(),
+    )
+    .create()
+}
+
+/// `TaskPolicy::update` is `async`, because it reads the task's milestone from the database.
+/// Anyone may change a task until its milestone is past due. After that, only an admin may.
+#[laravel::test(app = tasks)]
+async fn an_async_policy_reads_a_related_model(app: Application) -> laravel::Result<()> {
+    let taylor = common::user("Taylor").await?;
+    let admin = common::admin("Abigail").await?;
+
+    let mut tasks = Vec::new();
+    for (title, due_on) in [("Past", json!("2020-01-31")), ("Open", json!(null))] {
+        let milestone = app
+            .post("/api/restify/milestones")
+            .acting_as(&taylor)
+            .json(json!({ "title": title, "due_on": due_on }))
+            .await
+            .assert_created()
+            .json();
+        let milestone_id: u64 = milestone["data"]["id"].as_str().unwrap_or_default().parse().unwrap_or_default();
+        let task = app
+            .post("/api/restify/tasks")
+            .acting_as(&taylor)
+            .json(json!({ "milestone_id": milestone_id, "title": format!("{title} task") }))
+            .await
+            .assert_created()
+            .json();
+        tasks.push(format!("/api/restify/tasks/{}", task["data"]["id"].as_str().unwrap_or_default()));
+    }
+    let (past, open) = (&tasks[0], &tasks[1]);
+
+    app.patch(open)
+        .acting_as(&taylor)
+        .json(json!({ "title": "Renamed" }))
+        .await
+        .assert_ok();
+    app.patch(past)
+        .acting_as(&taylor)
+        .json(json!({ "title": "Renamed" }))
+        .await
+        .assert_forbidden();
+    app.patch(past)
+        .acting_as(&admin)
+        .json(json!({ "title": "Renamed by an admin" }))
+        .await
+        .assert_ok()
+        .assert_json_path("data.attributes.title", "Renamed by an admin");
+
+    Ok(())
+}

@@ -28,6 +28,8 @@ pub use post_actions::{
     PublishPostsAction,
 };
 pub use tag::{EditTag, NewTag, PostTag, Tag, TagRepository};
-pub use task::{EditTask, NewTask, Task, TaskRepository};
+pub use task::{EditTask, NewTask, Task, TaskPolicy, TaskRepository};
 pub use team::{EditTeam, NewTeam, Taggable, Tagging, Team, TeamRepository, TeamUser};
-pub use user::{EditUser, NewUser, User, UserFactory, UserPolicy, UserRepository, is_admin, view_restify};
+pub use user::{
+    AuthorRepository, EditUser, NewUser, User, UserFactory, UserPolicy, UserRepository, is_admin, view_restify,
+};

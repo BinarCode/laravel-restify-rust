@@ -99,9 +99,11 @@ impl Generator<'_> {
                         Kind::Policy,
                         format!("`{name}::{rust}`"),
                         format!(
-                            "Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP \
-                             method that takes `?User` lets guests in; here a guest is refused before the method \
-                             runs{}.",
+                            "Translate the PHP method into this one. Return `true` where PHP returns `true`. If it \
+                             reads another model, such as `$task->project`, make the method `async` and return \
+                             `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP \
+                             didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused \
+                             before the method runs{}.",
                             if let Some(relation) = &relation {
                                 relation.as_str()
                             } else if POLICY.iter().any(|(php, _, _)| *php == method.name) {
@@ -114,7 +116,7 @@ impl Generator<'_> {
                     )
                     .php(method.source.as_deref())
                     .rust(&file, format!("{name}::{rust}"))
-                    .guide("`authorization.md`, \"Using policies\"");
+                    .guide("`authorization.md`, \"Using policies\" and \"A policy that reads the database\"");
                 format!("{}        false\n", task.marker(8))
             };
 

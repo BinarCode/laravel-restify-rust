@@ -159,6 +159,18 @@ impl Generator<'_> {
             markers.push_str(&todo);
         }
         for method in methods {
+            let source = method
+                .source
+                .as_deref()
+                .and_then(|span| self.manifest.source(span))
+                .map_or("", |source| source.code.as_str());
+            // PHP's `whereHas` leaves out the related model's soft-deleted rows; a subquery doesn't.
+            let where_has = if source.contains("whereHas") || source.contains("WhereHas") {
+                " PHP's `whereHas` and `orWhereHas` are `db::exists(..)` with a subquery. When the related model \
+                 uses soft deletes, filter its `deleted_at` to null in the subquery too, as PHP does."
+            } else {
+                ""
+            };
             let task = self
                 .tasks
                 .add(
@@ -167,7 +179,8 @@ impl Generator<'_> {
                     format!(
                         "PHP narrows the repository's queries in {}. Write the same in `query`: `mainQuery` narrows \
                          every query, `indexQuery` only `Action::Index`, `showQuery` only `Action::Show`. The stub \
-                         keeps no rows, so every list is empty and every record answers `404` until it is done.",
+                         keeps no rows, so every list is empty and every record answers `404` until it is \
+                         done.{where_has}",
                         code(&method.name)
                     ),
                 )

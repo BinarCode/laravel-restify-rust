@@ -297,6 +297,11 @@ async fn the_tracker_import_translates_its_columns_and_skips_what_does_nothing(a
         assert!(migration.contains(row), "{row}: {migration}");
     }
     assert!(!migration.contains("| column types |") && !migration.contains("| validation rules |"));
+    // The `indexQuery` with `orWhereHas` says how to write it, and that PHP skips soft-deleted rows.
+    assert!(
+        migration.contains("PHP's `whereHas` and `orWhereHas` are `db::exists(..)` with a subquery."),
+        "{migration}"
+    );
 
     std::fs::remove_dir_all(&folder).expect("the folder is removed");
 }

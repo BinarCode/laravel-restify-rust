@@ -1,3 +1,4 @@
+use laravel::auth::policy;
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -5,7 +6,7 @@ use laravel::validation::Sometimes;
 use restify::{Action, Field, MatchKind, McpTools, Related, Repository, Schema};
 
 use crate::models::php;
-use crate::models::{Milestone, MilestoneRepository};
+use crate::models::{Milestone, MilestoneRepository, User};
 
 /// A task in a milestone. Its keys are `u64`, as a new Laravel for Rust application writes them.
 #[model]
@@ -22,6 +23,23 @@ pub struct Task {
 
     #[belongs_to]
     pub milestone: BelongsTo<Milestone>,
+}
+
+pub struct TaskPolicy;
+
+#[policy]
+impl TaskPolicy {
+    /// Anyone may change a task until its milestone is past due. After that, only an admin may.
+    /// It reads the milestone from the database, so it is `async`. The admin check comes first:
+    /// an admin's request never loads the milestone.
+    pub async fn update(user: &User, task: &Task) -> laravel::Result<bool> {
+        if user.is_admin {
+            return Ok(true);
+        }
+        let milestone = Milestone::find_or_fail(task.milestone_id).await?;
+
+        Ok(milestone.due_on.is_none_or(|day| day >= laravel::time::today()))
+    }
 }
 
 /// What a client sends to create a task.
@@ -51,8 +69,9 @@ pub struct EditTask {
     pub estimate: Sometimes<Option<u32>>,
 }
 
-/// Tasks, which any logged-in user reads and changes. The app doesn't serve it: a test adds it
-/// with `app::testing::configure_with(app::restify().repository::<TaskRepository>())`.
+/// Tasks, which any logged-in user reads and changes, until the task's milestone is past due
+/// (`TaskPolicy::update`). The app doesn't serve it: a test adds it with
+/// `app::testing::configure_with(app::restify().repository::<TaskRepository>())`.
 pub struct TaskRepository;
 
 impl Repository for TaskRepository {
@@ -81,7 +100,10 @@ impl Repository for TaskRepository {
         })]
     }
 
-    async fn authorize(_action: Action, _request: &Request, _task: Option<&Task>) -> laravel::Result<()> {
-        Ok(())
+    async fn authorize(action: Action, request: &Request, task: Option<&Task>) -> laravel::Result<()> {
+        match (action, task) {
+            (Action::Update, Some(task)) => request.authorize(TaskPolicy::update, task).await,
+            _ => Ok(()),
+        }
     }
 }

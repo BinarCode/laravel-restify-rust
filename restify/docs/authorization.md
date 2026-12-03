@@ -165,6 +165,33 @@ A policy method without a model, such as `bulk`, is asked with `()`: `request.au
 
 `request.authorize` answers `403` when the policy says no, and for a guest. The framework's `authorization.md` guide covers policy responses, guests and administrators.
 
+### A policy that reads the database
+
+A rule often needs another model, such as PHP's `$task->project->owner_id === $user->id`. Loading that model is a query, so the method is `async` and returns `laravel::Result<bool>`. Call it from `authorize` the same way: `request.authorize` waits for it. The example app's `TaskPolicy` reads the task's milestone:
+
+```rust
+pub struct TaskPolicy;
+
+#[policy]
+impl TaskPolicy {
+    /// Anyone may change a task until its milestone is past due. After that, only an admin may.
+    /// It reads the milestone from the database, so it is `async`. The admin check comes first:
+    /// an admin's request never loads the milestone.
+    pub async fn update(user: &User, task: &Task) -> laravel::Result<bool> {
+        if user.is_admin {
+            return Ok(true);
+        }
+        let milestone = Milestone::find_or_fail(task.milestone_id).await?;
+
+        Ok(milestone.due_on.is_none_or(|day| day >= laravel::time::today()))
+    }
+}
+```
+
+When you translate a PHP policy, keep the order of its checks. PHP's `||` stops at the first `true`, so `$user->isAdmin() || $task->project->owner_id === $user->id` never loads the project for an admin. Return early the same way, before the query. Otherwise each row of a list runs a query that PHP never ran, because a list asks `Action::Show` about every row.
+
+An error from the method, such as a failed query, answers `500`, not `403`. See "Asynchronous checks" in the framework's `authorization.md`.
+
 ## What a refusal looks like
 
 A refusal is an error with the status `403`. Restify answers it with the message Restify for PHP gives for the question it asked, whatever message the repository's error had, because PHP's policies only say yes or no:
