@@ -7,9 +7,10 @@
 //! the differences from PHP the owner accepted. Add a cassette you record later with one
 //! `cassette!` line; `every_cassette_has_a_test` names the missing ones.
 //!
-//! A difference that isn't fixed yet goes in the test's line, with the step, the pointer and why:
-//! `cassette!(auth, "auth", [("login", "/body/meta/authorizedToShow", "Why it differs.")]);`.
-//! The test fails once it stops differing, so you remove the line when it's fixed.
+//! Every difference you accept goes in `divergences.json`. Only a difference that one database
+//! shows and another doesn't goes in the test's own `except` list, with the step, the pointer and
+//! why: see `migrating-from-php.md`, "A difference on one database only". The test fails once a
+//! listed difference stops differing, so you remove it then.
 //!
 //! To replay cassettes recorded against real rows, put a dump of the PHP database in
 //! `restify-oracle/database/schema/<connection>-schema.sql`. Each test then starts from a

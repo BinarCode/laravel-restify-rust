@@ -6,7 +6,7 @@ Each task has a stub in the generated code, marked `// TODO(restify-import #n)`.
 
 ## How to work through it
 
-1. Do the tasks in order. After each one, run `cargo build`, then the parity test, `cargo test --test restify_parity`.
+1. Work one group of "Tasks by kind" at a time. If there is a task for the `viewRestify` gate, do it first: until it is done, no cassette can pass. Then do the groups in this order: policy methods, gates, field values, validation rules, write hooks, queries, actions and getters, then the rest (setup, column types, relationships, other). After each group, run `cargo build`, then the parity test, `cargo test --test restify_parity`. The number of cassettes that pass should go up, never down.
 2. Each replayed cassette is a recording of what PHP answered. A failing one prints the request and one line per difference, such as `/body/data/0/attributes/title: PHP "A", Rust "B"`.
 3. When PHP's answer is a bug you don't want to keep, ask the owner of the application. If they agree, list the difference in `restify-oracle/divergences.json` with the reason. Never change a cassette.
 4. Tick a task's box when it is done. The migration is done when every task is ticked and every cassette replays.
@@ -32,18 +32,19 @@ The PHP application uses these, which Restify for Rust doesn't serve the same wa
 
 ## Known differences
 
-Every application served by Restify for Rust answers these differently from PHP today. They are not mistakes of the migration.
+Every application served by Restify for Rust answers these differently from PHP today. They are not mistakes of the migration. List each step your recordings show in `restify-oracle/divergences.json`, with the reason. A pointer there covers everything under it, and nothing beside it: a step whose `/status` and `/body` both differ needs an entry for each. Only a difference that one database shows and another doesn't goes in the test's own list in `tests/restify_parity.rs` instead (`migrating-from-php.md`, "A difference on one database only").
 
-- A 404's message names the PHP model class (`No query results for model [App\Models\Post] 1`). Rust names its own model. List the steps in `divergences.json`.
+- A 404's message names the PHP model class (`No query results for model [App\Models\Post] 1`). Rust names its own model.
 - A refused attach or sync answers `403` with a message that names the PHP model classes in PHP, and the Rust model in Rust.
 - A question the PHP policy has no method for, such as `syncTags`, answers "Missing method [syncTags] in your policy" in PHP; Rust answers its usual refusal.
 - An `OPTIONS` request answers an empty `200` with `text/html` in PHP and with no content type in Rust.
 - A repository's own middleware runs before `allowRestify` is asked in Rust, and after it in PHP.
 - A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.
-- After a login, PHP answers the user's record as that user sees it, and Rust as a guest sees it. So in Rust `meta.authorizedToShow`, `meta.authorizedToStore` and `meta.authorizedToUpdate` are `false`, and a field that only that user may see is left out. List those steps in `divergences.json`.
-- The MCP server's `initialize` answer gives Rust's own version in `serverInfo.version`. PHP always says `0.0.1`. List that step in `divergences.json`.
+- After a login, PHP answers the user's record as that user sees it, and Rust as a guest sees it. So in Rust `meta.authorizedToShow`, `meta.authorizedToStore` and `meta.authorizedToUpdate` are `false`, and a field that only that user may see is left out.
+- The MCP server's `initialize` answer gives Rust's own version in `serverInfo.version`. PHP always says `0.0.1`.
 - Rust fixes some PHP bugs instead of copying them, such as the `500` that logout and an unknown repository answer in PHP. `docs/migrating-from-php.md`, "Where Restify for Rust doesn't copy PHP", lists them.
 - PHP's routes are throttled (6 a minute for login and register); Rust's aren't yet.
+- A `?related=` or `include` deeper than 3 relationships, such as `?include=tasks.comments.task.project`, or naming more than 20, answers `422` in Rust. PHP has no limit, and answers `200`. List the step with `/status` and with `/body`. Raising `RESTIFY_RELATED_MAX_DEPTH` or `RESTIFY_RELATED_MAX_PATHS`, or setting one to `0`, matches PHP but removes a safety limit: one request could load the same rows again at every level.
 
 ## Tasks by kind
 
@@ -66,7 +67,7 @@ Every application served by Restify for Rust answers these differently from PHP 
 
 - [ ] Done
 - **Rust:** `src/restify_provider.rs`, `restify`
-- **Do:** Add `journal_mode=wal` to `DATABASE_URL` in `.env`, such as `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`, and in every environment that runs the application. Creating records was about three times faster with it in the benchmark. It switches the database file itself, so the PHP application uses the log too: read the guide's section before you turn it on.
+- **Do:** Add `journal_mode=wal` to `DATABASE_URL` in `.env`, such as `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`, and in every environment that runs the application. Creating records was about three times faster with it in the benchmark. It switches the database file itself, so the PHP application uses the log too, and backups must change. The owner decides: tell them what the guide's section says, and leave it off until they answer.
 - **Read:** `sanctum.md`, "Many token requests on SQLite"
 
 ### 2. The `viewRestify` gate
@@ -120,8 +121,8 @@ Gate::define('viewRestify', fn (?User $user): bool => $user?->email !== 'mallory
 
 - [ ] Done
 - **Rust:** `src/models/comment.rs`, `CommentPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/CommentPolicy.php`, lines 33-36
 
 ```php
@@ -135,8 +136,8 @@ public function delete(User $user, Comment $comment): bool
 
 - [ ] Done
 - **Rust:** `src/models/comment.rs`, `CommentPolicy::show`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/CommentPolicy.php`, lines 18-21
 
 ```php
@@ -150,8 +151,8 @@ public function show(User $user, Comment $comment): bool
 
 - [ ] Done
 - **Rust:** `src/models/comment.rs`, `CommentPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/CommentPolicy.php`, lines 28-31
 
 ```php
@@ -177,8 +178,8 @@ field('user_id')->hidden()->value(fn (RestifyRequest $request) => $request->user
 
 - [ ] Done
 - **Rust:** `src/models/document.rs`, `DocumentPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/DocumentPolicy.php`, lines 38-41
 
 ```php
@@ -192,8 +193,8 @@ public function delete(User $user, Document $document): bool
 
 - [ ] Done
 - **Rust:** `src/models/document.rs`, `DocumentPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/DocumentPolicy.php`, lines 33-36
 
 ```php
@@ -207,8 +208,8 @@ public function update(User $user, Document $document): bool
 
 - [ ] Done
 - **Rust:** `src/models/label.rs`, `LabelPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/LabelPolicy.php`, lines 33-36
 
 ```php
@@ -222,8 +223,8 @@ public function delete(User $user, Label $label): bool
 
 - [ ] Done
 - **Rust:** `src/models/label.rs`, `LabelPolicy::store`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/LabelPolicy.php`, lines 23-26
 
 ```php
@@ -237,8 +238,8 @@ public function store(User $user): bool
 
 - [ ] Done
 - **Rust:** `src/models/label.rs`, `LabelPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/LabelPolicy.php`, lines 28-31
 
 ```php
@@ -273,8 +274,8 @@ public function update(User $user, Label $label): bool
 
 - [ ] Done
 - **Rust:** `src/models/note.rs`, `NotePolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/NotePolicy.php`, lines 33-36
 
 ```php
@@ -288,8 +289,8 @@ public function delete(User $user, Note $note): bool
 
 - [ ] Done
 - **Rust:** `src/models/note.rs`, `NotePolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/NotePolicy.php`, lines 28-31
 
 ```php
@@ -303,8 +304,8 @@ public function update(User $user, Note $note): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 44-47
 
 ```php
@@ -318,8 +319,8 @@ public function delete(User $user, Post $post): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::delete_bulk`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 49-52
 
 ```php
@@ -333,8 +334,8 @@ public function deleteBulk(User $user, Post $post): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::show`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 19-22
 
 ```php
@@ -348,8 +349,8 @@ public function show(User $user, Post $post): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::store_bulk`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 29-32
 
 ```php
@@ -363,8 +364,8 @@ public function storeBulk(User $user): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 34-37
 
 ```php
@@ -378,8 +379,8 @@ public function update(User $user, Post $post): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `PostPolicy::update_bulk`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/PostPolicy.php`, lines 39-42
 
 ```php
@@ -421,7 +422,7 @@ public function updateBulk(User $user, Post $post): bool
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `article_featureds_filter`
-- **Do:** Write what PHP's `filter()` does in `article_featureds_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\FeaturedFilter`, in `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`. The import wrote PHP's rules for the value in `article_featureds_rules`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+- **Do:** Write what PHP's `filter()` does in `article_featureds_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\FeaturedFilter`, in `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`. The import wrote PHP's rules for the value in `article_featureds_rules`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
 - **Read:** `filtering.md`, "Advanced filters"
 - **PHP:** `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`, lines 14-17
 
@@ -436,7 +437,7 @@ public function filter(RestifyRequest $request, $query, $value)
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `article_status_filter`
-- **Do:** Write what PHP's `filter()` does in `article_status_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\StatusFilter`, in `tests/Oracle/App/Restify/Filters/StatusFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+- **Do:** Write what PHP's `filter()` does in `article_status_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\StatusFilter`, in `tests/Oracle/App/Restify/Filters/StatusFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
 - **Read:** `filtering.md`, "Advanced filters"
 - **PHP:** `tests/Oracle/App/Restify/Filters/StatusFilter.php`, lines 20-27
 
@@ -455,7 +456,7 @@ public function filter(RestifyRequest $request, $query, $value)
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `article_published_after_filter`
-- **Do:** Write what PHP's `filter()` does in `article_published_after_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PublishedAfterFilter`, in `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`.
+- **Do:** Write what PHP's `filter()` does in `article_published_after_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PublishedAfterFilter`, in `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`. PHP's `whereDate(column, op, day)` is `.date()` on the column, then the comparison, and `now()->toDateString()` is `laravel::time::today()`.
 - **Read:** `filtering.md`, "Advanced filters"
 - **PHP:** `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`, lines 18-21
 
@@ -470,7 +471,7 @@ public function filter(RestifyRequest $request, $query, $value)
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `article_authors_filter`
-- **Do:** Write what PHP's `filter()` does in `article_authors_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\AuthorsFilter`, in `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+- **Do:** Write what PHP's `filter()` does in `article_authors_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\AuthorsFilter`, in `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
 - **Read:** `filtering.md`, "Advanced filters"
 - **PHP:** `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`, lines 14-17
 
@@ -497,7 +498,7 @@ AuthorsFilter::new()->canSee(fn (RestifyRequest $request) => (bool) $request->us
 
 - [ ] Done
 - **Rust:** `src/models/post.rs`, `article_votes_filter`
-- **Do:** Write what PHP's `filter()` does in `article_votes_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\VotesFilter`, in `tests/Oracle/App/Restify/Filters/VotesFilter.php`.
+- **Do:** Write what PHP's `filter()` does in `article_votes_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\VotesFilter`, in `tests/Oracle/App/Restify/Filters/VotesFilter.php`.
 - **Read:** `filtering.md`, "Advanced filters"
 - **PHP:** `tests/Oracle/App/Restify/Filters/VotesFilter.php`, lines 15-20
 
@@ -759,8 +760,8 @@ public function handle(Request $request, Post $post): JsonResponse
 
 - [ ] Done
 - **Rust:** `src/models/tag.rs`, `TagPolicy::allow_restify`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TagPolicy.php`, lines 13-16
 
 ```php
@@ -781,8 +782,8 @@ public function allowRestify(User $user): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::attach_tags`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 56-59
 
 ```php
@@ -796,8 +797,8 @@ public function attachTags(User $user, Team $team, Tag $tag): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::attach_users`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("users")` once for each `User` sent, which is the last argument, as in PHP.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("users")` once for each `User` sent, which is the last argument, as in PHP.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 41-44
 
 ```php
@@ -811,8 +812,8 @@ public function attachUsers(User $user, Team $team, User $member): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 36-39
 
 ```php
@@ -826,8 +827,8 @@ public function delete(User $user, Team $team): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::detach_tags`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 61-64
 
 ```php
@@ -841,8 +842,8 @@ public function detachTags(User $user, Team $team, Tag $tag): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::detach_users`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("users")` once for each `User` sent, which is the last argument, as in PHP.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("users")` once for each `User` sent, which is the last argument, as in PHP.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 46-49
 
 ```php
@@ -856,8 +857,8 @@ public function detachUsers(User $user, Team $team, User $member): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::sync_users`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Sync("users")`, with every `User` the sync keeps as the last argument, as PHP passes them.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Sync("users")`, with every `User` the sync keeps as the last argument, as PHP passes them.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 51-54
 
 ```php
@@ -871,8 +872,8 @@ public function syncUsers(User $user, Team $team, Collection $members): bool
 
 - [ ] Done
 - **Rust:** `src/models/team.rs`, `TeamPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/TeamPolicy.php`, lines 31-34
 
 ```php
@@ -886,8 +887,8 @@ public function update(User $user, Team $team): bool
 
 - [ ] Done
 - **Rust:** `src/models/user.rs`, `UserPolicy::delete`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/UserPolicy.php`, lines 32-35
 
 ```php
@@ -901,8 +902,8 @@ public function delete(User $user, User $model): bool
 
 - [ ] Done
 - **Rust:** `src/models/user.rs`, `UserPolicy::update`
-- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
-- **Read:** `authorization.md`, "Using policies"
+- **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+- **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
 - **PHP:** `tests/Oracle/App/Policies/UserPolicy.php`, lines 27-30
 
 ```php

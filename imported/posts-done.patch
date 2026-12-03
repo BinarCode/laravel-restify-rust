@@ -1,6 +1,6 @@
 --- a/MIGRATION.md
 +++ b/MIGRATION.md
-@@ -71,7 +71,7 @@
+@@ -72,7 +72,7 @@
  
  ### 2. The `viewRestify` gate
  
@@ -9,61 +9,61 @@
  - **Rust:** `src/restify_provider.rs`, `view_restify`
  - **Do:** PHP's `AuthorizeRestify` middleware asks the `viewRestify` gate before every Restify request, except in the `local` environment, and answers `401` "Unauthorized to view restify." when it says no. Write the same check in `view_restify`: call `next.run(request).await` for a user it lets in. If PHP's gate takes `?User`, guests reach it too, on a public repository's routes: call `request.authenticated()` before `request.user()`, which fails when no guard ran. The stub lets every request through in `local`, as PHP does, and refuses everyone in the other environments.
  - **Read:** `authorization.md`, "Refusing some users everywhere"
-@@ -301,7 +301,7 @@
+@@ -302,7 +302,7 @@
  
  ### 22. `PostPolicy::delete`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::delete`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -316,7 +316,7 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -317,7 +317,7 @@
  
  ### 23. `PostPolicy::delete_bulk`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::delete_bulk`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -331,7 +331,7 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -332,7 +332,7 @@
  
  ### 24. `PostPolicy::show`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::show`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -346,7 +346,7 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -347,7 +347,7 @@
  
  ### 25. `PostPolicy::store_bulk`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::store_bulk`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -361,7 +361,7 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -362,7 +362,7 @@
  
  ### 26. `PostPolicy::update`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::update`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -376,7 +376,7 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -377,7 +377,7 @@
  
  ### 27. `PostPolicy::update_bulk`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `PostPolicy::update_bulk`
- - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
- - **Read:** `authorization.md`, "Using policies"
-@@ -391,35 +391,35 @@
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. If it reads another model, such as `$task->project`, make the method `async` and return `laravel::Result<bool>`, and keep the order of PHP's `||` so no query runs that PHP didn't run. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies" and "A policy that reads the database"
+@@ -392,35 +392,35 @@
  
  ### 28. The filter `popular` of `ArticleRepository`
  
@@ -102,36 +102,36 @@
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `article_featureds_filter`
- - **Do:** Write what PHP's `filter()` does in `article_featureds_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\FeaturedFilter`, in `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`. The import wrote PHP's rules for the value in `article_featureds_rules`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Do:** Write what PHP's `filter()` does in `article_featureds_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\FeaturedFilter`, in `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`. The import wrote PHP's rules for the value in `article_featureds_rules`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -434,7 +434,7 @@
+@@ -435,7 +435,7 @@
  
  ### 33. The advanced filter `status` of `ArticleRepository`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `article_status_filter`
- - **Do:** Write what PHP's `filter()` does in `article_status_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\StatusFilter`, in `tests/Oracle/App/Restify/Filters/StatusFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Do:** Write what PHP's `filter()` does in `article_status_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\StatusFilter`, in `tests/Oracle/App/Restify/Filters/StatusFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -453,7 +453,7 @@
+@@ -454,7 +454,7 @@
  
  ### 34. The advanced filter `published-after` of `ArticleRepository`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `article_published_after_filter`
- - **Do:** Write what PHP's `filter()` does in `article_published_after_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PublishedAfterFilter`, in `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`.
+ - **Do:** Write what PHP's `filter()` does in `article_published_after_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PublishedAfterFilter`, in `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`. PHP's `whereDate(column, op, day)` is `.date()` on the column, then the comparison, and `now()->toDateString()` is `laravel::time::today()`.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -468,7 +468,7 @@
+@@ -469,7 +469,7 @@
  
  ### 35. The advanced filter `authors` of `ArticleRepository`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `article_authors_filter`
- - **Do:** Write what PHP's `filter()` does in `article_authors_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\AuthorsFilter`, in `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Do:** Write what PHP's `filter()` does in `article_authors_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\AuthorsFilter`, in `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -483,7 +483,7 @@
+@@ -484,7 +484,7 @@
  
  ### 36. Who sees the advanced filter `authors` of `ArticleRepository`
  
@@ -140,16 +140,16 @@
  - **Rust:** `src/models/post.rs`, `article_authors_filter_can_see`
  - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Until then nobody sees the filter, and an item naming it is ignored.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -495,7 +495,7 @@
+@@ -496,7 +496,7 @@
  
  ### 37. The advanced filter `votes` of `ArticleRepository`
  
 -- [ ] Done
 +- [x] Done
  - **Rust:** `src/models/post.rs`, `article_votes_filter`
- - **Do:** Write what PHP's `filter()` does in `article_votes_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\VotesFilter`, in `tests/Oracle/App/Restify/Filters/VotesFilter.php`.
+ - **Do:** Write what PHP's `filter()` does in `article_votes_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. `value` is what the client sent, as PHP's `$value` is: for a `boolean` filter an object such as `{"overdue": true}`, where PHP's `$this->input('overdue')` is `value.get("overdue")`; for a `select` or `timestamp` filter a string. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\VotesFilter`, in `tests/Oracle/App/Restify/Filters/VotesFilter.php`.
  - **Read:** `filtering.md`, "Advanced filters"
-@@ -512,7 +512,7 @@
+@@ -513,7 +513,7 @@
  
  ### 38. The model hooks of `Post` (`booted`), for `ArticleRepository`
  
@@ -158,7 +158,7 @@
  - **Rust:** `src/models/post.rs`, `ArticleRepository::creating`
  - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
  - **Read:** `writing.md`, "Setting columns the client can't"
-@@ -529,7 +529,7 @@
+@@ -530,7 +530,7 @@
  
  ### 39. The model hooks of `Post` (`booted`), for `BulletinRepository`
  
@@ -167,7 +167,7 @@
  - **Rust:** `src/models/post.rs`, `BulletinRepository::creating`
  - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
  - **Read:** `writing.md`, "Setting columns the client can't"
-@@ -546,7 +546,7 @@
+@@ -547,7 +547,7 @@
  
  ### 40. The computed field `excerpt` of `PostRepository`
  
@@ -176,7 +176,7 @@
  - **Rust:** `src/models/post.rs`, `post_excerpt_value`
  - **Do:** Return what PHP shows. The stub shows `null`. If the value needs the request, such as the logged-in user, use `Field::computed_with` with an `async fn(&Model, &Request)` instead.
  - **Read:** `fields.md`, "Computed fields"
-@@ -558,7 +558,7 @@
+@@ -559,7 +559,7 @@
  
  ### 41. Who sees `featured` in `PostRepository`
  
@@ -185,7 +185,7 @@
  - **Rust:** `src/models/post.rs`, `post_featured_can_see`
  - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
  - **Read:** `fields.md`, "Showing a field to some users"
-@@ -570,7 +570,7 @@
+@@ -571,7 +571,7 @@
  
  ### 42. Who may send `featured` to create in `PostRepository`
  
@@ -194,7 +194,7 @@
  - **Rust:** `src/models/post.rs`, `post_featured_can_store`
  - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
  - **Read:** `writing.md`, "Fields only some users may write"
-@@ -582,7 +582,7 @@
+@@ -583,7 +583,7 @@
  
  ### 43. Who may send `featured` with `PUT` in `PostRepository`
  
@@ -203,7 +203,7 @@
  - **Rust:** `src/models/post.rs`, `post_featured_can_update`
  - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
  - **Read:** `writing.md`, "Fields only some users may write"
-@@ -594,7 +594,7 @@
+@@ -595,7 +595,7 @@
  
  ### 44. The model hooks of `Post` (`booted`), for `PostRepository`
  
@@ -212,7 +212,7 @@
  - **Rust:** `src/models/post.rs`, `PostRepository::creating`
  - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
  - **Read:** `writing.md`, "Setting columns the client can't"
-@@ -611,7 +611,7 @@
+@@ -612,7 +612,7 @@
  
  ### 45. The global search subtitle of `PostRepository`
  
@@ -221,7 +221,7 @@
  - **Rust:** `src/models/post.rs`, `PostRepository::subtitle`
  - **Do:** PHP computes each result's `subTitle` in `subtitle()`. Return the same text. The stub shows `null`.
  - **Read:** `filtering.md`, "Global search"
-@@ -626,7 +626,7 @@
+@@ -627,7 +627,7 @@
  
  ### 46. Who may run the action `publish-posts-action`
  
@@ -230,7 +230,7 @@
  - **Rust:** `src/models/post_actions.rs`, `PublishPostsAction::can_run`
  - **Do:** Return what PHP's `canRun` returns. The model is each one the action runs on, or `None` for a standalone one. The stub returns `false`, so nobody runs it.
  - **Read:** `actions.md`, "Who may see and run one"
-@@ -638,7 +638,7 @@
+@@ -639,7 +639,7 @@
  
  ### 47. What the action `publish-posts-action` does
  
@@ -239,7 +239,7 @@
  - **Rust:** `src/models/post_actions.rs`, `PublishPostsAction::handle`
  - **Do:** Translate PHP's `handle`. It gets the query of the `Post`s it runs on. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`.
  - **Read:** `actions.md`, "What a handler answers"
-@@ -655,7 +655,7 @@
+@@ -656,7 +656,7 @@
  
  ### 48. What the action `publish-post-action` does
  
@@ -248,7 +248,7 @@
  - **Rust:** `src/models/post_actions.rs`, `PublishPostAction::handle`
  - **Do:** Translate PHP's `handle`. It gets the `Post` in the URL. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`.
  - **Read:** `actions.md`, "What a handler answers"
-@@ -672,7 +672,7 @@
+@@ -673,7 +673,7 @@
  
  ### 49. What the action `export-posts-action` does
  
@@ -257,7 +257,7 @@
  - **Rust:** `src/models/post_actions.rs`, `ExportPostsAction::handle`
  - **Do:** Translate PHP's `handle`. It gets the repository's query. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP starts its own `Post::query()`. Use the query `handle` gets instead, as the guide's examples do: it is the repository's query, without soft-deleted rows. Call `.clone()` on it to run more than one query, such as two counts. Start a new `Post::query()` only when PHP's rows differ from the repository's, as when the repository's `query` hides some rows. Rust's `Post::query()` keeps soft-deleted rows, which PHP's leaves out: add `.filter(Post::deleted_at.is_null())`.
  - **Read:** `actions.md`, "What a handler answers"
-@@ -692,7 +692,7 @@
+@@ -693,7 +693,7 @@
  
  ### 50. Who sees the action `archive-posts-action`
  
@@ -266,7 +266,7 @@
  - **Rust:** `src/models/post_actions.rs`, `ArchivePostsAction::can_see`
  - **Do:** Return what PHP's `canSee` closure returns. The stub returns `false`, so nobody sees or runs the action.
  - **Read:** `actions.md`, "Who may see and run one"
-@@ -704,7 +704,7 @@
+@@ -705,7 +705,7 @@
  
  ### 51. What the action `archive-posts-action` does
  
@@ -275,7 +275,7 @@
  - **Rust:** `src/models/post_actions.rs`, `ArchivePostsAction::handle`
  - **Do:** Translate PHP's `handle`. It gets the query of the `Post`s it runs on. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP's `delete()` only sets `deleted_at` on a `Post`. Set the column with `update!` instead of deleting the row.
  - **Read:** `actions.md`, "What a handler answers"
-@@ -721,7 +721,7 @@
+@@ -722,7 +722,7 @@
  
  ### 52. What the getter `stats` does
  
@@ -284,7 +284,7 @@
  - **Rust:** `src/models/post_actions.rs`, `PostStatsGetter::handle`
  - **Do:** Translate PHP's `handle`. It gets the repository's query. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP starts its own `Post::query()`. Use the query `handle` gets instead, as the guide's examples do: it is the repository's query, without soft-deleted rows. Call `.clone()` on it to run more than one query, such as two counts. Start a new `Post::query()` only when PHP's rows differ from the repository's, as when the repository's `query` hides some rows. Rust's `Post::query()` keeps soft-deleted rows, which PHP's leaves out: add `.filter(Post::deleted_at.is_null())`.
  - **Read:** `actions.md`, "What a handler answers"
-@@ -742,7 +742,7 @@
+@@ -743,7 +743,7 @@
  
  ### 53. What the getter `word-count` does
  
