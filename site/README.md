@@ -22,7 +22,7 @@ Then open <http://localhost:8000>. Opening `index.html` straight from disk won't
 
 ## The film
 
-Ten shots. Each holds the screen with one title and one line under it. Scrolling, the arrow keys, Space, Page Up and Down, Home and End move between them, and so do the nine marks on the right edge.
+Ten shots. Each holds the screen with one title and one line under it. Scrolling, the arrow keys, Space, Page Up and Down, Home and End move between them, and so do the ten marks on the right edge.
 
 | Shot | Title | What is on screen |
 | --- | --- | --- |
@@ -32,11 +32,12 @@ Ten shots. Each holds the screen with one title and one line under it. Scrolling
 | 4 | Build a new backend. | Three numbered commands as text: create the application, `cargo add laravel-restify` with the line that registers the provider in `src/app.rs` (Restify's commands come with it), `restify:install`, and what that command writes for a coding agent |
 | 5 | One file per model. | A window of code as text: the comments repository of the example application, written from the top |
 | 6 | The whole API, served. | What that file serves, as branches of one line: its endpoints, the OpenAPI document and its MCP tools, with links to the guides for bulk requests, actions, nested routes and uploads |
-| 7 | Recorded in PHP. Replayed in Rust. | Two traces of 697 bars, grouped as the 41 recordings are, slide over each other and become one |
-| 8 | 45 MiB | Four pairs of beams, one per kind of request (show, create, a page of 15, a page of 100), whose lengths are the server's peak memory at 50 connections, by hand and with Restify. Each Restify beam comes down onto its pair. A scale under them ends at 45 MiB, the highest peak of any test |
-| 9 | Restify for Laravel for Rust | The whole set from far, one line that says where it is, and the links to read more and to the repository on GitHub |
+| 7 | Move a PHP app. | Three numbered commands as text: install the Composer package and `restify:rust-install` in the PHP application (or type `/restify-migrate` in Claude Code), `restify:import` of its manifest, and `cargo test --test restify_parity`, with a link to the whole guide |
+| 8 | Recorded in PHP. Replayed in Rust. | Two traces of 697 bars, grouped as the 41 recordings are, slide over each other and become one |
+| 9 | 45 MiB | Four pairs of beams, one per kind of request (show, create, a page of 15, a page of 100), whose lengths are the server's peak memory at 50 connections, by hand and with Restify. Each Restify beam comes down onto its pair. A scale under them ends at 45 MiB, the highest peak of any test |
+| 10 | Restify for Laravel for Rust | The whole set from far, one line that says where it is, and the links to read more and to the repository on GitHub |
 
-Shots 4 to 6 show what building a new backend looks like. They are the only shots with something to read: each has a panel of real text (`.panel` in `index.html`) over the set, which is seen from far and dimmed. Every code sample in them can be selected and copied. "Build a backend", in the bar at the top, leads to shot 4 from the first screen.
+Shots 4 to 6 show what building a new backend looks like, and shot 7 how to move a PHP application. They are the only shots with something to read: each has a panel of real text (`.panel` in `index.html`) over the set, which is seen from far and dimmed. Every code sample in them can be selected and copied. "Build a backend", in the bar at the top, leads to shot 4 from the first screen.
 
 Shot 3 has the one thing to touch: a button that removes `authorize()`. Every request then stops at the line, the HTTP answer and the tool's result become the `403` Restify for PHP gives, and the definition on the slab loses its method. The button puts it back.
 
@@ -44,7 +45,7 @@ The text on the slab and the screen is not decoration. `js/exhibit/model.js` pro
 
 ### Who gets the film
 
-The inline script at the top of `index.html` decides before anything is drawn. A browser without WebGL 2, or a visitor who asked for less motion, is sent to `read.html`. So is a browser without JavaScript, by a `<noscript>` refresh. The film's page holds no hidden paragraphs for crawlers: its text is the nine titles and the three panels, and it links to the reading page and the guides. The reading page's first chapter, "Build a new backend", says what shots 4 to 6 say.
+The inline script at the top of `index.html` decides before anything is drawn. A browser without WebGL 2, or a visitor who asked for less motion, is sent to `read.html`. So is a browser without JavaScript, by a `<noscript>` refresh. The film's page holds no hidden paragraphs for crawlers: its text is the ten titles and the four panels, and it links to the reading page and the guides. The reading page's first chapter, "Build a new backend", says what shots 4 to 6 say, and its "From PHP" chapter what shot 7 says.
 
 The film measures its own frame time. When frames are slow it first drops to one pixel per CSS pixel, then turns off the bloom and the finishing pass. It stops drawing while the tab is hidden.
 
@@ -69,7 +70,7 @@ Without JavaScript every page is complete: the form, the filter, the copy button
 | `js/film/stage.js` | Renderer, camera, bloom, grain and vignette, and the quality it gives up when frames are slow |
 | `js/film/world.js` | The main set: floor, light, haze, the slab and the three-leaf screen |
 | `js/film/traffic.js` | Shot 3: the requests and the line |
-| `js/film/traces.js` | Shots 7 and 8: the two traces, and the beams of peak memory |
+| `js/film/traces.js` | Shots 8 and 9: the two traces, and the beams of peak memory |
 | `js/film/type.js` | Code and labels painted on a canvas and shown as light |
 | `read.html`, `js/read.js` | The reading page, and its form that changes the definition |
 | `site.css` | The look of the reading page and of the guides |
@@ -116,9 +117,9 @@ These are written by hand and need a look when the crate changes:
 | --- | --- | --- |
 | The commands, the repository and what it serves, in "Build a new backend" | Shots 4 to 6 in `index.html`, the "Start" chapter of `read.html` (its two commands from the installation guide are filled by the script), "Building a new backend" in `llms.txt` | `laravel new my-api --rust`: `restify/docs/migrating-from-php.md`. The other commands: `restify/docs/installation.md`. The code: `example/src/models/comment.rs`, without its comments, `fields_for` and `creating`; every line shown must be a line of that file. The endpoints: `restify/docs/reference.md`. The tool names: `restify/docs/mcp.md` |
 | The rules behind the four documents | `js/exhibit/model.js` | The guides it names in its first comment |
-| The number of recordings and of requests | The title of shot 7, the "From PHP" chapter (its three large figures too), the FAQ of `read.html`, `llms.txt`. The script checks them | `oracle/cassettes/` |
+| The number of recordings and of requests | The title of shot 8, the "From PHP" chapter (its three large figures too), the FAQ of `read.html`, `llms.txt`. The script checks them | `oracle/cassettes/` |
 | The documented differences from PHP | The "From PHP" chapter | `oracle/divergences.json` and the `replay_except` lists in `example/tests/oracle_*.rs` |
-| The benchmark figures | `MEMORY` and `PEAK` in `js/film/traces.js`, the title of shot 8, the "Measured" chapter (its three large figures too) and the FAQ of `read.html`, `scenes/beams.svg`, `llms.txt` | `bench/README.md` |
+| The benchmark figures | `MEMORY` and `PEAK` in `js/film/traces.js`, the title of shot 9, the "Measured" chapter (its three large figures too) and the FAQ of `read.html`, `scenes/beams.svg`, `llms.txt` | `bench/README.md` |
 | The line counts of the "Measured" chapter | The "Measured" chapter, `llms.txt` | `bench/src/main.rs`: the `mod plain { .. }` block (135 lines), the `BenchPosts` struct and its `impl` (33), the `NewPost` struct both use (11) |
 
 To render `og.png` again, open `og.svg` in a browser window of 1200 by 630 and save a screenshot. It uses system fonts, so it looks a little different on each system.
