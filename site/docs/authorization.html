@@ -90,6 +90,7 @@
         <li><a href="#refusing-some-users-everywhere">Refusing some users everywhere</a></li>
         <li><a href="#deciding-who-may-do-what">Deciding who may do what</a></li>
         <li><a href="#using-policies">Using policies</a></li>
+        <li class="sub"><a href="#a-policy-that-reads-the-database">A policy that reads the database</a></li>
         <li><a href="#what-a-refusal-looks-like">What a refusal looks like</a></li>
         <li><a href="#rows-a-list-leaves-out">Rows a list leaves out</a></li>
         <li><a href="#what-the-user-may-do-with-a-record">What the user may do with a record</a></li>
@@ -209,6 +210,26 @@ providers.add(
 }</code></pre>
 <p>A policy method without a model, such as <code class="whole">bulk</code>, is asked with <code class="whole">()</code>: <code>request.authorize(PostPolicy::bulk, ())</code>.</p>
 <p><code class="whole">request.authorize</code> answers <code class="whole">403</code> when the policy says no, and for a guest. The framework's <code class="whole">authorization.md</code> guide covers policy responses, guests and administrators.</p>
+<h3 id="a-policy-that-reads-the-database">A policy that reads the database <a class="anchor" href="#a-policy-that-reads-the-database" aria-label="Link to A policy that reads the database">#</a></h3>
+<p>A rule often needs another model, such as PHP's <code>$task-&gt;project-&gt;owner_id === $user-&gt;id</code>. Loading that model is a query, so the method is <code class="whole">async</code> and returns <code class="whole">laravel::Result&lt;bool&gt;</code>. Call it from <code class="whole">authorize</code> the same way: <code class="whole">request.authorize</code> waits for it. The example app's <code class="whole">TaskPolicy</code> reads the task's milestone:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">pub</span> <span class="t-k">struct</span> TaskPolicy;
+
+<span class="t-a">#[policy]</span>
+<span class="t-k">impl</span> TaskPolicy {
+    <span class="t-c">/// Anyone may change a task until its milestone is past due. After that, only an admin may.</span>
+    <span class="t-c">/// It reads the milestone from the database, so it is `async`. The admin check comes first:</span>
+    <span class="t-c">/// an admin's request never loads the milestone.</span>
+    <span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> update(user: &amp;User, task: &amp;Task) -&gt; laravel::Result&lt;bool&gt; {
+        <span class="t-k">if</span> user.is_admin {
+            <span class="t-k">return</span> Ok(true);
+        }
+        <span class="t-k">let</span> milestone = Milestone::find_or_fail(task.milestone_id).<span class="t-k">await</span>?;
+
+        Ok(milestone.due_on.is_none_or(|day| day &gt;= laravel::time::today()))
+    }
+}</code></pre>
+<p>When you translate a PHP policy, keep the order of its checks. PHP's <code class="whole">||</code> stops at the first <code class="whole">true</code>, so <code>$user-&gt;isAdmin() || $task-&gt;project-&gt;owner_id === $user-&gt;id</code> never loads the project for an admin. Return early the same way, before the query. Otherwise each row of a list runs a query that PHP never ran, because a list asks <code class="whole">Action::Show</code> about every row.</p>
+<p>An error from the method, such as a failed query, answers <code class="whole">500</code>, not <code class="whole">403</code>. See "Asynchronous checks" in the framework's <code class="whole">authorization.md</code>.</p>
 <h2 id="what-a-refusal-looks-like">What a refusal looks like <a class="anchor" href="#what-a-refusal-looks-like" aria-label="Link to What a refusal looks like">#</a></h2>
 <p>A refusal is an error with the status <code class="whole">403</code>. Restify answers it with the message Restify for PHP gives for the question it asked, whatever message the repository's error had, because PHP's policies only say yes or no:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>

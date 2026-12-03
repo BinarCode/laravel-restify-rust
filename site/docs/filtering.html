@@ -238,6 +238,18 @@ Scope::sorting(<span class="t-s">"users.attributes.name"</span>, |posts, descend
     ]
 }</code></pre>
 <p>The closure gets the query, the item's <code class="whole">value</code>, and the rest of the item without <code class="whole">key</code> and <code class="whole">value</code>, such as <code class="whole">operator</code>. The constructor names the filter's <code class="whole">type</code> in the listing: <code class="whole">Filter::value</code> (<code class="whole">value</code>), <code class="whole">boolean</code>, <code class="whole">select</code>, <code class="whole">multiselect</code> and <code class="whole">timestamp</code>.</p>
+<p><code class="whole">value</code> is the item's <code class="whole">value</code> exactly as the client sent it, or <code class="whole">null</code> when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Filter</th><th scope="col">Item</th><th scope="col"><code class="whole">value</code></th></tr></thead>
+<tbody>
+<tr><td><code class="whole">boolean</code></td><td><code>{"key": "featureds", "value": {"featured": true}}</code></td><td>An object, one key per option: read it with <code class="whole">value.get("featured")</code></td></tr>
+<tr><td><code class="whole">select</code></td><td><code>{"key": "status", "value": "published"}</code></td><td>A string: <code class="whole">value.as_str()</code></td></tr>
+<tr><td><code class="whole">timestamp</code></td><td><code>{"key": "published-after", "value": "2026-01-04"}</code></td><td>A string</td></tr>
+<tr><td><code class="whole">multiselect</code></td><td><code>{"key": "authors", "value": [2]}</code></td><td>A list</td></tr>
+<tr><td><code class="whole">value</code></td><td><code>{"key": "votes", "value": 20, "operator": "&lt;="}</code></td><td>Anything. Here a number, and <code class="whole">operator</code> is in the rest</td></tr>
+</tbody>
+</table></div>
+<p>In PHP, <code class="whole">filter()</code>'s <code class="whole">$value</code> is the same value, and <code class="whole">$this-&gt;input('featured')</code> reads one key of it, as <code class="whole">value.get("featured")</code> does.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Method</th><th scope="col">Does</th></tr></thead>
 <tbody>
@@ -273,6 +285,16 @@ Scope::sorting(<span class="t-s">"users.attributes.name"</span>, |posts, descend
     Rules::new().field(<span class="t-s">"featured"</span>, [Rule::required(), Rule::custom(php::Boolean)]),
 ),</code></pre>
 <p><code class="whole">restify:import</code> writes the same <code class="whole">php::Boolean</code> for a PHP filter that lists <code class="whole">boolean</code>.</p>
+<p>PHP filters often compare dates with <code class="whole">whereDate</code>. Call <code class="whole">.date()</code> on the column, then compare. The example app's <code class="whole">published-after</code> filter is PHP's <code>$query-&gt;whereDate('published_at', '&gt;', $value)</code>:</p>
+<pre><code tabindex="0" class="language-rust">Filter::timestamp(<span class="t-s">"published-after"</span>, |posts, value, _| {
+    <span class="t-k">match</span> value.as_str().and_then(|day| day.parse::&lt;Date&gt;().ok()) {
+        Some(day) =&gt; posts.filter(Post::published_at.expr().date().gt(day)),
+        None =&gt; posts,
+    }
+})
+.title(<span class="t-s">"Published After Filter"</span>)
+.placeholder(<span class="t-s">"YYYY-MM-DD"</span>),</code></pre>
+<p>PHP's <code class="whole">now()-&gt;toDateString()</code> is <code class="whole">laravel::time::today()</code>. So <code>whereDate('due_date', '&lt;', now()-&gt;toDateString())</code> is <code>db::col("due_date").date().lt(laravel::time::today())</code>, or shorter, <code>db::col("due_date").is_before_today()</code>. See "Dates" in the framework's <code class="whole">queries.md</code>, and its <code class="whole">time.md</code>.</p>
 <p>As in Restify for PHP:</p>
 <ul>
 <li>Items whose <code class="whole">key</code> names no filter the user can see are ignored, and so are items that aren't JSON objects.

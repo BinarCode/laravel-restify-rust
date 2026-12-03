@@ -197,6 +197,25 @@
 
     Ok(query.filter(Post::user_id.eq(user.id) &amp; Post::published_at.is_null() &amp; Post::deleted_at.is_null()))
 }</code></pre>
+<p>To keep rows that have a related row, as PHP's <code class="whole">whereHas</code> and <code class="whole">orWhereHas</code> do, filter with <code class="whole">db::exists</code> and a subquery that names the outer table's column with <code class="whole">col</code>. Join it to other conditions with <code class="whole">|</code> (or) and <code class="whole">&amp;</code> (and). The example app's <code class="whole">AuthorRepository</code> is PHP's <code class="whole">indexQuery</code> with <code>$query-&gt;where('id', $request-&gt;user()-&gt;id)-&gt;orWhereHas('posts')</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::db::{<span class="t-k">self</span>, Builder, col};
+
+<span class="t-c">/// The list shows the logged-in user, and every user with a post that isn't deleted.</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> query(query: Builder&lt;User&gt;, request: &amp;Request, action: Action) -&gt; laravel::Result&lt;Builder&lt;User&gt;&gt; {
+    <span class="t-k">if</span> action != Action::Index {
+        <span class="t-k">return</span> Ok(query);
+    }
+    <span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;
+    <span class="t-c">// PHP's `whereHas('posts')` leaves out soft-deleted posts, so the subquery does too.</span>
+    <span class="t-k">let</span> wrote = db::exists(
+        db::table(<span class="t-s">"posts"</span>)
+            .filter(col(<span class="t-s">"posts.user_id"</span>).eq(col(<span class="t-s">"users.id"</span>)))
+            .filter(col(<span class="t-s">"posts.deleted_at"</span>).is_null()),
+    );
+
+    Ok(query.filter(User::id.eq(user.id) | wrote))
+}</code></pre>
+<p>When the related model uses soft deletes, PHP's <code class="whole">whereHas</code> skips its deleted rows. The subquery doesn't do that on its own: filter it with <code>col("posts.deleted_at").is_null()</code>, as above. Without it, a user would be listed because of a post that was deleted. See "Subqueries and exists" in the framework's <code class="whole">queries.md</code>.</p>
 <p>A model that <code class="whole">query</code> leaves out answers <code class="whole">404</code> to show, update and delete, the same as a model that doesn't exist. Rows reached from another repository are narrowed too: a <code class="whole">Related::through</code> relationship that shows <code class="whole">DraftRepository</code> shows only the drafts its <code class="whole">query</code> keeps, and an attach, detach or sync finds only those rows (see <a href="relationships.html#who-can-see-a-relationship">Who can see a relationship</a>). A <code class="whole">Related::raw</code> relationship asks no repository, so <code class="whole">query</code> doesn't narrow it. <code class="whole">action</code> says what the request is for, so a repository can narrow the list more than it narrows a show. An error <code class="whole">query</code> returns becomes the response.</p>
 <h2 id="what-a-response-contains">What a response contains <a class="anchor" href="#what-a-response-contains" aria-label="Link to What a response contains">#</a></h2>
 <p>A resource has the model's key as <code class="whole">id</code>, the repository's <code class="whole">resource_type</code> as <code class="whole">type</code>, and the repository's fields as <code class="whole">attributes</code>, in the order <code class="whole">fields</code> lists them:</p>

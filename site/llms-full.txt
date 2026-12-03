@@ -472,6 +472,30 @@ async fn query(query: Builder<Post>, request: &Request, _action: Action) -> lara
 }
 ```
 
+To keep rows that have a related row, as PHP's `whereHas` and `orWhereHas` do, filter with `db::exists` and a subquery that names the outer table's column with `col`. Join it to other conditions with `|` (or) and `&` (and). The example app's `AuthorRepository` is PHP's `indexQuery` with `$query->where('id', $request->user()->id)->orWhereHas('posts')`:
+
+```rust
+use laravel::db::{self, Builder, col};
+
+/// The list shows the logged-in user, and every user with a post that isn't deleted.
+async fn query(query: Builder<User>, request: &Request, action: Action) -> laravel::Result<Builder<User>> {
+    if action != Action::Index {
+        return Ok(query);
+    }
+    let user: User = request.user().await?.or_abort(401)?;
+    // PHP's `whereHas('posts')` leaves out soft-deleted posts, so the subquery does too.
+    let wrote = db::exists(
+        db::table("posts")
+            .filter(col("posts.user_id").eq(col("users.id")))
+            .filter(col("posts.deleted_at").is_null()),
+    );
+
+    Ok(query.filter(User::id.eq(user.id) | wrote))
+}
+```
+
+When the related model uses soft deletes, PHP's `whereHas` skips its deleted rows. The subquery doesn't do that on its own: filter it with `col("posts.deleted_at").is_null()`, as above. Without it, a user would be listed because of a post that was deleted. See "Subqueries and exists" in the framework's `queries.md`.
+
 A model that `query` leaves out answers `404` to show, update and delete, the same as a model that doesn't exist. Rows reached from another repository are narrowed too: a `Related::through` relationship that shows `DraftRepository` shows only the drafts its `query` keeps, and an attach, detach or sync finds only those rows (see [Who can see a relationship](relationships.md#who-can-see-a-relationship)). A `Related::raw` relationship asks no repository, so `query` doesn't narrow it. `action` says what the request is for, so a repository can narrow the list more than it narrows a show. An error `query` returns becomes the response.
 
 ## What a response contains
@@ -1007,6 +1031,18 @@ fn scopes() -> Vec<Scope<Post>> {
 
 The closure gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`. The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
 
+`value` is the item's `value` exactly as the client sent it, or `null` when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:
+
+| Filter | Item | `value` |
+| --- | --- | --- |
+| `boolean` | `{"key": "featureds", "value": {"featured": true}}` | An object, one key per option: read it with `value.get("featured")` |
+| `select` | `{"key": "status", "value": "published"}` | A string: `value.as_str()` |
+| `timestamp` | `{"key": "published-after", "value": "2026-01-04"}` | A string |
+| `multiselect` | `{"key": "authors", "value": [2]}` | A list |
+| `value` | `{"key": "votes", "value": 20, "operator": "<="}` | Anything. Here a number, and `operator` is in the rest |
+
+In PHP, `filter()`'s `$value` is the same value, and `$this->input('featured')` reads one key of it, as `value.get("featured")` does.
+
 | Method | Does |
 | --- | --- |
 | `.title(..)`, `.description(..)`, `.placeholder(..)` | The texts the listing shows |
@@ -1049,6 +1085,21 @@ Filter::boolean("featureds", |posts, value, _| {
 ```
 
 `restify:import` writes the same `php::Boolean` for a PHP filter that lists `boolean`.
+
+PHP filters often compare dates with `whereDate`. Call `.date()` on the column, then compare. The example app's `published-after` filter is PHP's `$query->whereDate('published_at', '>', $value)`:
+
+```rust
+Filter::timestamp("published-after", |posts, value, _| {
+    match value.as_str().and_then(|day| day.parse::<Date>().ok()) {
+        Some(day) => posts.filter(Post::published_at.expr().date().gt(day)),
+        None => posts,
+    }
+})
+.title("Published After Filter")
+.placeholder("YYYY-MM-DD"),
+```
+
+PHP's `now()->toDateString()` is `laravel::time::today()`. So `whereDate('due_date', '<', now()->toDateString())` is `db::col("due_date").date().lt(laravel::time::today())`, or shorter, `db::col("due_date").is_before_today()`. See "Dates" in the framework's `queries.md`, and its `time.md`.
 
 As in Restify for PHP:
 
@@ -2578,6 +2629,33 @@ impl PostPolicy {
 A policy method without a model, such as `bulk`, is asked with `()`: `request.authorize(PostPolicy::bulk, ())`.
 
 `request.authorize` answers `403` when the policy says no, and for a guest. The framework's `authorization.md` guide covers policy responses, guests and administrators.
+
+### A policy that reads the database
+
+A rule often needs another model, such as PHP's `$task->project->owner_id === $user->id`. Loading that model is a query, so the method is `async` and returns `laravel::Result<bool>`. Call it from `authorize` the same way: `request.authorize` waits for it. The example app's `TaskPolicy` reads the task's milestone:
+
+```rust
+pub struct TaskPolicy;
+
+#[policy]
+impl TaskPolicy {
+    /// Anyone may change a task until its milestone is past due. After that, only an admin may.
+    /// It reads the milestone from the database, so it is `async`. The admin check comes first:
+    /// an admin's request never loads the milestone.
+    pub async fn update(user: &User, task: &Task) -> laravel::Result<bool> {
+        if user.is_admin {
+            return Ok(true);
+        }
+        let milestone = Milestone::find_or_fail(task.milestone_id).await?;
+
+        Ok(milestone.due_on.is_none_or(|day| day >= laravel::time::today()))
+    }
+}
+```
+
+When you translate a PHP policy, keep the order of its checks. PHP's `||` stops at the first `true`, so `$user->isAdmin() || $task->project->owner_id === $user->id` never loads the project for an admin. Return early the same way, before the query. Otherwise each row of a list runs a query that PHP never ran, because a list asks `Action::Show` about every row.
+
+An error from the method, such as a failed query, answers `500`, not `403`. See "Asynchronous checks" in the framework's `authorization.md`.
 
 ## What a refusal looks like
 
@@ -4812,7 +4890,7 @@ Sanctum's token lifetime, `config('sanctum.expiration')`, must be a number of mi
 - [Working through the tasks](#working-through-the-tasks)
 - [Reading a replay failure](#reading-a-replay-failure)
 - [When PHP answers wrongly](#when-php-answers-wrongly)
-- [A difference that isn't fixed yet](#a-difference-that-isnt-fixed-yet)
+- [A difference on one database only](#a-difference-on-one-database-only)
 - [What the import writes](#what-the-import-writes)
 - [Cutting over](#cutting-over)
 
@@ -4882,35 +4960,37 @@ Then add Restify to `Cargo.toml`, with the features the migration uses:
 ```toml
 [dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [dev-dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }
 ```
 
+The generated code also uses `serde` (with its `derive` feature) and `serde_json`. The starter already has both, so add them only if they are missing.
+
 Use the database the PHP application uses. The starter's `laravel-rust` line has `database-postgres`: replace it with `database-sqlite` or `database-mysql` (for MySQL and MariaDB) if PHP uses one of those, and set `DB_CONNECTION` and `DATABASE_URL` in `.env`. For MariaDB, start `DATABASE_URL` with `mariadb://`, so the framework writes MariaDB's SQL. When the feature is missing, `restify:import` adds a task that says which one to add.
 
+While you migrate, point the Rust application at the copy you record on ([Record what PHP answers](#record-what-php-answers)), never at PHP's real database. Point it at PHP's database only when you cut over.
+
 ```ini
-# SQLite: the full path of the PHP application's file. `mode=rw` stops with an
-# error if the path is wrong, instead of creating a new empty file.
+# SQLite: the full path of the copy. `mode=rw` stops with an error if the path
+# is wrong, instead of creating a new empty file.
 DB_CONNECTION=sqlite
-DATABASE_URL=sqlite:///var/www/php-app/database/database.sqlite?mode=rw
+DATABASE_URL=sqlite:///var/www/php-app/database/record.sqlite?mode=rw
 
 # PostgreSQL
 DB_CONNECTION=postgres
-DATABASE_URL=postgres://user:password@127.0.0.1/php_db
+DATABASE_URL=postgres://user:password@127.0.0.1/php_db_record
 
 # MySQL (for MariaDB, start the URL with mariadb://)
 DB_CONNECTION=mysql
-DATABASE_URL=mysql://user:password@127.0.0.1/php_db
+DATABASE_URL=mysql://user:password@127.0.0.1/php_db_record
 ```
 
 Restify needs one exact version of the framework, and says so in its `Cargo.toml` (`laravel-rust = "=0.1.x"`). So adding Restify can move the starter's `laravel-rust` to that version, up or down. Cargo does this on its own when it builds. To see the version in use, run `cargo tree -i laravel-rust`.
 
 `restify:import --migrations` keeps MySQL's and MariaDB's column types: an `unsigned` integer is read into a Rust type that holds every value it can have (a `tinyint unsigned` is an `i16`) and stays `unsigned` in the migration; an `enum(..)` keeps its values in the migration and gets a `one_of` rule when PHP has none; a `year` is an `i32`; a `bit(1)` is a `bool`; a MariaDB `json` column, which MariaDB reports as `longtext`, is JSON when the model casts it to `array` or `json`. An index keeps PHP's name when it isn't the usual one, and a name longer than MySQL's 64 characters is shortened.
 
-For a PHP application on SQLite, the import adds a task to turn on SQLite's write-ahead log: `journal_mode=wal` in `DATABASE_URL`, such as `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`. It made creating records about three times faster in the benchmark. The setting is stored in the database file, so once the Rust application has opened the file, the PHP application that shares it uses the log too. Read [Many token requests on SQLite](sanctum.md#many-token-requests-on-sqlite) before you turn it on: it says what that means for backups, how to check it is on, and how to go back. Leave it out if you'd rather keep the file as it is.
+For a PHP application on SQLite, the import adds a task to turn on SQLite's write-ahead log: `journal_mode=wal` in `DATABASE_URL`, such as `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`. It made creating records about three times faster in the benchmark. The setting is stored in the database file, so once the Rust application has opened the file, the PHP application that shares it uses the log too. Read [Many token requests on SQLite](sanctum.md#many-token-requests-on-sqlite) before you turn it on: it says what that means for backups, how to check it is on, and how to go back. The owner of the application decides. Leave it out until they do, or if they'd rather keep the file as it is.
 
 Register Restify in `src/app.rs`, so that the application has Restify's commands. The import later replaces this line with the providers it generates.
 
@@ -4974,13 +5054,21 @@ This prints what the PHP application uses that Restify for Rust doesn't serve th
 
 ## Record what PHP answers
 
-The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a database with real data, such as a copy of production:
+The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a copy of a database with real data, such as a copy of production, never against production itself. Point the PHP application's `.env` at the copy while you record. If the application has no `.env`, make one first:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+- SQLite: copy the file, such as `cp database/database.sqlite database/record.sqlite`, and set `DB_DATABASE` in `.env` to the copy's full path. Laravel 12 and 13 read the SQLite file from `DB_DATABASE`, unless `DB_URL` is set.
+- PostgreSQL or MySQL: restore a dump of the database into a new database, such as `php_db_record`, and set `DB_DATABASE` to its name.
 
 ```bash
 php artisan restify:record --generate --as=admin@example.com --as=member@example.com
 ```
 
-Pass one `--as` user for each kind of user that sees different data. `--generate` writes these scenarios to `restify-oracle/scenarios`, and stops:
+Pass one `--as` user for each kind of user that sees different data. `--generate` writes these scenarios to `restify-oracle/scenarios`, and stops. It never overwrites a scenario file that is already there: it prints `kept` for that file. To generate one again, delete it first.
 
 - One per repository, with every step sent as each `--as` user.
 - `guest`: each list, and the first record of each public repository, sent without a token.
@@ -5052,7 +5140,7 @@ restify-oracle/database/schema/<connection>-schema.sql
 
 The generated test, `tests/restify_parity.rs`, reads its database dumps from `restify-oracle` when that folder has a `database/schema` folder. Each test then gets a fresh database built from the dump, and what the test writes is rolled back, as PHP rolled back each scenario. The dump stays out of the application's own `database/schema`, which is built into the binary, so your data never ships in the release binary.
 
-Run these in the Rust application's folder, `my-api`, next to the PHP application's folder, `php-app`. First make the folder for the dump:
+Dump the database you recorded on, the copy, not PHP's real one. Run these in the Rust application's folder, `my-api`, next to the PHP application's folder, `php-app`. First make the folder for the dump:
 
 ```bash
 mkdir -p restify-oracle/database/schema
@@ -5062,9 +5150,9 @@ Then make the dump, and run the tests:
 
 | Database | Make the dump | Run the tests with |
 | --- | --- | --- |
-| SQLite | `sqlite3 ../php-app/database/database.sqlite .dump > restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity` |
-| PostgreSQL | `pg_dump --no-owner --no-privileges php_db > restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
-| MySQL | `mysqldump --routines --no-tablespaces php_db > restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
+| SQLite | `sqlite3 ../php-app/database/record.sqlite .dump > restify-oracle/database/schema/sqlite-schema.sql` | `DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity` |
+| PostgreSQL | `pg_dump --no-owner --no-privileges php_db_record > restify-oracle/database/schema/postgres-schema.sql` | `DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
+| MySQL | `mysqldump --routines --no-tablespaces php_db_record > restify-oracle/database/schema/mysql-schema.sql` | `DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity` |
 
 - Point the tests at a new, empty database, such as `parity`, never at the PHP database itself. Laravel for Rust creates numbered copies of it, such as `parity_1`, and rebuilds them from the dump.
 - PostgreSQL and MySQL need the `psql` or `mysql` client on the `PATH` to load the dump. In-memory SQLite loads it without a client.
@@ -5096,7 +5184,7 @@ Each task in `MIGRATION.md` has a number, the PHP code to read, the Rust code to
 
 So an unfinished migration answers `403` or `501` where PHP answered, never with data PHP would have hidden.
 
-Do the tasks one group at a time, in the order `MIGRATION.md`'s "Tasks by kind" lists them. After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: `grep -rn "TODO(restify-import" src` lists what is left.
+Do the tasks one group of `MIGRATION.md`'s "Tasks by kind" at a time. If there is a task for the `viewRestify` gate, do it first: until it is done, no cassette can pass. Then do the groups in this order: policy methods, gates, field values, validation rules, write hooks, queries, actions and getters, then the rest (setup, column types, relationships, other). After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: `grep -rn "TODO(restify-import" src` lists what is left.
 
 ## Reading a replay failure
 
@@ -5140,6 +5228,18 @@ Sometimes the recording shows a PHP bug, such as a `500`. Don't copy the bug, an
 
 The replay then ignores that difference, and fails if it ever goes away, so the list never holds a stale line.
 
+`divergences.json` is the one place for every difference you accept:
+
+- a PHP bug the owner accepted;
+- a row of [Where Restify for Rust doesn't copy PHP](#where-restify-for-rust-doesnt-copy-php), below;
+- a line of `MIGRATION.md`'s "Known differences", or of the `--check` list.
+
+The only exception is a difference that one database shows and another doesn't: see [A difference on one database only](#a-difference-on-one-database-only).
+
+### What a pointer covers
+
+The replay compares one document per step: `{"status", "headers", "body", "mail"}`. A pointer covers everything under it: `/body/data` covers the whole list, and `/body` the whole body. It covers nothing beside it: `/body` doesn't cover `/status`. So a step whose status and body both differ needs two entries, one with `/status` and one with `/body`.
+
 ### Where Restify for Rust doesn't copy PHP
 
 Restify for Rust answers these cases differently from PHP on purpose. Most are PHP bugs that Rust fixes instead of copying. Add each one your recordings show to `divergences.json`, with the reason.
@@ -5155,26 +5255,13 @@ Restify for Rust answers these cases differently from PHP on purpose. Most are P
 | A bulk create or update item that breaks any rule its field has its own message for, such as `required` or `in` | The rule's default message, such as "The 1.title field is required." or "The selected 0.status is invalid.": PHP looks the messages up under a wrong key (`*title.required`), so it never finds them | The field's own message, such as "A post needs a title.", as on the single endpoints |
 | A list with `?related=` naming a relationship whose model the user may not see | `403` "You are not authorized to see the [App\Models\Task] relationship from the BelongsTo field from the BelongsTo field. Check the [show] method from the [App\Policies\TaskPolicy]" | `403` "You are not authorized to see the task relationship: the tasks repository refuses to show it. Check what its `authorize` answers for `Action::Show`.": Rust has no PHP class or policy to name |
 | A field with `required` and `string`, sent as `""` | `422` with two messages, "The title field is required." and "The title field must be a string.": Laravel's `ConvertEmptyStringsToNull` middleware turns `""` into `null` before the rules run, and `null` isn't a string | `422` with "The title field is required." only |
+| An attach to a relationship declared with `withTimestamps()` | `201` with each pivot row's `created_at` and `updated_at` as a raw PHP `DateTime` object, such as `{"date": "2026-12-03 22:17:24.001726", "timezone_type": 3, "timezone": "UTC"}`: Restify for PHP fills them with `new DateTime`, which nothing turns into a date string | `201` with the pivot rows, without `created_at` and `updated_at` |
+| A match on a column that `$match` lists with the type `date`, such as `?due_date=2026-10-12` for `'due_date' => 'date'` | `200` with every row: PHP's `MatchFilter` knows the type `datetime`, not `date`, so it adds no condition | `200` with the rows of that day |
+| `?related=` or `include` deeper than 3 relationships, such as `?include=tasks.comments.task.project`, or naming more than 20 | `200` with the related rows: PHP has no limit | `422` that names the limit ([How deep, and how many](relationships.md#how-deep-and-how-many)). This is a safety limit, not a PHP bug. List the step with `/status` and with `/body`. Raising `RESTIFY_RELATED_MAX_DEPTH` or `RESTIFY_RELATED_MAX_PATHS`, or setting one to `0`, matches PHP but lets one request load the same rows again at every level |
 
-## A difference that isn't fixed yet
+## A difference on one database only
 
-Some differences are Restify for Rust's, not the migration's, such as the ones in `MIGRATION.md`'s "Known differences". A difference may also show only on one database. To keep the parity test green while one of these waits, list it in the test's own line, with the step, the JSON pointer and the reason:
-
-```rust
-cassette!(
-    errors,
-    "errors",
-    [(
-        "method-not-allowed-on-index",
-        "/body/message",
-        "A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.",
-    )]
-);
-```
-
-`mcp_cassette!` takes the same list, after its mode. Like `divergences.json`, each listed difference must still differ: when one is fixed, the test fails until you remove it. Use this only for a difference of Restify for Rust or of the database, never to hide a task that isn't done.
-
-For a difference on one database only, write the test as a function that picks its list:
+Some answers depend on the database, such as where `NULL` sorts. `divergences.json` applies on every database, and each difference it lists must differ, so it can't hold one that only PostgreSQL shows. List that one in the test instead. Write the cassette's test in `tests/restify_parity.rs` as a function that picks its list, with the step, the JSON pointer and the reason of each entry:
 
 ```rust
 #[laravel::test(app = app)]
@@ -5191,6 +5278,8 @@ async fn index_sort(app: Application) -> laravel::Result<()> {
     replay_cassette(&app, "index-sort", except).await
 }
 ```
+
+Like `divergences.json`, each difference listed must still differ: when one goes away, the test fails until you remove it. `cassette!` and `mcp_cassette!` take the same list, but a difference that every database shows belongs in `divergences.json`. Never use either list to hide a task that isn't done.
 
 ## What the import writes
 
@@ -5217,10 +5306,10 @@ It leaves as a task anything that is code in PHP: policy and gate bodies, closur
 
 Switch production to the Rust application when all of these hold:
 
-- `cargo test` passes, and every recording replays or is listed in `divergences.json` with the owner's reason.
+- `cargo test` passes, and every recording replays. Each difference left is in `divergences.json` with its reason, or, if only one database shows it, in that cassette's test.
 - No `TODO(restify-import` marker is left.
 - The owner has read the `--check` list again and accepted each line.
-- The Rust application reads the same database as PHP, and runs no migration that changes PHP's tables. Without `--migrations`, the import writes none.
+- The Rust application reads the same database as PHP: its `.env` now names PHP's real database, not the copy you recorded on. It runs no migration that changes PHP's tables. Without `--migrations`, the import writes none.
 - A token made by PHP works with Rust ([Sanctum tokens](sanctum.md)).
 - Both applications save files on the same disk, such as the same S3 bucket or the same `storage/app/public` folder, so each finds the files the other saved. A path in the database is only a path: the file must be there too. Point the Rust application's disk at PHP's before the switch, and check that a file uploaded through PHP shows in Rust.
 - The release binary was built without the dump: it lives in `restify-oracle/`, not in `database/schema`.

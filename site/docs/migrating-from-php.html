@@ -97,8 +97,9 @@
         <li><a href="#working-through-the-tasks">Working through the tasks</a></li>
         <li><a href="#reading-a-replay-failure">Reading a replay failure</a></li>
         <li><a href="#when-php-answers-wrongly">When PHP answers wrongly</a></li>
+        <li class="sub"><a href="#what-a-pointer-covers">What a pointer covers</a></li>
         <li class="sub"><a href="#where-restify-for-rust-doesnt-copy-php">Where Restify for Rust doesn't copy PHP</a></li>
-        <li><a href="#a-difference-that-isnt-fixed-yet">A difference that isn't fixed yet</a></li>
+        <li><a href="#a-difference-on-one-database-only">A difference on one database only</a></li>
         <li><a href="#what-the-import-writes">What the import writes</a></li>
         <li><a href="#cutting-over">Cutting over</a></li>
         <li class="sub"><a href="#trust-every-host-your-clients-use">Trust every host your clients use</a></li>
@@ -143,27 +144,27 @@
 <p>Then add Restify to <code class="whole">Cargo.toml</code>, with the features the migration uses:</p>
 <pre><code tabindex="0" class="language-toml">[dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [dev-dependencies]
 laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }</code></pre>
+<p>The generated code also uses <code class="whole">serde</code> (with its <code class="whole">derive</code> feature) and <code class="whole">serde_json</code>. The starter already has both, so add them only if they are missing.</p>
 <p>Use the database the PHP application uses. The starter's <code class="whole">laravel-rust</code> line has <code class="whole">database-postgres</code>: replace it with <code class="whole">database-sqlite</code> or <code class="whole">database-mysql</code> (for MySQL and MariaDB) if PHP uses one of those, and set <code class="whole">DB_CONNECTION</code> and <code class="whole">DATABASE_URL</code> in <code class="whole">.env</code>. For MariaDB, start <code class="whole">DATABASE_URL</code> with <code class="whole">mariadb://</code>, so the framework writes MariaDB's SQL. When the feature is missing, <code class="whole">restify:import</code> adds a task that says which one to add.</p>
-<pre><code tabindex="0" class="language-ini"># SQLite: the full path of the PHP application's file. `mode=rw` stops with an
-# error if the path is wrong, instead of creating a new empty file.
+<p>While you migrate, point the Rust application at the copy you record on (<a href="#record-what-php-answers">Record what PHP answers</a>), never at PHP's real database. Point it at PHP's database only when you cut over.</p>
+<pre><code tabindex="0" class="language-ini"># SQLite: the full path of the copy. `mode=rw` stops with an error if the path
+# is wrong, instead of creating a new empty file.
 DB_CONNECTION=sqlite
-DATABASE_URL=sqlite:///var/www/php-app/database/database.sqlite?mode=rw
+DATABASE_URL=sqlite:///var/www/php-app/database/record.sqlite?mode=rw
 
 # PostgreSQL
 DB_CONNECTION=postgres
-DATABASE_URL=postgres://user:password@127.0.0.1/php_db
+DATABASE_URL=postgres://user:password@127.0.0.1/php_db_record
 
 # MySQL (for MariaDB, start the URL with mariadb://)
 DB_CONNECTION=mysql
-DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
+DATABASE_URL=mysql://user:password@127.0.0.1/php_db_record</code></pre>
 <p>Restify needs one exact version of the framework, and says so in its <code class="whole">Cargo.toml</code> (<code class="whole">laravel-rust = "=0.1.x"</code>). So adding Restify can move the starter's <code class="whole">laravel-rust</code> to that version, up or down. Cargo does this on its own when it builds. To see the version in use, run <code class="whole">cargo tree -i laravel-rust</code>.</p>
 <p><code>restify:import --migrations</code> keeps MySQL's and MariaDB's column types: an <code class="whole">unsigned</code> integer is read into a Rust type that holds every value it can have (a <code class="whole">tinyint unsigned</code> is an <code class="whole">i16</code>) and stays <code class="whole">unsigned</code> in the migration; an <code class="whole">enum(..)</code> keeps its values in the migration and gets a <code class="whole">one_of</code> rule when PHP has none; a <code class="whole">year</code> is an <code class="whole">i32</code>; a <code class="whole">bit(1)</code> is a <code class="whole">bool</code>; a MariaDB <code class="whole">json</code> column, which MariaDB reports as <code class="whole">longtext</code>, is JSON when the model casts it to <code class="whole">array</code> or <code class="whole">json</code>. An index keeps PHP's name when it isn't the usual one, and a name longer than MySQL's 64 characters is shortened.</p>
-<p>For a PHP application on SQLite, the import adds a task to turn on SQLite's write-ahead log: <code class="whole">journal_mode=wal</code> in <code class="whole">DATABASE_URL</code>, such as <code>sqlite://database/database.sqlite?mode=rwc&amp;journal_mode=wal</code>. It made creating records about three times faster in the benchmark. The setting is stored in the database file, so once the Rust application has opened the file, the PHP application that shares it uses the log too. Read <a href="sanctum.html#many-token-requests-on-sqlite">Many token requests on SQLite</a> before you turn it on: it says what that means for backups, how to check it is on, and how to go back. Leave it out if you'd rather keep the file as it is.</p>
+<p>For a PHP application on SQLite, the import adds a task to turn on SQLite's write-ahead log: <code class="whole">journal_mode=wal</code> in <code class="whole">DATABASE_URL</code>, such as <code>sqlite://database/database.sqlite?mode=rwc&amp;journal_mode=wal</code>. It made creating records about three times faster in the benchmark. The setting is stored in the database file, so once the Rust application has opened the file, the PHP application that shares it uses the log too. Read <a href="sanctum.html#many-token-requests-on-sqlite">Many token requests on SQLite</a> before you turn it on: it says what that means for backups, how to check it is on, and how to go back. The owner of the application decides. Leave it out until they do, or if they'd rather keep the file as it is.</p>
 <p>Register Restify in <code class="whole">src/app.rs</code>, so that the application has Restify's commands. The import later replaces this line with the providers it generates.</p>
 <pre><code tabindex="0" class="language-rust">Application::configure()
     .with_providers(|providers| {
@@ -214,9 +215,16 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
 </table></div>
 <p><code class="whole">MIGRATION.md</code> repeats the list, and adds the known differences every migration has, such as a <code class="whole">404</code> message that names the PHP model class.</p>
 <h2 id="record-what-php-answers">Record what PHP answers <a class="anchor" href="#record-what-php-answers" aria-label="Link to Record what PHP answers">#</a></h2>
-<p>The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a database with real data, such as a copy of production:</p>
+<p>The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a copy of a database with real data, such as a copy of production, never against production itself. Point the PHP application's <code class="whole">.env</code> at the copy while you record. If the application has no <code class="whole">.env</code>, make one first:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cp</span> .env.example .env
+<span class="t-m">php</span> artisan key:generate</code></pre>
+<ul>
+<li>SQLite: copy the file, such as <code>cp database/database.sqlite database/record.sqlite</code>, and set <code class="whole">DB_DATABASE</code> in <code class="whole">.env</code> to the copy's full path. Laravel 12 and 13 read the SQLite file from <code class="whole">DB_DATABASE</code>, unless <code class="whole">DB_URL</code> is set.
+</li>
+<li>PostgreSQL or MySQL: restore a dump of the database into a new database, such as <code class="whole">php_db_record</code>, and set <code class="whole">DB_DATABASE</code> to its name.
+</li></ul>
 <pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:record <span class="t-c">--generate</span> <span class="t-c">--as</span>=admin@example.com <span class="t-c">--as</span>=member@example.com</code></pre>
-<p>Pass one <code class="whole">--as</code> user for each kind of user that sees different data. <code class="whole">--generate</code> writes these scenarios to <code class="whole">restify-oracle/scenarios</code>, and stops:</p>
+<p>Pass one <code class="whole">--as</code> user for each kind of user that sees different data. <code class="whole">--generate</code> writes these scenarios to <code class="whole">restify-oracle/scenarios</code>, and stops. It never overwrites a scenario file that is already there: it prints <code class="whole">kept</code> for that file. To generate one again, delete it first.</p>
 <ul>
 <li>One per repository, with every step sent as each <code class="whole">--as</code> user.
 </li>
@@ -269,15 +277,15 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
 <p>The recordings were made against real rows, so the Rust tests must start from the same rows. Put a dump of the PHP database, with its rows, in the folder of the recordings:</p>
 <pre><code tabindex="0" class="language-request">restify-oracle/database/schema/&lt;connection&gt;-schema.sql</code></pre>
 <p>The generated test, <code class="whole">tests/restify_parity.rs</code>, reads its database dumps from <code class="whole">restify-oracle</code> when that folder has a <code class="whole">database/schema</code> folder. Each test then gets a fresh database built from the dump, and what the test writes is rolled back, as PHP rolled back each scenario. The dump stays out of the application's own <code class="whole">database/schema</code>, which is built into the binary, so your data never ships in the release binary.</p>
-<p>Run these in the Rust application's folder, <code class="whole">my-api</code>, next to the PHP application's folder, <code class="whole">php-app</code>. First make the folder for the dump:</p>
+<p>Dump the database you recorded on, the copy, not PHP's real one. Run these in the Rust application's folder, <code class="whole">my-api</code>, next to the PHP application's folder, <code class="whole">php-app</code>. First make the folder for the dump:</p>
 <pre><code tabindex="0" class="language-shell"><span class="t-m">mkdir</span> <span class="t-c">-p</span> restify-oracle/database/schema</code></pre>
 <p>Then make the dump, and run the tests:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Database</th><th scope="col">Make the dump</th><th scope="col">Run the tests with</th></tr></thead>
 <tbody>
-<tr><td>SQLite</td><td><code>sqlite3 ../php-app/database/database.sqlite .dump &gt; restify-oracle/database/schema/sqlite-schema.sql</code></td><td><code>DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity</code></td></tr>
-<tr><td>PostgreSQL</td><td><code>pg_dump --no-owner --no-privileges php_db &gt; restify-oracle/database/schema/postgres-schema.sql</code></td><td><code>DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
-<tr><td>MySQL</td><td><code>mysqldump --routines --no-tablespaces php_db &gt; restify-oracle/database/schema/mysql-schema.sql</code></td><td><code>DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
+<tr><td>SQLite</td><td><code>sqlite3 ../php-app/database/record.sqlite .dump &gt; restify-oracle/database/schema/sqlite-schema.sql</code></td><td><code>DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity</code></td></tr>
+<tr><td>PostgreSQL</td><td><code>pg_dump --no-owner --no-privileges php_db_record &gt; restify-oracle/database/schema/postgres-schema.sql</code></td><td><code>DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
+<tr><td>MySQL</td><td><code>mysqldump --routines --no-tablespaces php_db_record &gt; restify-oracle/database/schema/mysql-schema.sql</code></td><td><code>DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
 </tbody>
 </table></div>
 <ul>
@@ -314,7 +322,7 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
 <li>A field list the export couldn't read, such as a <code class="whole">fieldsForStore</code> that threw, shows and writes no field.
 </li></ul>
 <p>So an unfinished migration answers <code class="whole">403</code> or <code class="whole">501</code> where PHP answered, never with data PHP would have hidden.</p>
-<p>Do the tasks one group at a time, in the order <code class="whole">MIGRATION.md</code>'s "Tasks by kind" lists them. After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: <code>grep -rn "TODO(restify-import" src</code> lists what is left.</p>
+<p>Do the tasks one group of <code class="whole">MIGRATION.md</code>'s "Tasks by kind" at a time. If there is a task for the <code class="whole">viewRestify</code> gate, do it first: until it is done, no cassette can pass. Then do the groups in this order: policy methods, gates, field values, validation rules, write hooks, queries, actions and getters, then the rest (setup, column types, relationships, other). After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: <code>grep -rn "TODO(restify-import" src</code> lists what is left.</p>
 <h2 id="reading-a-replay-failure">Reading a replay failure <a class="anchor" href="#reading-a-replay-failure" aria-label="Link to Reading a replay failure">#</a></h2>
 <p>A cassette that doesn't replay prints the step's name, then what PHP answered and what Rust answered:</p>
 <pre><code tabindex="0" class="language-request">--- PHP:
@@ -346,6 +354,17 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
     }
 ]</code></pre>
 <p>The replay then ignores that difference, and fails if it ever goes away, so the list never holds a stale line.</p>
+<p><code class="whole">divergences.json</code> is the one place for every difference you accept:</p>
+<ul>
+<li>a PHP bug the owner accepted;
+</li>
+<li>a row of <a href="#where-restify-for-rust-doesnt-copy-php">Where Restify for Rust doesn't copy PHP</a>, below;
+</li>
+<li>a line of <code class="whole">MIGRATION.md</code>'s "Known differences", or of the <code class="whole">--check</code> list.
+</li></ul>
+<p>The only exception is a difference that one database shows and another doesn't: see <a href="#a-difference-on-one-database-only">A difference on one database only</a>.</p>
+<h3 id="what-a-pointer-covers">What a pointer covers <a class="anchor" href="#what-a-pointer-covers" aria-label="Link to What a pointer covers">#</a></h3>
+<p>The replay compares one document per step: <code>{"status", "headers", "body", "mail"}</code>. A pointer covers everything under it: <code class="whole">/body/data</code> covers the whole list, and <code class="whole">/body</code> the whole body. It covers nothing beside it: <code class="whole">/body</code> doesn't cover <code class="whole">/status</code>. So a step whose status and body both differ needs two entries, one with <code class="whole">/status</code> and one with <code class="whole">/body</code>.</p>
 <h3 id="where-restify-for-rust-doesnt-copy-php">Where Restify for Rust doesn't copy PHP <a class="anchor" href="#where-restify-for-rust-doesnt-copy-php" aria-label="Link to Where Restify for Rust doesn&#x27;t copy PHP">#</a></h3>
 <p>Restify for Rust answers these cases differently from PHP on purpose. Most are PHP bugs that Rust fixes instead of copying. Add each one your recordings show to <code class="whole">divergences.json</code>, with the reason.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
@@ -360,21 +379,13 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
 <tr><td>A bulk create or update item that breaks any rule its field has its own message for, such as <code class="whole">required</code> or <code class="whole">in</code></td><td>The rule's default message, such as "The 1.title field is required." or "The selected 0.status is invalid.": PHP looks the messages up under a wrong key (<code class="whole">*title.required</code>), so it never finds them</td><td>The field's own message, such as "A post needs a title.", as on the single endpoints</td></tr>
 <tr><td>A list with <code class="whole">?related=</code> naming a relationship whose model the user may not see</td><td><code class="whole">403</code> "You are not authorized to see the [App\Models\Task] relationship from the BelongsTo field from the BelongsTo field. Check the [show] method from the [App\Policies\TaskPolicy]"</td><td><code class="whole">403</code> "You are not authorized to see the task relationship: the tasks repository refuses to show it. Check what its <code class="whole">authorize</code> answers for <code class="whole">Action::Show</code>.": Rust has no PHP class or policy to name</td></tr>
 <tr><td>A field with <code class="whole">required</code> and <code class="whole">string</code>, sent as <code class="whole">""</code></td><td><code class="whole">422</code> with two messages, "The title field is required." and "The title field must be a string.": Laravel's <code class="whole">ConvertEmptyStringsToNull</code> middleware turns <code class="whole">""</code> into <code class="whole">null</code> before the rules run, and <code class="whole">null</code> isn't a string</td><td><code class="whole">422</code> with "The title field is required." only</td></tr>
+<tr><td>An attach to a relationship declared with <code class="whole">withTimestamps()</code></td><td><code class="whole">201</code> with each pivot row's <code class="whole">created_at</code> and <code class="whole">updated_at</code> as a raw PHP <code class="whole">DateTime</code> object, such as <code>{"date": "2026-12-03 22:17:24.001726", "timezone_type": 3, "timezone": "UTC"}</code>: Restify for PHP fills them with <code class="whole">new DateTime</code>, which nothing turns into a date string</td><td><code class="whole">201</code> with the pivot rows, without <code class="whole">created_at</code> and <code class="whole">updated_at</code></td></tr>
+<tr><td>A match on a column that <code class="whole">$match</code> lists with the type <code class="whole">date</code>, such as <code class="whole">?due_date=2026-10-12</code> for <code class="whole">'due_date' =&gt; 'date'</code></td><td><code class="whole">200</code> with every row: PHP's <code class="whole">MatchFilter</code> knows the type <code class="whole">datetime</code>, not <code class="whole">date</code>, so it adds no condition</td><td><code class="whole">200</code> with the rows of that day</td></tr>
+<tr><td><code class="whole">?related=</code> or <code class="whole">include</code> deeper than 3 relationships, such as <code>?include=tasks.comments.task.project</code>, or naming more than 20</td><td><code class="whole">200</code> with the related rows: PHP has no limit</td><td><code class="whole">422</code> that names the limit (<a href="relationships.html#how-deep-and-how-many">How deep, and how many</a>). This is a safety limit, not a PHP bug. List the step with <code class="whole">/status</code> and with <code class="whole">/body</code>. Raising <code class="whole">RESTIFY_RELATED_MAX_DEPTH</code> or <code class="whole">RESTIFY_RELATED_MAX_PATHS</code>, or setting one to <code class="whole">0</code>, matches PHP but lets one request load the same rows again at every level</td></tr>
 </tbody>
 </table></div>
-<h2 id="a-difference-that-isnt-fixed-yet">A difference that isn't fixed yet <a class="anchor" href="#a-difference-that-isnt-fixed-yet" aria-label="Link to A difference that isn&#x27;t fixed yet">#</a></h2>
-<p>Some differences are Restify for Rust's, not the migration's, such as the ones in <code class="whole">MIGRATION.md</code>'s "Known differences". A difference may also show only on one database. To keep the parity test green while one of these waits, list it in the test's own line, with the step, the JSON pointer and the reason:</p>
-<pre><code tabindex="0" class="language-rust"><span class="t-a">cassette!</span>(
-    errors,
-    <span class="t-s">"errors"</span>,
-    [(
-        <span class="t-s">"method-not-allowed-on-index"</span>,
-        <span class="t-s">"/body/message"</span>,
-        <span class="t-s">"A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`."</span>,
-    )]
-);</code></pre>
-<p><code class="whole">mcp_cassette!</code> takes the same list, after its mode. Like <code class="whole">divergences.json</code>, each listed difference must still differ: when one is fixed, the test fails until you remove it. Use this only for a difference of Restify for Rust or of the database, never to hide a task that isn't done.</p>
-<p>For a difference on one database only, write the test as a function that picks its list:</p>
+<h2 id="a-difference-on-one-database-only">A difference on one database only <a class="anchor" href="#a-difference-on-one-database-only" aria-label="Link to A difference on one database only">#</a></h2>
+<p>Some answers depend on the database, such as where <code class="whole">NULL</code> sorts. <code class="whole">divergences.json</code> applies on every database, and each difference it lists must differ, so it can't hold one that only PostgreSQL shows. List that one in the test instead. Write the cassette's test in <code class="whole">tests/restify_parity.rs</code> as a function that picks its list, with the step, the JSON pointer and the reason of each entry:</p>
 <pre><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::test(app = app)]</span>
 <span class="t-k">async</span> <span class="t-k">fn</span> index_sort(app: Application) -&gt; laravel::Result&lt;()&gt; {
     <span class="t-k">let</span> postgres = std::env::var(<span class="t-s">"TEST_DATABASE_URL"</span>).is_ok_and(|url| url.starts_with(<span class="t-s">"postgres"</span>));
@@ -388,6 +399,7 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
     };
     replay_cassette(&amp;app, <span class="t-s">"index-sort"</span>, except).<span class="t-k">await</span>
 }</code></pre>
+<p>Like <code class="whole">divergences.json</code>, each difference listed must still differ: when one goes away, the test fails until you remove it. <code class="whole">cassette!</code> and <code class="whole">mcp_cassette!</code> take the same list, but a difference that every database shows belongs in <code class="whole">divergences.json</code>. Never use either list to hide a task that isn't done.</p>
 <h2 id="what-the-import-writes">What the import writes <a class="anchor" href="#what-the-import-writes" aria-label="Link to What the import writes">#</a></h2>
 <p>From the manifest, the import writes:</p>
 <ul>
@@ -423,13 +435,13 @@ DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
 <h2 id="cutting-over">Cutting over <a class="anchor" href="#cutting-over" aria-label="Link to Cutting over">#</a></h2>
 <p>Switch production to the Rust application when all of these hold:</p>
 <ul>
-<li><code class="whole">cargo test</code> passes, and every recording replays or is listed in <code class="whole">divergences.json</code> with the owner's reason.
+<li><code class="whole">cargo test</code> passes, and every recording replays. Each difference left is in <code class="whole">divergences.json</code> with its reason, or, if only one database shows it, in that cassette's test.
 </li>
 <li>No <code class="whole">TODO(restify-import</code> marker is left.
 </li>
 <li>The owner has read the <code class="whole">--check</code> list again and accepted each line.
 </li>
-<li>The Rust application reads the same database as PHP, and runs no migration that changes PHP's tables. Without <code class="whole">--migrations</code>, the import writes none.
+<li>The Rust application reads the same database as PHP: its <code class="whole">.env</code> now names PHP's real database, not the copy you recorded on. It runs no migration that changes PHP's tables. Without <code class="whole">--migrations</code>, the import writes none.
 </li>
 <li>A token made by PHP works with Rust (<a href="sanctum.html">Sanctum tokens</a>).
 </li>

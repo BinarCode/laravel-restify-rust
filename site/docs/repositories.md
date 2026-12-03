@@ -127,6 +127,30 @@ async fn query(query: Builder<Post>, request: &Request, _action: Action) -> lara
 }
 ```
 
+To keep rows that have a related row, as PHP's `whereHas` and `orWhereHas` do, filter with `db::exists` and a subquery that names the outer table's column with `col`. Join it to other conditions with `|` (or) and `&` (and). The example app's `AuthorRepository` is PHP's `indexQuery` with `$query->where('id', $request->user()->id)->orWhereHas('posts')`:
+
+```rust
+use laravel::db::{self, Builder, col};
+
+/// The list shows the logged-in user, and every user with a post that isn't deleted.
+async fn query(query: Builder<User>, request: &Request, action: Action) -> laravel::Result<Builder<User>> {
+    if action != Action::Index {
+        return Ok(query);
+    }
+    let user: User = request.user().await?.or_abort(401)?;
+    // PHP's `whereHas('posts')` leaves out soft-deleted posts, so the subquery does too.
+    let wrote = db::exists(
+        db::table("posts")
+            .filter(col("posts.user_id").eq(col("users.id")))
+            .filter(col("posts.deleted_at").is_null()),
+    );
+
+    Ok(query.filter(User::id.eq(user.id) | wrote))
+}
+```
+
+When the related model uses soft deletes, PHP's `whereHas` skips its deleted rows. The subquery doesn't do that on its own: filter it with `col("posts.deleted_at").is_null()`, as above. Without it, a user would be listed because of a post that was deleted. See "Subqueries and exists" in the framework's `queries.md`.
+
 A model that `query` leaves out answers `404` to show, update and delete, the same as a model that doesn't exist. Rows reached from another repository are narrowed too: a `Related::through` relationship that shows `DraftRepository` shows only the drafts its `query` keeps, and an attach, detach or sync finds only those rows (see [Who can see a relationship](relationships.md#who-can-see-a-relationship)). A `Related::raw` relationship asks no repository, so `query` doesn't narrow it. `action` says what the request is for, so a repository can narrow the list more than it narrows a show. An error `query` returns becomes the response.
 
 ## What a response contains
