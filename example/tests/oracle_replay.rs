@@ -109,3 +109,19 @@ async fn a_divergence_that_no_longer_differs_fails(app: Application) {
     )
     .await;
 }
+
+/// A divergence at `/body` doesn't cover `/status`, and the failure says so.
+#[laravel::test(app = oracle::app)]
+#[should_panic(expected = "`/status` differs too. The divergence `test` at /body doesn't cover it")]
+async fn a_body_divergence_does_not_cover_the_status(app: Application) {
+    let mut cassette = errors(&["unauthenticated-without-token"]).await.expect("the cassette");
+    cassette.steps[0].response.status = 403;
+    cassette.steps[0].response.body = serde_json::json!({ "message": "Please sign in." });
+
+    replay(
+        &app,
+        &cassette,
+        &[divergence("unauthenticated-without-token", "/body")],
+    )
+    .await;
+}

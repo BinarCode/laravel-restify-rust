@@ -12,7 +12,7 @@
 - [Working through the tasks](#working-through-the-tasks)
 - [Reading a replay failure](#reading-a-replay-failure)
 - [When PHP answers wrongly](#when-php-answers-wrongly)
-- [A difference that isn't fixed yet](#a-difference-that-isnt-fixed-yet)
+- [A difference on one database only](#a-difference-on-one-database-only)
 - [What the import writes](#what-the-import-writes)
 - [Cutting over](#cutting-over)
 
@@ -350,6 +350,18 @@ Sometimes the recording shows a PHP bug, such as a `500`. Don't copy the bug, an
 
 The replay then ignores that difference, and fails if it ever goes away, so the list never holds a stale line.
 
+`divergences.json` is the one place for every difference you accept:
+
+- a PHP bug the owner accepted;
+- a row of [Where Restify for Rust doesn't copy PHP](#where-restify-for-rust-doesnt-copy-php), below;
+- a line of `MIGRATION.md`'s "Known differences", or of the `--check` list.
+
+The only exception is a difference that one database shows and another doesn't: see [A difference on one database only](#a-difference-on-one-database-only).
+
+### What a pointer covers
+
+The replay compares one document per step: `{"status", "headers", "body", "mail"}`. A pointer covers everything under it: `/body/data` covers the whole list, and `/body` the whole body. It covers nothing beside it: `/body` doesn't cover `/status`. So a step whose status and body both differ needs two entries, one with `/status` and one with `/body`.
+
 ### Where Restify for Rust doesn't copy PHP
 
 Restify for Rust answers these cases differently from PHP on purpose. Most are PHP bugs that Rust fixes instead of copying. Add each one your recordings show to `divergences.json`, with the reason.
@@ -366,25 +378,9 @@ Restify for Rust answers these cases differently from PHP on purpose. Most are P
 | A list with `?related=` naming a relationship whose model the user may not see | `403` "You are not authorized to see the [App\Models\Task] relationship from the BelongsTo field from the BelongsTo field. Check the [show] method from the [App\Policies\TaskPolicy]" | `403` "You are not authorized to see the task relationship: the tasks repository refuses to show it. Check what its `authorize` answers for `Action::Show`.": Rust has no PHP class or policy to name |
 | A field with `required` and `string`, sent as `""` | `422` with two messages, "The title field is required." and "The title field must be a string.": Laravel's `ConvertEmptyStringsToNull` middleware turns `""` into `null` before the rules run, and `null` isn't a string | `422` with "The title field is required." only |
 
-## A difference that isn't fixed yet
+## A difference on one database only
 
-Some differences are Restify for Rust's, not the migration's, such as the ones in `MIGRATION.md`'s "Known differences". A difference may also show only on one database. To keep the parity test green while one of these waits, list it in the test's own line, with the step, the JSON pointer and the reason:
-
-```rust
-cassette!(
-    errors,
-    "errors",
-    [(
-        "method-not-allowed-on-index",
-        "/body/message",
-        "A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.",
-    )]
-);
-```
-
-`mcp_cassette!` takes the same list, after its mode. Like `divergences.json`, each listed difference must still differ: when one is fixed, the test fails until you remove it. Use this only for a difference of Restify for Rust or of the database, never to hide a task that isn't done.
-
-For a difference on one database only, write the test as a function that picks its list:
+Some answers depend on the database, such as where `NULL` sorts. `divergences.json` applies on every database, and each difference it lists must differ, so it can't hold one that only PostgreSQL shows. List that one in the test instead. Write the cassette's test in `tests/restify_parity.rs` as a function that picks its list, with the step, the JSON pointer and the reason of each entry:
 
 ```rust
 #[laravel::test(app = app)]
@@ -401,6 +397,8 @@ async fn index_sort(app: Application) -> laravel::Result<()> {
     replay_cassette(&app, "index-sort", except).await
 }
 ```
+
+Like `divergences.json`, each difference listed must still differ: when one goes away, the test fails until you remove it. `cassette!` and `mcp_cassette!` take the same list, but a difference that every database shows belongs in `divergences.json`. Never use either list to hide a task that isn't done.
 
 ## What the import writes
 
@@ -427,7 +425,7 @@ It leaves as a task anything that is code in PHP: policy and gate bodies, closur
 
 Switch production to the Rust application when all of these hold:
 
-- `cargo test` passes, and every recording replays or is listed in `divergences.json` with the owner's reason.
+- `cargo test` passes, and every recording replays. Each difference left is in `divergences.json` with its reason, or, if only one database shows it, in that cassette's test.
 - No `TODO(restify-import` marker is left.
 - The owner has read the `--check` list again and accepted each line.
 - The Rust application reads the same database as PHP: its `.env` now names PHP's real database, not the copy you recorded on. It runs no migration that changes PHP's tables. Without `--migrations`, the import writes none.

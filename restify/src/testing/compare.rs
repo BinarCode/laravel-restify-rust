@@ -72,6 +72,23 @@ pub(super) fn allow(
     stale
 }
 
+/// A hint when the status differs and this step's only divergences are under `/body`: a pointer covers what
+/// is under it and nothing beside it, which is easy to miss. `problems` are the lines [`differences`] wrote.
+pub(super) fn status_hint(divergences: &[Divergence], scenario: &str, step: &str, problems: &[String]) -> Option<String> {
+    if !problems.iter().any(|problem| problem.starts_with("/status:")) {
+        return None;
+    }
+    let body = divergences.iter().find(|divergence| {
+        divergence.scenario == scenario && divergence.step == step && divergence.pointer.starts_with("/body")
+    })?;
+
+    Some(format!(
+        "`/status` differs too. The divergence `{}` at {} doesn't cover it: a pointer covers only what is under it. \
+         If the status difference is accepted too, add an entry with the pointer `/status`.",
+        body.id, body.pointer
+    ))
+}
+
 /// Rule 3: replaces the value at `pointer`, when there is one, with the name of its JSON type.
 pub(super) fn keep_type_only(document: &mut Value, pointer: &str) {
     if let Some(value) = document.pointer_mut(pointer) {

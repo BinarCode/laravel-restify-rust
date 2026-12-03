@@ -185,7 +185,7 @@ Each answer is compared as one document, `{status, headers: {content-type, locat
      "pointer": "/body/message", "reason": "Laravel's 404 message names the PHP model class…" }
    ```
 
-   The pointer points into the compared document, so it starts with `/body`, `/status` or `/headers`. Replay **fails if a listed divergence no longer differs**, so the list can't fill up with stale entries.
+   The pointer points into the compared document, so it starts with `/body`, `/status` or `/headers`. It covers everything under it and nothing beside it: `/body` covers the whole body, but not `/status`. Replay **fails if a listed divergence no longer differs**, so the list can't fill up with stale entries.
 
 For `content-type`, only the media type counts, so `application/json; charset=utf-8` equals `application/json`. No other header is compared.
 

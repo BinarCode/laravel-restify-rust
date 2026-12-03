@@ -209,7 +209,11 @@ pub(crate) fn document(manifest: &Manifest, tasks: &Tasks, unsupported: &[Unsupp
 
     out.push_str(
         "\n## Known differences\n\nEvery application served by Restify for Rust answers these differently from PHP \
-         today. They are not mistakes of the migration.\n\n",
+         today. They are not mistakes of the migration. List each step your recordings show in \
+         `restify-oracle/divergences.json`, with the reason. A pointer there covers everything under it, and \
+         nothing beside it: a step whose `/status` and `/body` both differ needs an entry for each. Only a \
+         difference that one database shows and another doesn't goes in the test's own list in \
+         `tests/restify_parity.rs` instead (`migrating-from-php.md`, \"A difference on one database only\").\n\n",
     );
     for difference in crate::import::check::KNOWN_DIFFERENCES {
         let _ = writeln!(out, "- {difference}");

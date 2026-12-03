@@ -410,7 +410,7 @@ pub(crate) fn unsupported(manifest: &Manifest) -> Vec<Unsupported> {
 /// listed so nobody mistakes them for mistakes of the migration.
 pub(crate) const KNOWN_DIFFERENCES: [&str; 10] = [
     "A 404's message names the PHP model class (`No query results for model [App\\Models\\Post] 1`). Rust names \
-     its own model. List the steps in `divergences.json`.",
+     its own model.",
     "A refused attach or sync answers `403` with a message that names the PHP model classes in PHP, and the Rust \
      model in Rust.",
     "A question the PHP policy has no method for, such as `syncTags`, answers \"Missing method [syncTags] in your \
@@ -420,9 +420,9 @@ pub(crate) const KNOWN_DIFFERENCES: [&str; 10] = [
     "A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.",
     "After a login, PHP answers the user's record as that user sees it, and Rust as a guest sees it. So in Rust \
      `meta.authorizedToShow`, `meta.authorizedToStore` and `meta.authorizedToUpdate` are `false`, and a field that \
-     only that user may see is left out. List those steps in `divergences.json`.",
+     only that user may see is left out.",
     "The MCP server's `initialize` answer gives Rust's own version in `serverInfo.version`. PHP always says \
-     `0.0.1`. List that step in `divergences.json`.",
+     `0.0.1`.",
     "Rust fixes some PHP bugs instead of copying them, such as the `500` that logout and an unknown repository \
      answer in PHP. `docs/migrating-from-php.md`, \"Where Restify for Rust doesn't copy PHP\", lists them.",
     "PHP's routes are throttled (6 a minute for login and register); Rust's aren't yet.",

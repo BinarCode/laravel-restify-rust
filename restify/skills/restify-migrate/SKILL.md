@@ -225,31 +225,23 @@ Sometimes PHP answers something that is clearly a bug, such as a `500`. Don't co
 ]
 ```
 
-The known differences that every migration has are listed in `MIGRATION.md`, "Known differences". Some of them show in your cassettes, such as the message of a `405`. Others show only on one database, such as where PostgreSQL sorts `NULL`. To keep the parity test green while one of these waits for a fix in Restify for Rust, list it in that cassette's line in `tests/restify_parity.rs`, with the step, the JSON pointer and the reason:
+`divergences.json` is the one place for every difference you accept, each with its reason:
 
-```rust
-cassette!(
-    errors,
-    "errors",
-    [(
-        "method-not-allowed-on-index",
-        "/body/message",
-        "A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.",
-    )]
-);
-```
+- a PHP bug the owner accepted;
+- a row of `migrating-from-php.md`, "Where Restify for Rust doesn't copy PHP". Restify for Rust already fixes these PHP bugs, such as the `500` that logout answers. You don't need to ask the owner about them;
+- a line of `MIGRATION.md`, "Known differences", or of the `--check` list.
 
-A listed difference must still differ: once it is fixed, the test fails until you remove the line. `migrating-from-php.md`, "A difference that isn't fixed yet", shows a list that applies to PostgreSQL only.
+A pointer covers everything under it: `/body/data` covers the whole list. It covers nothing beside it: `/body` doesn't cover `/status`. A step whose status and body both differ needs two entries, one with `/status` and one with `/body`.
 
-Use this list only for a difference named in "Known differences", in a `--check` line, or one the database decides. Never use it to hide a task that isn't done, or a difference you don't understand: ask the owner instead.
+The only other place is the test's own list in `tests/restify_parity.rs`, and only for a difference that one database shows and another doesn't, such as where PostgreSQL sorts `NULL`: `migrating-from-php.md`, "A difference on one database only". A listed difference must still differ: once it goes away, the test fails until you remove it.
 
-Restify for Rust already fixes some PHP bugs, such as the `500` that logout and an unknown repository answer. `migrating-from-php.md`, "Where Restify for Rust doesn't copy PHP", lists them. When a recording shows one, list the step in `divergences.json` with that reason. You don't need to ask the owner about these.
+Never list a task that isn't done, or a difference you don't understand: ask the owner instead.
 
 ## 10. Cut over
 
 Switch production to the Rust application only when all of these hold:
 
-- [ ] `cargo test` passes, and every cassette replays. Each difference left is in `divergences.json` with the owner's reason, or in a cassette's line as a known difference of Restify for Rust or of the database.
+- [ ] `cargo test` passes, and every cassette replays. Each difference left is in `divergences.json` with its reason, or, if only one database shows it, in that cassette's test.
 - [ ] No `TODO(restify-import` marker is left: `grep -rn "TODO(restify-import" src` prints nothing.
 - [ ] The owner has read the `--check` list again and accepted each line.
 - [ ] Both applications read the same database: the Rust `.env` now names PHP's real database, not the copy you recorded on. The Rust application runs no migration on it that would change PHP's tables.

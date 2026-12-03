@@ -41,7 +41,8 @@
 //!    The pointers it lists in `hashed` hold a stored file's path. The file's random 40-character name is replaced
 //!    with `{hash}` on both sides first, so `documents/<40 random characters>.pdf` is compared as
 //!    `documents/{hash}.pdf`.
-//! 4. Each [`Divergence`] allows one named difference at one pointer of one step. Replay fails when a listed
+//! 4. Each [`Divergence`] allows one named difference at one pointer of one step. The pointer covers everything
+//!    under it and nothing beside it: `/body` covers the whole body, but not `/status`. Replay fails when a listed
 //!    divergence no longer differs, so the list only ever holds real differences.
 //!
 //! Each step starts with an empty cache, as each PHP step started with a fresh application, so a throttle such as
@@ -159,6 +160,9 @@ pub async fn replay(app: &Application, cassette: &Cassette, divergences: &[Diver
             &mut actual,
         );
         differences(&expected, &actual, &mut String::new(), &mut problems);
+        if let Some(hint) = compare::status_hint(divergences, &cassette.scenario, &step.id, &problems) {
+            problems.push(hint);
+        }
 
         if !problems.is_empty() {
             let request = &step.request;
