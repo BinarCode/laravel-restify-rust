@@ -13,6 +13,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `php artisan restify:rust-install`, a new command of the Composer package `binarcode/laravel-restify-rust-migrate`: it writes the `restify-migrate` skill into the PHP application, in `.agents/skills` and `.claude/skills`, and lists it in `AGENTS.md` when that file exists. An agent can now run the whole migration from the PHP application: say "migrate this application to Rust with the restify-migrate skill", or type `/restify-migrate` in Claude Code.
 - The `restify-migrate` skill says in which application each step runs, checks the tools it needs before it creates the Rust application, and asks the owner which users to record as and to record on a copy of the database.
 - The skill's `docs-path.sh` takes the Rust application's folder as an optional argument, so it also works from the PHP application: `docs-path.sh ../my-api`.
+- The skill and the guide say how to record on a copy of the database (a missing `.env`, `DB_DATABASE` for SQLite), to keep the Rust application on that copy until the cut-over, and to dump that copy for the tests. They also say to ask the owner before turning on SQLite's write-ahead log.
+- One task order everywhere: the `viewRestify` gate first, then one group at a time. `MIGRATION.md` says the same as the skill and the guide.
+- One rule for an accepted difference: it goes in `divergences.json`, and the test's own list is only for a difference that one database shows. A replay whose status differs while the step's only divergence is under `/body` now says that `/body` doesn't cover `/status`.
+- `MIGRATION.md`'s "Known differences" lists the `422` for `?related=` deeper than `RESTIFY_RELATED_MAX_DEPTH`. The guide also names two PHP bugs: raw `DateTime` objects in an attach answer, and a `$match` of type `date` that PHP ignores.
+- The import's tasks for policies, queries and advanced filters say how to write a policy that reads the database, PHP's `whereHas`, a filter's `value` and PHP's `whereDate`. Each points at a new section or example in `authorization.md`, `repositories.md` and `filtering.md`.
 
 ### Documentation
 
