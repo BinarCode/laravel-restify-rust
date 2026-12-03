@@ -1,0 +1,544 @@
+{
+    "version": 1,
+    "scenario": "validation",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "required-with-custom-message",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "No title"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "A post needs a title.",
+                    "errors": {
+                        "title": [
+                            "A post needs a title."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "max-length",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The title field must not be greater than 255 characters.",
+                    "errors": {
+                        "title": [
+                            "The title field must not be greater than 255 characters."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "integer",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Votes",
+                    "votes": "many"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The votes field must be an integer.",
+                    "errors": {
+                        "votes": [
+                            "The votes field must be an integer."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "min-value",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Votes",
+                    "votes": -1
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The votes field must be at least 0.",
+                    "errors": {
+                        "votes": [
+                            "The votes field must be at least 0."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "numeric",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Rating",
+                    "rating": "high"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The rating field must be a number.",
+                    "errors": {
+                        "rating": [
+                            "The rating field must be a number."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "between",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Rating",
+                    "rating": 11
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The rating field must be between 0 and 10.",
+                    "errors": {
+                        "rating": [
+                            "The rating field must be between 0 and 10."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "date",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Date",
+                    "published_at": "not a date"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The published at field must be a valid date.",
+                    "errors": {
+                        "published_at": [
+                            "The published at field must be a valid date."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "boolean",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Featured",
+                    "featured": "maybe"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The featured field must be true or false.",
+                    "errors": {
+                        "featured": [
+                            "The featured field must be true or false."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "string",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": [
+                        "not",
+                        "a",
+                        "string"
+                    ]
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The title field must be a string.",
+                    "errors": {
+                        "title": [
+                            "The title field must be a string."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "several-errors-at-once",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": "x",
+                    "rating": 99,
+                    "published_at": "later"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "A post needs a title. (and 3 more errors)",
+                    "errors": {
+                        "title": [
+                            "A post needs a title."
+                        ],
+                        "votes": [
+                            "The votes field must be an integer."
+                        ],
+                        "rating": [
+                            "The rating field must be between 0 and 10."
+                        ],
+                        "published_at": [
+                            "The published at field must be a valid date."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "min-length",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "post_id": 1,
+                    "body": "a"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The body field must be at least 2 characters.",
+                    "errors": {
+                        "body": [
+                            "The body field must be at least 2 characters."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "exists",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "post_id": 999,
+                    "body": "Orphan"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The selected post id is invalid.",
+                    "errors": {
+                        "post_id": [
+                            "The selected post id is invalid."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unique",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "rust"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The name has already been taken.",
+                    "errors": {
+                        "name": [
+                            "The name has already been taken."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "email",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/users/2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "email": "not-an-email"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The email field must be a valid email address.",
+                    "errors": {
+                        "email": [
+                            "The email field must be a valid email address."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "patch-validates-sent-keys-only",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": "x"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The votes field must be an integer.",
+                    "errors": {
+                        "votes": [
+                            "The votes field must be an integer."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "put-validates-every-field",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": 1
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "A post needs a title.",
+                    "errors": {
+                        "title": [
+                            "A post needs a title."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "empty-json-body",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "A post needs a title.",
+                    "errors": {
+                        "title": [
+                            "A post needs a title."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

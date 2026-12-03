@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/BinarCode/laravel-restify-rust/discussions/categories/q-a
+    about: Ask how to do something with Restify in the Q&A discussions.
+  - name: Security vulnerability
+    url: https://github.com/BinarCode/laravel-restify-rust/security/advisories/new
+    about: Report a vulnerability privately. Please don't open a public issue for it.

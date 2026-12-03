@@ -1,0 +1,343 @@
+# Every check a change must pass. The commands are the ones AGENTS.md lists, run with the cargo on
+# the runner instead of in Docker: `RESTIFY_CARGO=native` makes bin/cargo and bin/check-import do
+# that.
+#
+# Actions are pinned to a full commit SHA, as GitHub's security guide recommends, with the release
+# in a comment. Dependabot (.github/dependabot.yml) updates both.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same Rust as bin/cargo's image and as `rust-version` in Cargo.toml, so CI also checks the
+  # minimum supported version, and the lints don't change under us when a new Rust ships.
+  RUST_VERSION: "1.99"
+  CARGO_TERM_COLOR: always
+  RESTIFY_CARGO: native
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: clippy (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default features
+            args: --workspace
+          # Packages named with -p: with --workspace, the bench crate turns the default features
+          # back on (AGENTS.md).
+          - name: no default features
+            args: -p laravel-restify -p restify-example --no-default-features
+          # The crate as an application without `sanctum` builds it. With the example app, the
+          # example turns `sanctum` on, which hides code only that feature uses. The library
+          # needs a database driver to compile, as on docs.rs.
+          - name: the crate alone
+            args: -p laravel-restify --features laravel-rust/database-sqlite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo clippy ${{ matrix.args }} --all-targets -- -D warnings
+
+  # The crate alone, in every combination of the features a user turns on or off. With -p
+  # restify-example, the example app turns `sanctum` on, so the jobs above never build the crate
+  # without it, as a user's app that depends on it by path or git does and sees its warnings.
+  features:
+    name: the crate's feature combinations
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      # The crate's library needs a database driver to compile, as on docs.rs.
+      - run: |
+          for features in "" sanctum mcp mcp,sanctum openapi openapi,sanctum mcp,openapi mcp,openapi,sanctum mcp,openapi,sanctum,testing,import; do
+            echo "features: [$features]"
+            cargo check -p laravel-restify --no-default-features --features "laravel-rust/database-sqlite,$features"
+          done
+
+  test-sqlite:
+    name: tests on SQLite (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default features
+            args: --workspace
+          - name: no default features
+            args: -p laravel-restify -p restify-example --no-default-features
+          - name: mcp
+            args: -p laravel-restify -p restify-example --no-default-features --features mcp
+          - name: openapi
+            args: -p laravel-restify -p restify-example --no-default-features --features openapi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo test ${{ matrix.args }}
+
+  test-postgres:
+    name: tests on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # The image README.md uses to run the tests on PostgreSQL.
+        image: postgres:18-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: restify_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # example/src/testing.rs: the tests use SQLite unless TEST_DATABASE_URL names a database.
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/restify_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo test -p restify-example
+
+  test-mysql:
+    name: tests on MySQL
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        # The image README.md uses to run the tests on MySQL: 8.4, the long-term support release.
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: restify_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # The tests copy the database once for each test that runs at the same time, so the user
+      # creates databases: root.
+      TEST_DATABASE_URL: mysql://root@127.0.0.1:3306/restify_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo test -p restify-example
+
+  test-mariadb:
+    name: tests on MariaDB
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        # The image README.md uses to run the tests on MariaDB: 12.3, the long-term support release.
+        image: mariadb:12.3
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+          MARIADB_DATABASE: restify_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # `mariadb://`, so the framework writes MariaDB's SQL.
+      TEST_DATABASE_URL: mariadb://root@127.0.0.1:3306/restify_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo test -p restify-example
+
+  test-stable:
+    # The latest stable Rust, to hear early about a change that breaks the build. It doesn't block a
+    # merge: the jobs above, on the pinned version, decide.
+    name: tests on the latest stable Rust
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - run: cargo test --workspace
+
+  docs:
+    name: rustdoc
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      # As docs.rs builds it: [package.metadata.docs.rs] in restify/Cargo.toml.
+      - run: cargo doc --no-deps -p laravel-restify --all-features --features laravel-rust/database-sqlite
+      - run: cargo doc --no-deps -p laravel-restify-macros
+
+  import:
+    name: import check (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: as written
+            args: ""
+          - name: posts tasks done
+            args: --posts
+          - name: all tasks done
+            args: --all
+          - name: every manifest
+            args: --manifests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      # The script prints how many replays answer like PHP; a replay that differs doesn't fail it.
+      - run: bin/check-import ${{ matrix.args }}
+
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      - name: Each published crate carries the same licence
+        run: |
+          cmp LICENSE restify/LICENSE
+          cmp LICENSE restify-macros/LICENSE
+      - name: The files each crate would publish
+        run: |
+          cargo package --list -p laravel-restify-macros
+          cargo package --list -p laravel-restify
+      # Both crates at once, so the dry run finds the unpublished macros crate in the workspace. The
+      # crate's library needs a database driver to compile, as on docs.rs.
+      - run: cargo publish --dry-run --workspace --features laravel-rust/database-sqlite
+
+  site:
+    name: website is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 site/tools/build.py
+      - name: The build changed nothing
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+  php:
+    # The Composer package: composer.json at the root, the code in php/. Tested against the latest
+    # release of Restify for PHP. Its test suite also records every scenario in oracle/scenarios
+    # again and fails when an answer differs from the committed cassette, apart from what may
+    # change between two recordings (the versions in `recorded`, `volatile` values such as new
+    # tokens, and `hashed` file names). So a new PHP release that changes the contract fails here.
+    name: PHP package (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: "8.4"
+            laravel: "13"
+            composer: ""
+          # Composer refuses every Laravel 12 release, because of security advisories. Most
+          # applications that migrate still run Laravel 12, so the tests install it anyway, with
+          # this one command's --no-blocking. It isn't in composer.json, so no user inherits it.
+          - php: "8.3"
+            laravel: "12"
+            composer: --no-blocking
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          coverage: none
+      - run: composer update --no-interaction --no-progress --prefer-dist --with-all-dependencies --with "laravel/framework:^${{ matrix.laravel }}.0" ${{ matrix.composer }}
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/phpunit
+      - name: The manifest snapshot is the one imported/ was generated from
+        run: cmp php/tests/Oracle/manifest.snapshot.json imported/restify-manifest.json
+      - name: What Composer downloads is only the PHP package
+        run: |
+          git archive HEAD | tar -t | sort > archive.txt
+          cat archive.txt
+          ! grep -v -E '^(composer\.json|LICENSE|php/|php/README\.md|php/src/.*)$' archive.txt

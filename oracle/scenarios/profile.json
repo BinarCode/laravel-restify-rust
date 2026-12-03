@@ -1,0 +1,17 @@
+{
+  "scenario": "profile",
+  "description": "GET, PUT and POST /profile through the users repository.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "profile-as-author", "request": {"method": "GET", "path": "/api/restify/profile", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "profile-as-admin", "request": {"method": "GET", "path": "/api/restify/profile"}},
+    {"id": "profile-with-related", "request": {"method": "GET", "path": "/api/restify/profile?related=posts", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "profile-put", "request": {"method": "PUT", "path": "/api/restify/profile", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"name": "Bob Renamed", "email": "bob@example.com"}}},
+    {"id": "profile-post", "request": {"method": "POST", "path": "/api/restify/profile", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"name": "Bob Posted", "email": "bob@example.com"}}},
+    {"id": "profile-invalid-email", "request": {"method": "PUT", "path": "/api/restify/profile", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"name": "Bob", "email": "not-an-email"}}},
+    {"id": "profile-readonly-ignored", "request": {"method": "PUT", "path": "/api/restify/profile", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"name": "Bob", "email": "bob@example.com", "is_admin": true}}},
+    {"id": "profile-without-token", "request": {"method": "GET", "path": "/api/restify/profile", "headers": {"authorization": null}}}
+  ]
+}

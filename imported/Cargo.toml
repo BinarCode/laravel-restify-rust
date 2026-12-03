@@ -1,0 +1,25 @@
+# A Laravel for Rust application made by `restify:import` from the PHP fixture's manifest,
+# `restify-manifest.json`. It proves the import end to end: `bin/check-import` builds it and
+# replays the cassettes against it. Only `src/app.rs`, `src/lib.rs`, `src/main.rs`,
+# `src/testing.rs`, `build.rs` and this file are written by hand, as `laravel new` would write
+# them. Everything else is the import's output, and `example/tests/import.rs` checks it is.
+[package]
+name = "restify-imported"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "app"
+
+# Its own workspace: it is not a member of the Restify workspace around it.
+[workspace]
+
+[dependencies]
+laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel-restify = { path = "../restify", default-features = false, features = ["sanctum", "import", "mcp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+laravel-restify = { path = "../restify", default-features = false, features = ["sanctum", "import", "mcp", "testing"] }

@@ -1,0 +1,23 @@
+{
+  "scenario": "errors",
+  "description": "The bodies of 401, 403, 404, 405 and 422 answers.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "unauthenticated-without-token", "request": {"method": "GET", "path": "/api/restify/posts", "headers": {"authorization": null}}},
+    {"id": "unauthenticated-with-unknown-token", "request": {"method": "GET", "path": "/api/restify/posts", "headers": {"authorization": "Bearer 99|nope"}}},
+    {"id": "forbidden-by-allow-restify", "request": {"method": "GET", "path": "/api/restify/tags", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "forbidden-by-show-policy", "request": {"method": "GET", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "forbidden-by-store-policy", "request": {"method": "POST", "path": "/api/restify/users", "body": {"name": "Eve"}}},
+    {"id": "not-found-missing-post", "request": {"method": "GET", "path": "/api/restify/posts/999"}},
+    {"id": "not-found-non-numeric-key", "request": {"method": "GET", "path": "/api/restify/posts/abc"}},
+    {"id": "not-found-update-missing-post", "request": {"method": "PATCH", "path": "/api/restify/posts/999", "body": {"votes": 1}}},
+    {"id": "not-found-delete-missing-post", "request": {"method": "DELETE", "path": "/api/restify/posts/999"}},
+    {"id": "not-found-unknown-repository", "request": {"method": "GET", "path": "/api/restify/widgets"}},
+    {"id": "not-found-unknown-route", "request": {"method": "GET", "path": "/api/restify/posts/1/unknown/2/deeper/path"}},
+    {"id": "method-not-allowed-on-index", "request": {"method": "PATCH", "path": "/api/restify/posts", "body": {"votes": 1}}},
+    {"id": "unprocessable-store-without-title", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"body": "No title"}}},
+    {"id": "unprocessable-patch-negative-votes", "request": {"method": "PATCH", "path": "/api/restify/posts/1", "body": {"votes": -5}}}
+  ]
+}

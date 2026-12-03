@@ -1,0 +1,31 @@
+name: Feature request
+description: Something Restify should do that it doesn't do yet.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For an open question or an early idea, a discussion in Ideas is a better start.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The task in your application, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How a repository would declare it, and what a client would send and get back.
+    validations:
+      required: true
+  - type: textarea
+    id: php
+    attributes:
+      label: How Restify for PHP does it
+      description: If Restify for PHP has this already, link its documentation or show its code.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead today

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and images · Restify for Laravel for Rust</title>
+<meta name="description" content="File uploads, where they are saved, how they are shown, and deleting them.">
+<link rel="canonical" href="https://restify-rust.example/docs/files.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="files.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Files and images</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html" aria-current="page">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Files and images</h1>
+      <p class="lede">file uploads, where they are saved, how they are shown, and deleting them.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#declaring-a-file-field">Declaring a file field</a></li>
+        <li><a href="#sending-a-file">Sending a file</a></li>
+        <li><a href="#where-the-file-is-stored">Where the file is stored</a></li>
+        <li><a href="#keeping-the-files-name-and-size">Keeping the file's name and size</a></li>
+        <li><a href="#showing-the-file">Showing the file</a></li>
+        <li><a href="#replacing-and-deleting-files">Replacing and deleting files</a></li>
+        <li><a href="#storing-the-file-yourself">Storing the file yourself</a></li>
+        <li><a href="#ai-agents-and-bulk-requests">AI agents and bulk requests</a></li>
+        <li><a href="#testing-uploads">Testing uploads</a></li>
+        <li><a href="#differences-from-restify-for-php">Differences from Restify for PHP</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A file field lets a client upload a file, such as a PDF or a profile photo, when it creates or updates a model. Restify saves the file on a disk of the framework's <code class="whole">laravel::storage</code>, and the model's column keeps the file's path on that disk. A response shows the path, or the file's URL.</p>
+<p>It works like the <code class="whole">File</code> and <code class="whole">Image</code> fields of Restify for PHP, with the same requests and answers. Two parts work together:</p>
+<ul>
+<li>The <strong>input struct</strong> has a field of type <code class="whole">UploadedFile</code>. The framework reads the file from the request and checks its rules, such as "a PDF of at most 1 MB".
+</li>
+<li>The <strong>repository</strong> lists <code class="whole">Field::file</code> or <code class="whole">Field::image</code> for the column. Restify saves the file and writes the column.
+</li></ul>
+<p>Nothing is uploaded unless a repository declares both.</p>
+<h2 id="declaring-a-file-field">Declaring a file field <a class="anchor" href="#declaring-a-file-field" aria-label="Link to Declaring a file field">#</a></h2>
+<p>The column holds the file's path, so it is a nullable text column: <code class="whole">Option&lt;String&gt;</code> in the model.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[model]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Document {
+    <span class="t-k">pub</span> id: i64,
+    <span class="t-k">pub</span> title: String,
+    <span class="t-k">pub</span> attachment: Option&lt;String&gt;,
+    <span class="t-k">pub</span> attachment_name: Option&lt;String&gt;,
+    <span class="t-k">pub</span> attachment_size: Option&lt;i64&gt;,
+    <span class="t-k">pub</span> cover: Option&lt;String&gt;,
+    <span class="t-c">// ..</span>
+}</code></pre>
+<p>The input struct gets a field with the column's name, of type <code class="whole">Sometimes&lt;UploadedFile&gt;</code>. Mark it <code class="whole">#[fill(skip)]</code>: the input can't write a file into a text column, the file field does that. Put the file's rules in <code class="whole">#[validate(..)]</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::http::UploadedFile;
+<span class="t-k">use</span> laravel::validation::Sometimes;
+
+<span class="t-a">#[laravel::input(fills = Document)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewDocument {
+    <span class="t-c">/// The document's title.</span>
+    <span class="t-a">#[validate(required)]</span>
+    <span class="t-k">pub</span> title: String,
+    <span class="t-c">/// A PDF of at most 1 KB.</span>
+    <span class="t-a">#[fill(skip)]</span>
+    <span class="t-a">#[validate(mimes("pdf"), max_kilobytes(1))]</span>
+    <span class="t-k">pub</span> attachment: Sometimes&lt;UploadedFile&gt;,
+    <span class="t-c">/// An image of at most 1 KB.</span>
+    <span class="t-a">#[fill(skip)]</span>
+    <span class="t-a">#[validate(image, max_kilobytes(1))]</span>
+    <span class="t-k">pub</span> cover: Sometimes&lt;UploadedFile&gt;,
+}</code></pre>
+<p>Then list the field in the repository. <code class="whole">Field::file</code> shows the path; <code class="whole">Field::image</code> shows the image's URL:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Document&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        Field::new(Document::title),
+        Field::file(Document::attachment)
+            .path(<span class="t-s">"documents"</span>)
+            .store_original_name(Document::attachment_name)
+            .store_size(Document::attachment_size)
+            .prunable()
+            .deletable(false),
+        Field::new(Document::attachment_name),
+        Field::new(Document::attachment_size),
+        Field::image(Document::cover)
+            .path(<span class="t-s">"covers"</span>)
+            .store_as(<span class="t-s">"cover"</span>)
+            .prunable(),
+    ]
+}</code></pre>
+<p>This is the <code class="whole">DocumentRepository</code> of the example app: <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/src/models/document.rs"><code>example/src/models/document.rs</code></a> in the Restify for Rust repository.</p>
+<p>The framework's file rules are <code class="whole">file</code>, <code class="whole">image</code> (JPEG, PNG, GIF, BMP or WebP), <code class="whole">mimes("pdf", ..)</code>, <code class="whole">extensions("pdf", ..)</code>, <code class="whole">min_kilobytes(n)</code> and <code class="whole">max_kilobytes(n)</code>. <code class="whole">image</code> and <code class="whole">mimes</code> look at the file's bytes, not at its name, so a PDF named <code class="whole">cover.png</code> is not an image. The framework's <a href="https://github.com/laravel/rust-framework/tree/0.x/docs">validation guide</a> lists them all.</p>
+<p>A file method, such as <code class="whole">.path(..)</code>, on a field made with <code class="whole">Field::new</code> is a mistake: the application refuses to start and names the field.</p>
+<h2 id="sending-a-file">Sending a file <a class="anchor" href="#sending-a-file" aria-label="Link to Sending a file">#</a></h2>
+<p>A client sends files in a <code class="whole">multipart/form-data</code> body, the body an HTML form with <code>enctype="multipart/form-data"</code> sends. The other fields go in the same form:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">curl</span> -X POST https://example.com/api/restify/documents \
+  -H <span class="t-s">"Authorization: Bearer $TOKEN"</span> -H <span class="t-s">"Accept: application/json"</span> \
+  -F title=Report -F attachment=@report.pdf</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">With files</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/restify/documents</code></td><td>Creates the model and saves the files.</td></tr>
+<tr><td><code>PUT /api/restify/documents/1</code></td><td>Updates the model and saves the files.</td></tr>
+<tr><td><code>POST /api/restify/documents/1</code></td><td>The same as <code class="whole">PUT</code>. Browsers' forms can only send <code class="whole">POST</code>, so this is the usual way.</td></tr>
+<tr><td><code>PATCH /api/restify/documents/1</code></td><td>Changes nothing. <code class="whole">PATCH</code> reads a JSON body only, as in Restify for PHP.</td></tr>
+</tbody>
+</table></div>
+<p>A JSON body still works for the other fields. A file field left out keeps its file.</p>
+<p>The framework refuses a request whose uploads are larger than 16 MB in all, before Restify sees it. Change the limit with the framework's <code class="whole">LimitUploads</code> middleware.</p>
+<h2 id="where-the-file-is-stored">Where the file is stored <a class="anchor" href="#where-the-file-is-stored" aria-label="Link to Where the file is stored">#</a></h2>
+<p>By default, a file field saves the file at the root of the <code class="whole">public</code> disk, under a random name of 40 letters and digits, such as <code class="whole">7kQ2…x9.pdf</code>. The extension comes from the file's bytes, so a renamed file gets its real extension.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">What it changes</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">.disk("s3")</code></td><td>The disk, one of <code class="whole">laravel::storage</code>'s.</td><td><code class="whole">.disk("s3")</code></td></tr>
+<tr><td><code class="whole">.path("documents")</code></td><td>The folder on the disk.</td><td><code class="whole">documents/7kQ2…x9.pdf</code></td></tr>
+<tr><td><code class="whole">.store_as("cover")</code></td><td>A fixed name instead of a random one. The extension that matches the file's content is added when the name doesn't already end with it.</td><td>A PNG image is saved as <code class="whole">covers/cover.png</code>, whatever the client named it</td></tr>
+</tbody>
+</table></div>
+<p>With <code class="whole">store_as</code>, every upload of every model gets the same name, so each upload replaces the last one. Use it for a file that exists once, such as a site's logo.</p>
+<p>The extension comes from the file's content, not from the name the client sent, the same way a random name gets its extension. So a client can't get a file saved as <code class="whole">.html</code> by naming it <code class="whole">cover.html</code>. A file whose type can't be told from its content gets no extension. Restify for PHP adds the extension of the client's file name instead.</p>
+<p>The disks are the framework's. The <code class="whole">public</code> disk keeps files in <code class="whole">storage/app/public</code> and serves them at <code class="whole">/storage</code>. See the framework's filesystem guide to add a disk such as S3.</p>
+<h2 id="keeping-the-files-name-and-size">Keeping the file's name and size <a class="anchor" href="#keeping-the-files-name-and-size" aria-label="Link to Keeping the file&#x27;s name and size">#</a></h2>
+<p><code>store_original_name(column)</code> writes the name of the client's file, such as <code class="whole">report.pdf</code>, to another column on each upload. The column is <code class="whole">Option&lt;String&gt;</code>. The name never holds a folder: a client that sends <code class="whole">../../secret.pdf</code> gets <code class="whole">secret.pdf</code>.</p>
+<p><code class="whole">store_size(column)</code> writes the file's size in bytes. The column is <code class="whole">Option&lt;i64&gt;</code>.</p>
+<p>Neither column should be in the input struct: clients can't write them, only the upload can.</p>
+<h2 id="showing-the-file">Showing the file <a class="anchor" href="#showing-the-file" aria-label="Link to Showing the file">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Shows</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Field::file(..)</code></td><td>The path on the disk, such as <code class="whole">documents/7kQ2…x9.pdf</code>.</td></tr>
+<tr><td><code class="whole">Field::file(..).url()</code></td><td>The file's URL, such as <code>https://example.com/storage/documents/7kQ2…x9.pdf</code>.</td></tr>
+<tr><td><code class="whole">Field::image(..)</code></td><td>The image's URL while the file is on the disk, and <code class="whole">null</code> once it is gone, or the field's <a href="fields.html"><code class="whole">default</code></a>.</td></tr>
+</tbody>
+</table></div>
+<p>A column that holds something the disk can't hold, such as a URL a PHP application stored, is shown as it is.</p>
+<h2 id="replacing-and-deleting-files">Replacing and deleting files <a class="anchor" href="#replacing-and-deleting-files" aria-label="Link to Replacing and deleting files">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">What happens</th><th scope="col">Without <code class="whole">prunable()</code></th><th scope="col">With <code class="whole">prunable()</code></th></tr></thead>
+<tbody>
+<tr><td>A new upload replaces the file</td><td>The old file stays on the disk.</td><td>The old file is deleted.</td></tr>
+<tr><td><code>DELETE /api/restify/documents/1</code></td><td>The files stay.</td><td>The files are deleted after the record is.</td></tr>
+<tr><td><code>DELETE /api/restify/documents/bulk/delete</code></td><td>The files stay.</td><td>The files stay, as in Restify for PHP.</td></tr>
+</tbody>
+</table></div>
+<p>An old file is only deleted after the database write that stops pointing at it has succeeded. If that write fails, the file stays, so no row ever points at a missing file. At worst a file is left on the disk with no row pointing at it. Restify for PHP deletes the file first.</p>
+<p>A client can also delete one file and keep the model:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">curl</span> -X DELETE https://example.com/api/restify/documents/1/field/cover \
+  -H <span class="t-s">"Authorization: Bearer $TOKEN"</span> -H <span class="t-s">"Accept: application/json"</span></code></pre>
+<p>The request needs the <code class="whole">Update</code> permission, and the field's own write gates must let it write the field: its <code class="whole">can_update</code> and its <code class="whole">readonly_when</code>. A gate that refuses answers <code class="whole">403</code>. Restify then sets the column, and the name and size columns, to <code class="whole">null</code>, deletes the file, and answers <code class="whole">204</code>. A field that isn't a file field, or that says <code class="whole">.deletable(false)</code>, answers <code class="whole">404</code> with an empty message, as in Restify for PHP.</p>
+<p>A file field is deletable unless it says <code class="whole">.deletable(false)</code>, as in Restify for PHP. Restify for PHP only asks for the <code class="whole">Update</code> permission here, not the field's gates. So in PHP, a user who may not change a field could still delete its file. Restify for Rust asks the gates too.</p>
+<h2 id="storing-the-file-yourself">Storing the file yourself <a class="anchor" href="#storing-the-file-yourself" aria-label="Link to Storing the file yourself">#</a></h2>
+<p>When the file needs more than a disk and a name, such as resizing an image first, save it in a hook. The hooks get the input, with its <code class="whole">UploadedFile</code>. Leave <code class="whole">Field::file</code> out, or use <code class="whole">Field::new</code> for the column, and set the column yourself:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">async</span> <span class="t-k">fn</span> creating(
+    create: CreateBuilder&lt;Document&gt;,
+    input: &amp;NewDocument,
+    _request: &amp;Request,
+) -&gt; laravel::Result&lt;CreateBuilder&lt;Document&gt;&gt; {
+    <span class="t-k">let</span> Sometimes::Present(file) = &amp;input.attachment <span class="t-k">else</span> {
+        <span class="t-k">return</span> Ok(create);
+    };
+    <span class="t-k">let</span> path = file.store(<span class="t-s">"documents"</span>).disk(<span class="t-s">"public"</span>).<span class="t-k">await</span>?;
+
+    Ok(create.set(Document::attachment, path))
+}</code></pre>
+<p><code class="whole">updating</code> gets the <code class="whole">Update</code> input the same way. The framework's filesystem guide shows <code class="whole">store</code>, <code class="whole">store_as</code> and the rest.</p>
+<h2 id="ai-agents-and-bulk-requests">AI agents and bulk requests <a class="anchor" href="#ai-agents-and-bulk-requests" aria-label="Link to AI agents and bulk requests">#</a></h2>
+<p>The MCP tools and the bulk endpoints take JSON, which can't hold a file. So:</p>
+<ul>
+<li>The MCP <code class="whole">store</code> and <code class="whole">update</code> tools don't list file fields. A tool call that sends one anyway is refused with <code class="whole">422</code>, as a JSON body that sends text for a file is. Restify for PHP's store tool can fetch a file from a URL or a local path; Restify for Rust doesn't, because reading a URL or a path the agent chose is a way into the server's network and files.
+</li>
+<li>A bulk create or update ignores file fields, as Restify for PHP does.
+</li>
+<li>The OpenAPI document gives a create and a full update a <code class="whole">multipart/form-data</code> body next to the JSON one, with each file as <code>{"type": "string", "format": "binary"}</code>.
+</li></ul>
+<h2 id="testing-uploads">Testing uploads <a class="anchor" href="#testing-uploads" aria-label="Link to Testing uploads">#</a></h2>
+<p>Fake the disk at the start of the test, before anything uses it. The fake keeps files in a temporary folder that is removed when the test ends:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> app::models::User;
+<span class="t-k">use</span> laravel::http::client::Attachment;
+<span class="t-k">use</span> laravel::storage;
+<span class="t-k">use</span> laravel::testing::prelude::*;
+
+<span class="t-a">#[laravel::test]</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> an_upload_is_stored(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">let</span> disk = storage::fake(<span class="t-s">"public"</span>)?;
+    <span class="t-k">let</span> taylor = User::factory().create().<span class="t-k">await</span>?;
+    <span class="t-k">let</span> pdf = b<span class="t-s">"%PDF-1.4\n%%EOF\n"</span>.to_vec();
+
+    <span class="t-k">let</span> created = app
+        .post(<span class="t-s">"/api/restify/documents"</span>)
+        .acting_as(&amp;taylor)
+        .form(<span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">"Report"</span> }))
+        .attach(<span class="t-s">"attachment"</span>, Attachment::from_data(pdf, <span class="t-s">"report.pdf"</span>))
+        .<span class="t-k">await</span>;
+    created.assert_created();
+    <span class="t-k">let</span> path = created.json()[<span class="t-s">"data"</span>][<span class="t-s">"attributes"</span>][<span class="t-s">"attachment"</span>]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    disk.assert_exists(&amp;path).<span class="t-k">await</span>;
+
+    Ok(())
+}</code></pre>
+<p>A form holds only text, so every value in <code class="whole">.form(json!({ .. }))</code> must be a string. A number makes the test panic with "the form body should serialize". Send it as a string, and the input reads it as its number type:</p>
+<pre><code tabindex="0" class="language-rust">.form(<span class="t-a">json!</span>({ <span class="t-s">"milestone_id"</span>: milestone.id.to_string(), <span class="t-s">"title"</span>: <span class="t-s">"Design"</span>, <span class="t-s">"estimate"</span>: <span class="t-s">"2"</span> }))</code></pre>
+<p>The example app's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/tests/files.rs"><code class="whole">tests/files.rs</code></a>, in the Restify for Rust repository, has the full tests: replacing, pruning, deleting one file and bulk deletes.</p>
+<h2 id="differences-from-restify-for-php">Differences from Restify for PHP <a class="anchor" href="#differences-from-restify-for-php" aria-label="Link to Differences from Restify for PHP">#</a></h2>
+<p>These are listed in the repository's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/oracle/divergences.json"><code class="whole">oracle/divergences.json</code></a> too, with the recorded step that shows each one.</p>
+<ul>
+<li><strong>A URL sent as text.</strong> PHP's <code class="whole">File</code> field saves a URL sent instead of a file as it is. Here the input field is an <code class="whole">UploadedFile</code>, so text is refused with <code class="whole">422</code>, "The source field is invalid.". To accept URLs, add a plain text field with the <code class="whole">url</code> rule.
+</li>
+<li><strong><code class="whole">max:1</code> on a file field that gets text.</strong> PHP measures the text and answers "must not be greater than 1 characters.". <code class="whole">max_kilobytes(1)</code> only measures files.
+</li>
+<li><strong>A plain-text file's random name.</strong> PHP adds the extension it guesses from the bytes, <code class="whole">txt</code> for plain text. The framework finds no extension in plain text, so the name has none.
+</li>
+<li><strong>The <code class="whole">file</code> rule on a create.</strong> PHP answers <code class="whole">500</code> to a create that sends a field whose rules include <code class="whole">file</code>: a PHP bug (<code>php-bug-file-rule-on-create</code>). Restify for Rust checks the rule and saves the file.
+</li>
+<li><strong>Base64 files.</strong> PHP's <code class="whole">Base64File</code> isn't served. Decode the text in a hook.
+</li></ul>
+<p>Both applications must save files on the same disk while you move from PHP to Rust, so each finds the files the other saved. See <a href="migrating-from-php.html">Migrating from Restify for PHP</a>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="bulk.html" rel="prev"><small>Previous</small><b>Bulk operations</b></a>
+      <a class="next" href="production.html" rel="next"><small>Next</small><b>Before you go to production</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

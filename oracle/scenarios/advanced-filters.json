@@ -1,0 +1,316 @@
+{
+  "scenario": "advanced-filters",
+  "description": "?filters= (base64 JSON) and POST /apply-restify-advanced-filters: the repository's advanced filters, their validation, and what is ignored.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json",
+    "authorization": "Bearer 1|ada-token"
+  },
+  "steps": [
+    {
+      "id": "boolean-true",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHsiZmVhdHVyZWQiOiB0cnVlfX1d"
+      }
+    },
+    {
+      "id": "boolean-false",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHsiZmVhdHVyZWQiOiBmYWxzZX19XQ%3D%3D"
+      }
+    },
+    {
+      "id": "boolean-missing-property-is-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHt9fV0%3D"
+      }
+    },
+    {
+      "id": "boolean-wrong-type-is-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHsiZmVhdHVyZWQiOiAibWF5YmUifX1d"
+      }
+    },
+    {
+      "id": "boolean-scalar-value-is-not-validated",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6ICJ5ZXMifV0%3D"
+      }
+    },
+    {
+      "id": "boolean-without-value",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImZlYXR1cmVkcyJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "select-published",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJwdWJsaXNoZWQifV0%3D"
+      }
+    },
+    {
+      "id": "select-draft",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "select-unknown-option",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJhcmNoaXZlZCJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "timestamp",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInB1Ymxpc2hlZC1hZnRlciIsICJ2YWx1ZSI6ICIyMDI2LTAxLTA0In1d"
+      }
+    },
+    {
+      "id": "multiselect-as-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImF1dGhvcnMiLCAidmFsdWUiOiBbMl19XQ%3D%3D"
+      }
+    },
+    {
+      "id": "multiselect-hidden-from-bob-is-ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogImF1dGhvcnMiLCAidmFsdWUiOiBbMl19XQ%3D%3D",
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "rest-of-the-payload",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInZvdGVzIiwgInZhbHVlIjogMjAsICJvcGVyYXRvciI6ICI8PSJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "rest-default",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInZvdGVzIiwgInZhbHVlIjogMjB9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "two-filters",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJwdWJsaXNoZWQifSwgeyJrZXkiOiAidm90ZXMiLCAidmFsdWUiOiAxMCwgIm9wZXJhdG9yIjogIj0ifV0%3D"
+      }
+    },
+    {
+      "id": "same-filter-twice",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInZvdGVzIiwgInZhbHVlIjogNX0sIHsia2V5IjogInZvdGVzIiwgInZhbHVlIjogMjAsICJvcGVyYXRvciI6ICI8PSJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "with-search-match-sort-and-page",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJwdWJsaXNoZWQifV0%3D&search=rust&votes=10&sort=title&perPage=1"
+      }
+    },
+    {
+      "id": "unknown-key-is-ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogIndpZGdldHMiLCAidmFsdWUiOiAxfSwgeyJrZXkiOiAic3RhdHVzIiwgInZhbHVlIjogImRyYWZ0In1d"
+      }
+    },
+    {
+      "id": "key-that-is-a-class-name-is-ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogIkZlYXR1cmVkRmlsdGVyIiwgInZhbHVlIjogeyJmZWF0dXJlZCI6IHRydWV9fV0%3D"
+      }
+    },
+    {
+      "id": "items-that-are-not-objects-are-ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=WyJmZWF0dXJlZHMiLCA1LCBudWxsLCBbImZlYXR1cmVkcyJdXQ%3D%3D"
+      }
+    },
+    {
+      "id": "an-object-instead-of-a-list",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=eyJrZXkiOiAic3RhdHVzIiwgInZhbHVlIjogImRyYWZ0In0%3D"
+      }
+    },
+    {
+      "id": "an-object-of-filters",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=eyJmaXJzdCI6IHsia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9fQ%3D%3D"
+      }
+    },
+    {
+      "id": "json-null",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=bnVsbA%3D%3D"
+      }
+    },
+    {
+      "id": "json-number",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=NQ%3D%3D"
+      }
+    },
+    {
+      "id": "json-string",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=InN0YXR1cyI%3D"
+      }
+    },
+    {
+      "id": "json-invalid",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3s%3D"
+      }
+    },
+    {
+      "id": "not-base64",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=not-base64"
+      }
+    },
+    {
+      "id": "base64-without-padding",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ"
+      }
+    },
+    {
+      "id": "base64-with-stray-characters",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters=W3sia2V5Ijog%21%21InN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ"
+      }
+    },
+    {
+      "id": "empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filters="
+      }
+    },
+    {
+      "id": "on-a-repository-without-filters",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/posts?filters=W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHsiZmVhdHVyZWQiOiB0cnVlfX1d&perPage=3"
+      }
+    },
+    {
+      "id": "post-body",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters",
+        "body": {
+          "filters": [
+            {
+              "key": "status",
+              "value": "draft"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "post-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters",
+        "body": {
+          "filters": [
+            {
+              "key": "featureds",
+              "value": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "post-with-query-parameters",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters?perPage=2&sort=-votes",
+        "body": {
+          "filters": [
+            {
+              "key": "status",
+              "value": "published"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "post-base64-string-is-ignored",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters",
+        "body": {
+          "filters": "W3sia2V5IjogImZlYXR1cmVkcyIsICJ2YWx1ZSI6IHsiZmVhdHVyZWQiOiB0cnVlfX1d"
+        }
+      }
+    },
+    {
+      "id": "post-without-filters",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters?perPage=2",
+        "body": null
+      }
+    },
+    {
+      "id": "post-filters-in-the-query-string",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/articles/apply-restify-advanced-filters?filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ%3D%3D",
+        "body": {}
+      }
+    },
+    {
+      "id": "post-refused-to-bob-on-tags",
+      "request": {
+        "method": "POST",
+        "path": "/api/restify/tags/apply-restify-advanced-filters",
+        "body": {
+          "filters": []
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    }
+  ]
+}

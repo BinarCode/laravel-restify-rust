@@ -1,0 +1,20 @@
+{
+  "scenario": "soft-deletes",
+  "description": "A soft-deleted row is hidden everywhere, and delete soft-deletes.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "trashed-post-not-shown", "request": {"method": "GET", "path": "/api/restify/posts/7"}},
+    {"id": "trashed-post-not-listed", "request": {"method": "GET", "path": "/api/restify/posts?search=Deleted"}},
+    {"id": "trashed-post-not-updated", "request": {"method": "PATCH", "path": "/api/restify/posts/7", "body": {"votes": 1}}},
+    {"id": "trashed-post-not-deleted-again", "request": {"method": "DELETE", "path": "/api/restify/posts/7"}},
+    {"id": "trashed-post-not-in-has-many-field", "request": {"method": "GET", "path": "/api/restify/users/1?related=posts"}},
+    {"id": "trashed-post-not-in-plain-relation", "request": {"method": "GET", "path": "/api/restify/comments/1?related=post"}},
+    {"id": "delete-soft-deletes", "request": {"method": "DELETE", "path": "/api/restify/posts/6"}},
+    {"id": "soft-deleted-post-not-shown", "request": {"method": "GET", "path": "/api/restify/posts/6"}},
+    {"id": "soft-deleted-post-not-listed", "request": {"method": "GET", "path": "/api/restify/posts?perPage=2"}},
+    {"id": "soft-deleted-post-not-in-actions", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=publish-posts-action", "body": {"repositories": [6, 7]}}},
+    {"id": "soft-deleted-post-not-in-getters", "request": {"method": "GET", "path": "/api/restify/posts/6/getters/word-count"}}
+  ]
+}

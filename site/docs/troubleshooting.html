@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Restify for Laravel for Rust</title>
+<meta name="description" content="Compiler errors and unexpected responses, with their fixes.">
+<link rel="canonical" href="https://restify-rust.example/docs/troubleshooting.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="troubleshooting.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Troubleshooting</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Reference</b></p>
+      <h1>Troubleshooting</h1>
+      <p class="lede">compiler errors and unexpected responses, with their fixes.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#compiler-errors">Compiler errors</a></li>
+        <li><a href="#unexpected-responses">Unexpected responses</a></li>
+        <li><a href="#startup-errors">Startup errors</a></li>
+        <li><a href="#import-errors">Import errors</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="compiler-errors">Compiler errors <a class="anchor" href="#compiler-errors" aria-label="Link to Compiler errors">#</a></h2>
+<p><strong>"<code class="whole">NewPost</code> doesn't describe itself to AI agents" (the trait <code class="whole">Schema</code> is not implemented)</strong></p>
+<p>A repository's <code class="whole">Store</code> and <code class="whole">Update</code> types must derive <code class="whole">Schema</code>. Add <code class="whole">#[derive(Schema)]</code> under <code class="whole">#[laravel::input(..)]</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost { /* .. */ }</code></pre>
+<p><strong>"<code class="whole">PublishPost</code> isn't an action or getter of <code class="whole">Post</code>" (the trait <code class="whole">CustomAction</code> is not implemented)</strong></p>
+<p>The type has no <code class="whole">impl CustomAction&lt;Post&gt;</code>, or it implements it for another model than the repository's. See <a href="actions.html#writing-an-action">Actions and getters</a>.</p>
+<p><strong>"type mismatch resolving <code>&lt;PublishPostAction as CustomAction&lt;Post&gt;&gt;::Target == Builder&lt;Post&gt;</code>"</strong></p>
+<p><code class="whole">Custom::index</code> or <code class="whole">Custom::standalone</code> was given an action on one model, or <code class="whole">Custom::show</code> one on the list. Use <code class="whole">Custom::show</code> for <code class="whole">type Target = Post</code>, and the other two for <code>type Target = Builder&lt;Post&gt;</code>. See <a href="actions.html#listing-them-in-the-repository">Actions and getters</a>.</p>
+<p><strong>"Restify doesn't know how a <code class="whole">Status</code> looks in JSON" (the trait <code class="whole">Property</code> is not implemented)</strong></p>
+<p>A field of a <code class="whole">#[derive(Schema)]</code> struct, or a value a <code class="whole">Field</code> shows, has a type Restify can't describe. Implement <code class="whole">restify::Property</code> for it, which says how the type is described and written. See <a href="writing.html#field-types">Writing</a> and <a href="fields.html#how-each-type-is-written">Fields</a>.</p>
+<p><strong>"no method named <code class="whole">without_mcp</code> found for struct <code class="whole">Restify</code>" (or <code class="whole">mcp</code>, <code class="whole">openapi</code>, <code class="whole">openapi_version</code>)</strong></p>
+<p>The method belongs to a Cargo feature that is turned off. <code class="whole">mcp</code> and <code class="whole">without_mcp</code> need the <code class="whole">mcp</code> feature, and <code class="whole">openapi</code> and <code class="whole">openapi_version</code> need the <code class="whole">openapi</code> feature. Turn the feature on in <code class="whole">Cargo.toml</code>, or remove the call. See <a href="installation.html#choosing-features">Choosing features</a>.</p>
+<p><strong>"serde doesn't know this <code class="whole">rename_all</code> rule"</strong></p>
+<p><code class="whole">#[derive(Schema)]</code> reads serde's own <code class="whole">rename_all</code> rules, such as <code class="whole">camelCase</code>, so check the spelling.</p>
+<p><strong>"<code class="whole">..</code> isn't a gate" in <code class="whole">can_see</code></strong></p>
+<p><code class="whole">can_see</code> takes a <code class="whole">bool</code>, or an async function from the request: <code>async fn is_admin(request: &amp;Request) -&gt; laravel::Result&lt;bool&gt;</code>. A function that also takes the model can't be a gate, because a gate runs once for a request. Use <code class="whole">Field::computed_with</code> for a value that depends on the model. See <a href="fields.html#showing-a-field-to-some-users">Fields</a>.</p>
+<p><strong>"<code class="whole">NewPost</code> can't be the <code class="whole">Store</code> or <code class="whole">Update</code> input of a repository of <code class="whole">Post</code>" (the trait <code class="whole">Fills</code> is not implemented)</strong></p>
+<p>The struct lacks <code>#[laravel::input(fills = Post)]</code>, names another model, or has a field whose type isn't <code class="whole">Clone</code>. The input fills the write and is then lent to the <code class="whole">creating</code> or <code class="whole">updating</code> hook, so it is cloned field by field.</p>
+<p><strong>"method <code class="whole">creating</code> has 2 parameters but the declaration in trait has 3"</strong></p>
+<p><code class="whole">creating</code> and <code class="whole">updating</code> get the validated input as their second argument: <code>creating(create, input: &amp;NewPost, request)</code>. See <a href="writing.html#setting-columns-the-client-cant">Writing</a>.</p>
+<p><strong>"method <code class="whole">uri_key</code> has an incompatible type for trait"</strong></p>
+<p><code class="whole">uri_key</code> returns a <code class="whole">String</code>: <code class="whole">"articles".to_owned()</code>.</p>
+<p><strong>The trait bound <code>Column&lt;Post, String&gt;: Relation&lt;_&gt;</code> is not satisfied, in <code class="whole">Related::raw</code> or <code class="whole">Related::through</code></strong></p>
+<p>Both take a relationship, such as <code class="whole">Post::user</code>, not a column such as <code class="whole">Post::title</code>. Declare the relationship on the model with <code class="whole">#[belongs_to]</code>, <code class="whole">#[has_many]</code> or another relationship attribute first. A <code class="whole">#[morph_to]</code> relationship isn't supported. See <a href="relationships.html">Relationships</a>.</p>
+<p><strong>"type mismatch resolving <code>&lt;.. as Relation&lt;Post&gt;&gt;::Related == ..</code>", in <code class="whole">Related::through</code></strong></p>
+<p>The repository in <code>Related::through::&lt;UserRepository&gt;</code> must serve the relationship's model: <code class="whole">Post::user</code> holds a <code class="whole">User</code>, so it needs a repository whose <code class="whole">type Model = User</code>.</p>
+<p><strong>"<code class="whole">HasMany&lt;Comment&gt;</code> isn't a relationship field holding <code class="whole">User</code> models"</strong></p>
+<p>The closure of <code class="whole">Related::through</code> must return the field of the same relationship, such as <code class="whole">|post| &amp;post.user</code> for <code class="whole">Post::user</code>. See <a href="relationships.html#declaring-the-relationships-clients-may-load">Relationships</a>.</p>
+<p><strong>The <code class="whole">ValidatesRequest</code> trait is not implemented</strong></p>
+<p>The input struct must say who may submit it: add <code class="whole">#[validate(authenticated)]</code> or <code class="whole">#[validate(anyone)]</code>.</p>
+<p><strong>"... isn't a many-to-many relationship of <code class="whole">Team</code> to <code class="whole">Note</code>" (the trait <code class="whole">ManyRelation</code> is not implemented)</strong></p>
+<p><code class="whole">Related::many</code> only takes a <code class="whole">#[belongs_to_many]</code>, <code class="whole">#[morph_to_many]</code> or <code class="whole">#[morphed_by_many]</code> relationship. For any other kind, use <code class="whole">Related::through</code>. See <a href="relationships.html#many-to-many-relationships-clients-can-change">Relationships</a>.</p>
+<p><strong>Errors inside the <code class="whole">laravel-rust-database</code> crate when building a package or a workspace</strong></p>
+<p>The framework's <code class="whole">database</code> feature only compiles together with a driver. Enable <code class="whole">database-postgres</code>, <code class="whole">database-mysql</code> or <code class="whole">database-sqlite</code> on <code class="whole">laravel-rust</code> in the application.</p>
+<h2 id="unexpected-responses">Unexpected responses <a class="anchor" href="#unexpected-responses" aria-label="Link to Unexpected responses">#</a></h2>
+<p><strong>Requests with a token, or creates and updates, get slow on SQLite when many come at once</strong></p>
+<p>On SQLite, each write locks the whole database file, and other requests wait for it. Turn on SQLite's write-ahead log: add <code class="whole">journal_mode=wal</code> to <code class="whole">DATABASE_URL</code>, such as <code>sqlite://database/database.sqlite?mode=rwc&amp;journal_mode=wal</code>. See <a href="sanctum.html#many-token-requests-on-sqlite">Many token requests on SQLite</a>.</p>
+<p><strong>A deleted token still works for a while</strong></p>
+<p><code class="whole">SANCTUM_CACHE</code> is set, so the guard remembers accepted tokens for that many seconds. Delete a token with <code class="whole">AccessToken::delete</code>, which forgets it at once, or leave the setting out. See <a href="sanctum.html#remembering-tokens">Remembering tokens</a>.</p>
+<p><strong><code class="whole">429 Too Many Requests</code> from <code class="whole">POST /api/login</code>, <code class="whole">/api/register</code>, <code class="whole">/api/forgotPassword</code>, <code class="whole">/api/resetPassword</code> or <code class="whole">/api/verify/..</code></strong></p>
+<p>The client went over PHP's limits: 6 logins a minute for one email from one IP address, 30 logins a minute from one IP address, and 6 a minute from one IP address for each of the other routes. Wait for the seconds in the <code class="whole">Retry-After</code> header. See <a href="authentication.html#too-many-tries">Too many tries</a>.</p>
+<p><strong><code class="whole">POST /api/forgotPassword</code> answers <code class="whole">200</code>, but no email arrives</strong></p>
+<p>Forgot password answers <code class="whole">200</code> whatever happens, so nobody can use it to find out who has an account. Check, in this order:</p>
+<ol>
+<li>No user has that email. The answer is the same on purpose.
+</li>
+<li>A reset email went to the same address less than a minute ago. A second one isn't sent.
+</li>
+<li>The email couldn't be rendered or sent. The error is in the log. Turn on the framework's <code class="whole">minijinja</code> feature, which renders the email, and set its <code class="whole">MAIL_*</code> settings. See <a href="authentication.html#changing-the-emails">Changing the emails</a>.
+</li>
+<li>The email waits in the queue. Run a queue worker, or set <code class="whole">QUEUE_CONNECTION=sync</code>.
+</li></ol>
+<p><strong><code class="whole">422</code> "The url host is not allowed." from <code class="whole">POST /api/forgotPassword</code></strong></p>
+<p>The request sent its own <code class="whole">url</code>, and its host is neither the host of <code class="whole">RESTIFY_PASSWORD_RESET_URL</code> nor of <code class="whole">FRONTEND_APP_URL</code> (<code class="whole">APP_URL</code> when that is not set). Set <code class="whole">FRONTEND_APP_URL</code> to your frontend's address. See <a href="authentication.html#forgot-and-reset-password">Forgot and reset password</a>.</p>
+<p><strong><code class="whole">400</code> "Provided invalid token." from <code class="whole">POST /api/resetPassword</code></strong></p>
+<p>The token is wrong, was used already, or is older than 60 minutes. A newer reset email also replaces the token of the one before. Ask for a new link.</p>
+<p><strong>A verification link sends the browser to <code>..?success=false&amp;message=Invalid+or+expired+verification+link.</code></strong></p>
+<p>The link is older than 60 minutes, or was changed, or was signed with another <code class="whole">APP_KEY</code>. Links that PHP emailed only work while <code class="whole">APP_KEY</code> is the same as PHP's. The signature also covers the link's host, so the link must reach the server on the same host it names. See <a href="authentication.html#verifying-emails">Verifying emails</a>.</p>
+<p><strong>Every request answers <code class="whole">400</code> with <code class="whole">Bad request.</code> in production, but works locally</strong></p>
+<p>The request's <code class="whole">Host</code> is neither the host of <code class="whole">APP_URL</code> nor one of its subdomains. In production, Laravel for Rust refuses such a request before Restify sees it. The <code class="whole">local</code> and <code class="whole">testing</code> environments don't check. Laravel for PHP checks no host unless the application asks it to, so this often shows up right after a move from PHP. Set <code class="whole">APP_URL</code> to the address clients use, or list every host with <code>middleware.trust_hosts([..])</code> in <code class="whole">src/app.rs</code>. See <a href="migrating-from-php.html#trust-every-host-your-clients-use">Trust every host your clients use</a>.</p>
+<p><strong><code class="whole">422</code> with "<code class="whole">..</code> goes 4 relationships deep, and at most 3 are allowed" or "The request names 21 relationships"</strong></p>
+<p>The <code class="whole">?related=</code> (or <code class="whole">include</code>) of the request goes deeper than <code class="whole">RESTIFY_RELATED_MAX_DEPTH</code> (3 by default), or names more relationships than <code class="whole">RESTIFY_RELATED_MAX_PATHS</code> (20 by default). Ask for the deeper ones in a second request, starting from the related repository, or raise the limit. See <a href="relationships.html#how-deep-and-how-many">How deep, and how many</a>.</p>
+<p><strong>A relationship shows fewer rows than the database has, or <code class="whole">null</code>, or an attach answers <code class="whole">404</code> for a row that exists</strong></p>
+<p>The related repository's <code class="whole">Repository::query</code> hides those rows from this request. A <code class="whole">through</code> relationship, and an attach, detach or sync, reach only the rows that the related repository's own endpoints reach. To show them, widen that <code class="whole">query</code> for the <code class="whole">Action</code> it gets. See <a href="relationships.html#who-can-see-a-relationship">Who can see a relationship</a>.</p>
+<p><strong>A repository's middleware refuses an MCP tool, a nested route, the profile or the global search, not only its own routes</strong></p>
+<p>A repository's <code class="whole">middleware()</code> runs wherever its operations are reached: its own routes, its MCP tools, a nested route of another repository, the profile, and the global search (<code class="whole">/api/restify/search</code> and the <code class="whole">global-search</code> tool) when the repository is globally searchable. A refusal answers with the middleware's status and <code class="whole">message</code>. In the global search, one repository's refusal refuses the whole search, as in Restify for PHP. Through MCP, a <code class="whole">403</code> shows its message, and other statuses show as an internal error. See <a href="repositories.html#where-the-middleware-run">Where the middleware run</a>.</p>
+<p><strong><code>DELETE /{repository}/{id}/field/{field}</code> answers <code class="whole">403</code> although the user may update the record</strong></p>
+<p>The field's <code class="whole">can_update</code> refuses the user, or its <code class="whole">readonly_when</code> makes it read-only for them. Deleting a file writes the field, so it asks the same gates as a full update. See <a href="files.html#replacing-and-deleting-files">Replacing and deleting files</a>.</p>
+<p><strong>Every request answers <code class="whole">403</code></strong></p>
+<p>The repository has no <code class="whole">authorize</code> method, or its <code class="whole">match</code> doesn't allow <code class="whole">Action::AllowRestify</code>, which every request is asked for first, or the action itself. Restify refuses everything by default. See <a href="authorization.html">Authorization</a>.</p>
+<p><strong><code class="whole">403</code> with <code>Unauthorized to view repository posts. Check "allowRestify" policy.</code></strong></p>
+<p>The repository's <code class="whole">authorize</code> refused <code class="whole">Action::AllowRestify</code>, which every request is asked for first. Allow it for the users who may use the repository. See <a href="authorization.html#deciding-who-may-do-what">Authorization</a>.</p>
+<p><strong>A list has fewer rows than <code class="whole">per_page</code>, but <code class="whole">meta.total</code> counts more</strong></p>
+<p><code class="whole">authorize</code> refused <code class="whole">Action::Show</code> for some rows, so the list left them out after counting them, as Restify for PHP does. To leave them out of the count too, filter them in <code class="whole">Repository::query</code>. See <a href="authorization.html#rows-a-list-leaves-out">Authorization</a>.</p>
+<p><strong><code class="whole">404</code> with <code>Repository widgets not found.</code></strong></p>
+<p>The first part of the path names no repository, such as <code class="whole">/api/restify/widgets</code>. Check the repository's <code class="whole">uri_key</code> and that the provider registers it with <code class="whole">Restify::repository</code>. Restify for PHP answers this with a <code class="whole">500</code> <code class="whole">Server Error</code>, which is a PHP bug.</p>
+<p><strong><code class="whole">422</code> with `<code class="whole"> </code>filters<code> must be a JSON list encoded in base64 </code>`</strong></p>
+<p><code class="whole">?filters=</code> isn't a JSON list encoded in base64. Build it with <code>btoa(JSON.stringify([{"key": "status", "value": "draft"}]))</code> in JavaScript, or <code>base64_encode(json_encode([...]))</code> in PHP. See <a href="filtering.html#advanced-filters">Advanced filters</a>. Restify for PHP answers this with a <code class="whole">500</code>, which is a PHP bug.</p>
+<p><strong>Every request answers <code class="whole">401</code></strong></p>
+<p>The middleware given to <code>Restify::new().authenticate(..)</code> found no user. Check that the request sends <code>Authorization: Bearer &lt;token&gt;</code> and that the guard looks the token up the way it's stored. In a test, use <code class="whole">.acting_as(&amp;user)</code>.</p>
+<p><strong><code class="whole">403</code> with <code>Unauthorized to use the route /api/restify/bulletins. Check prefix.</code></strong></p>
+<p>The repository has its own <code class="whole">prefix</code>, so it is served only under that path, such as <code class="whole">/api/v1/bulletins</code>. Send the request there. Restify for PHP answers the same. See <a href="repositories.html#serving-under-another-prefix">Repositories</a>.</p>
+<p><strong>A public repository answers <code class="whole">500</code> to a guest</strong></p>
+<p>On a public repository's list, show and getters no token is read, so <code class="whole">request.user()</code> fails in <code class="whole">authorize</code> or in a field's gate. Check <code class="whole">request.authenticated()</code> first and treat a guest as not allowed. See <a href="repositories.html#public-repositories">Repositories</a>.</p>
+<p><strong><code class="whole">401</code> with <code>Unauthorized to view restify.</code></strong></p>
+<p>The application's gate middleware refused the user, as Restify for PHP's <code class="whole">viewRestify</code> gate does. See <a href="authorization.html#refusing-some-users-everywhere">Authorization</a>.</p>
+<p><strong><code class="whole">POST /api/login</code> or <code class="whole">/api/register</code> answers <code class="whole">500</code>: "no session guard logs in <code class="whole">User</code>"</strong></p>
+<p>These routes have no guard, because the client has no token yet. A field's <code class="whole">can_see</code> gate or a policy called <code class="whole">request.user()</code>, which fails on such a route. Check <code class="whole">request.authenticated()</code> first and treat a guest as not allowed. See <a href="authentication.html#fields-and-gates-on-guest-routes">Authentication</a>.</p>
+<p><strong><code class="whole">POST /api/logout</code> answers <code class="whole">200</code>, but the PHP application answered <code class="whole">500</code></strong></p>
+<p>This is on purpose. Restify for PHP deletes the token and then answers <code class="whole">500</code> "Server Error", which is a bug in PHP. Restify for Rust deletes the token and answers <code class="whole">200</code> with <code>{"message": "Successfully logged out."}</code>. See <a href="authentication.html#register-login-and-logout">Authentication</a>.</p>
+<p><strong><code class="whole">500</code>: "Sanctum has no settings"</strong></p>
+<p>The Sanctum guard is used, or a login creates a token, but the guard isn't a provider. Add <code>providers.add(restify::auth::Sanctum::&lt;User&gt;::new())</code> in <code class="whole">src/app.rs</code>.</p>
+<p><strong><code class="whole">500</code>: "A Sanctum token can't be created for the User with key <code class="whole">..</code>"</strong></p>
+<p>Sanctum's <code class="whole">tokenable_id</code> column holds integers, so a user model whose key is a UUID or text can't have Sanctum tokens.</p>
+<p><strong>A deleted post still shows in <code class="whole">?related=posts</code></strong></p>
+<p><code class="whole">soft_deletes</code> covers the repository's own queries, not relationships declared on other models. Add <code>filter = Post::deleted_at.is_null()</code> to the relationship. See <a href="soft-deletes.html#relationships-on-other-models">Soft deletes</a>.</p>
+<p><strong>A filter or a sort has no effect</strong></p>
+<p>The list ignores a parameter it doesn't know, as Restify for PHP does. Check that a field of the repository marks the column <code class="whole">matchable</code> or <code class="whole">sortable</code>, or that a scope has the name. The parameter is the column's name, not the field's <code class="whole">label</code>. A repository with no sortable field sorts by its key only under its table's name, such as <code class="whole">?sort=tags.id</code>. See <a href="filtering.html">Filtering</a>.</p>
+<p><strong>A filter keeps no rows, or the wrong ones</strong></p>
+<p>Each kind of match compares in its own way, as in Restify for PHP. A <code class="whole">Text</code> filter is an exact match, not "contains": use <code class="whole">?search=</code> for that. An <code class="whole">Integer</code> filter reads only the leading number, so <code class="whole">?votes=10,20</code> means 10; use <code class="whole">MatchKind::Array</code> for a list. A value that isn't of the column's type keeps no rows, such as <code class="whole">?author_id=-1</code> on a <code class="whole">u64</code> column. See <a href="filtering.html#filters">Filtering</a>.</p>
+<p><strong><code class="whole">422</code>: "The column [title] is not allowed for grouping"</strong></p>
+<p>The column isn't marked <code class="whole">groupable</code>. Mark it with <code class="whole">Field::groupable()</code>, or <code>Field::query_only(..).groupable()</code> for a column no response shows. See <a href="filtering.html#grouping">Grouping</a>.</p>
+<p><strong>An advanced filter is ignored</strong></p>
+<p>Its <code class="whole">key</code> names no <code class="whole">Scope::advanced</code> filter of the repository, or the filter's <code class="whole">can_see</code> gate refuses the user. Check the names in <code>GET /api/restify/&lt;uri-key&gt;/filters</code>.</p>
+<p><strong>"<code class="whole">PostRepository</code> isn't globally searchable" (the trait <code class="whole">GlobalSearch</code> is not implemented)</strong></p>
+<p><code>Restify::global_search::&lt;R&gt;()</code> needs <code class="whole">impl GlobalSearch for R {}</code>. Its items have defaults, so the empty block is enough. See <a href="filtering.html#global-search">Global search</a>.</p>
+<p><strong>"<code class="whole">global_search</code> was called for the .. repository before <code class="whole">repository</code> served it"</strong></p>
+<p>List the repository with <code class="whole">.repository::&lt;R&gt;()</code> first, then add it with <code class="whole">.global_search::&lt;R&gt;()</code>.</p>
+<p><strong><code class="whole">?related=</code> answers <code class="whole">200</code> but the relationship is missing</strong></p>
+<p>A name the repository doesn't list is ignored, as in Restify for PHP. Check that <code class="whole">Repository::related</code> lists it and that the client uses the field's name. A <code class="whole">through</code> relationship is also left out when the related repository refuses <code class="whole">Action::AllowRestify</code> to the request, or when its <code class="whole">can_see</code> gate fails. For a nested name such as <code class="whole">comments.user</code>, the related repository must list <code class="whole">user</code>. See <a href="relationships.html">Relationships</a>.</p>
+<p><strong><code class="whole">403</code>: "You are not authorized to see the user relationship"</strong></p>
+<p>The related repository refuses <code class="whole">Action::Show</code> for the one model a <code class="whole">through</code> relationship holds, such as a post's author. Allow it in that repository's <code class="whole">authorize</code>, or don't list the relationship. See <a href="relationships.html#who-can-see-a-relationship">Relationships</a>.</p>
+<p><strong><code class="whole">?search=</code> returns the whole list</strong></p>
+<p>No field of the repository is <code class="whole">searchable</code>, so the term is ignored, as in Restify for PHP. <code class="whole">?search=0</code> is ignored too.</p>
+<p><strong>A create ignores a field the client sent</strong></p>
+<p>The <code class="whole">Store</code> struct doesn't declare the field, which is how mass assignment is prevented. Add the field if a client may write it, or set the column in <code class="whole">creating</code> if the server decides it. See <a href="writing.html">Writing</a>.</p>
+<p><strong>A <code class="whole">PATCH</code> clears columns the request didn't send</strong></p>
+<p>A field of the <code class="whole">Update</code> struct is an <code class="whole">Option&lt;T&gt;</code>. Declare it as <code class="whole">Sometimes&lt;T&gt;</code>, or <code class="whole">Sometimes&lt;Option&lt;T&gt;&gt;</code> when <code class="whole">null</code> may clear it.</p>
+<p><strong>A resource has no attributes, or lacks a column</strong></p>
+<p>A response shows only the fields <code class="whole">Repository::fields</code> lists. Add <code class="whole">Field::new(Post::column)</code>. A field with <code class="whole">hide_from_index</code> is left out of lists and of the answers to a create or an update, and a field with <code class="whole">can_see</code> is left out for the requests that don't pass its gate. See <a href="fields.html">Fields</a>.</p>
+<p><strong>A column shows up in responses that shouldn't</strong></p>
+<p>Remove its field from <code class="whole">Repository::fields</code>, or keep it for filtering with <code class="whole">Field::query_only</code>. To show it to some users only, give the field a <code class="whole">can_see</code>. A relationship declared with <code class="whole">Related::raw</code> is different: it shows the related model as serde writes it, so there <code class="whole">#[serde(skip)]</code> on the model's field hides a column. Use <code class="whole">Related::through</code> to show the related repository's fields instead. See <a href="relationships.html#raw-relationships-and-the-models-json">Relationships</a>.</p>
+<p><strong><code class="whole">403</code> from <code class="whole">/posts/bulk</code></strong></p>
+<p>The repository's <code class="whole">authorize</code> doesn't allow <code class="whole">Action::StoreBulk</code>, <code class="whole">Action::UpdateBulk</code> or <code class="whole">Action::DeleteBulk</code>. They are separate from the single actions. See <a href="bulk.html#allowing-bulk-requests">Bulk operations</a>.</p>
+<p><strong><code class="whole">perPage</code> returns more rows than you want to allow</strong></p>
+<p>A request may ask for any page size unless the application sets <code class="whole">RESTIFY_MAX_PER_PAGE</code>. See <a href="filtering.html#pagination">Filtering</a>.</p>
+<p><strong><code class="whole">422</code> from a bulk request: "Send at most 100 items at once"</strong></p>
+<p>The array holds more than the repository's <code class="whole">MAX_BULK</code> items. Split the request, or raise <code class="whole">MAX_BULK</code>.</p>
+<p><strong><code class="whole">422</code> from a bulk request: "Send the items as a JSON array." or "Send at least one item."</strong></p>
+<p>The body of a bulk request is a JSON array with at least one item, not an object. See <a href="bulk.html">Bulk operations</a>.</p>
+<p><strong><code class="whole">422</code> from a bulk update: "The 0.title field is required."</strong></p>
+<p>A bulk update is a full update, like <code class="whole">PUT</code>: every field with a <code class="whole">required</code> rule must be in every item. Send the field in each item, or use <code class="whole">PATCH</code> on each record to change only some fields.</p>
+<p><strong>A bulk request saved nothing</strong></p>
+<p>That is on purpose: Restify checks every item before it writes any, and one failed item stops them all. A field error names the item to fix by its position, starting at <code class="whole">0</code>, such as <code class="whole">1.title</code>.</p>
+<p><strong><code class="whole">422</code> from <code class="whole">PUT</code>: "A post needs a title." though only <code class="whole">votes</code> was sent</strong></p>
+<p><code class="whole">PUT</code> and <code class="whole">POST /api/restify/posts/1</code> are full updates, so every field with a <code class="whole">required</code> rule must be sent. Use <code class="whole">PATCH</code> to change only the fields you send. See <a href="writing.html#the-update-input">Writing</a>.</p>
+<p><strong>A field sent in a create or an update was not saved</strong></p>
+<p>A write gate refused it: <code class="whole">can_store</code>, <code class="whole">can_update</code>, <code class="whole">can_patch</code> or <code class="whole">readonly_when</code>. The request still succeeds, without that field. See <a href="writing.html#fields-only-some-users-may-write">Writing</a>. Note that <code class="whole">can_update</code> isn't asked by <code class="whole">PATCH</code>.</p>
+<p><strong>"The posts field <code class="whole">featured</code> has a write gate, so Restify removes <code class="whole">featured</code> from the input of a request the gate refuses, but <code class="whole">app::models::NewPost</code> requires <code class="whole">featured</code>"</strong></p>
+<p>The application refuses to start. A field with a write gate is removed from the input when the gate refuses, so the input struct must allow it to be missing. Declare the field as <code class="whole">Sometimes&lt;T&gt;</code>, such as <code>pub featured: Sometimes&lt;bool&gt;</code>.</p>
+<p><strong>An action answers <code class="whole">404</code> "Action not found." (or a getter "Getter not found.")</strong></p>
+<p>The request names no action listed where it was sent. Check three things. The key: <code class="whole">?action=</code> must be the action's <code class="whole">uri_key</code>, which defaults to its <code class="whole">NAME</code> in kebab-case, such as <code class="whole">publish-posts-action</code>. The place: an action listed with <code class="whole">Custom::show</code> runs at <code class="whole">/posts/{id}/actions</code>, and one listed with <code class="whole">Custom::index</code> at <code class="whole">/posts/actions</code>. The method: an action answers <code class="whole">POST</code> and a getter <code class="whole">GET</code>. <code>GET /api/restify/posts/actions</code> lists what a request may run. The message is PHP's, so it doesn't say which keys exist.</p>
+<p><strong>An action answers <code class="whole">403</code> "Not authorized to run this action."</strong></p>
+<p>Its <code class="whole">can_run</code> refused, or it has none, which refuses everyone by default. For an action on the list, one refused post refuses the whole request. See <a href="actions.html#who-may-see-and-run-one">Actions and getters</a>.</p>
+<p><strong>An action answers <code class="whole">403</code> "You don't have permission to run this action."</strong></p>
+<p>Its <code class="whole">can_see</code> hides it from this request.</p>
+<p><strong>An action answers <code class="whole">422</code> "The repositories field is required."</strong></p>
+<p>An action listed with <code class="whole">Custom::index</code> runs on the posts the client names: send <code class="whole">{ "repositories": [1, 2] }</code> or <code class="whole">{ "repositories": "all" }</code>. For an action that runs on no post in particular, list it with <code class="whole">Custom::standalone</code>.</p>
+<p><strong>A model answers <code class="whole">404</code> although it exists</strong></p>
+<p><code class="whole">Repository::query</code> leaves it out, or the key in the URL isn't of the key's type.</p>
+<p><strong>The MCP server answers <code class="whole">406</code> or <code class="whole">415</code></strong></p>
+<p>The request isn't one the MCP specification allows. A client must send <code>Accept: application/json, text/event-stream</code> (<code class="whole">406</code> without it) and <code>Content-Type: application/json</code> (<code class="whole">415</code> without it). MCP clients do this for you. In a test, <code class="whole">.json(..)</code> sets <code class="whole">Accept</code> to <code class="whole">application/json</code> only, so add the header after it, as <a href="testing.html#testing-mcp-tools">Testing</a> shows.</p>
+<p><strong><code class="whole">POST /teams/1/attach/users</code> answers <code class="whole">400</code> with "Missing BelongsToMany or MorphToMany related for [users]"</strong></p>
+<p>Three things cause it:</p>
+<ul>
+<li>The team repository's <code class="whole">related</code> doesn't list <code class="whole">users</code> with <code class="whole">Related::many</code>. <code class="whole">Related::through</code> shows a relationship but doesn't let clients change it.
+</li>
+<li>The related repository's <code class="whole">authorize</code> refuses <code class="whole">Action::AllowRestify</code> for this request.
+</li>
+<li>The relationship's <code class="whole">can_see</code> refuses this request.
+</li></ul>
+<p>See <a href="relationships.html#attach-detach-and-sync">Relationships</a>.</p>
+<p><strong>An attach, detach or sync answers <code class="whole">403</code></strong></p>
+<p>The parent's <code class="whole">authorize</code> refused <code class="whole">Action::Attach</code>, <code class="whole">Action::Detach</code> or <code class="whole">Action::Sync</code> with the relationship's name, such as <code class="whole">Action::Attach("users")</code>. A <code class="whole">match</code> that doesn't list the question refuses it. To decide for each related model, read <code>restify::relating::&lt;User&gt;(request)</code>. See <a href="relationships.html#who-may-attach-detach-and-sync">Relationships</a>.</p>
+<p><strong><code class="whole">GET /posts/1/comments</code> answers <code class="whole">403</code> with "Eager field missing from the parent [posts] related fields."</strong></p>
+<p>The last part of the URL must be the related repository's name, such as <code class="whole">comments</code>, and the parent's repository must list that relationship with <code class="whole">Related::through</code> or <code class="whole">Related::many</code>. A <code class="whole">Related::raw</code> relationship has no nested routes. The same answer comes when the related repository refuses <code class="whole">Action::AllowRestify</code>, or the relationship's <code class="whole">can_see</code> refuses. See <a href="relationships.html#nested-routes">Relationships</a>.</p>
+<p><strong><code class="whole">POST /teams/1/users</code> answers <code class="whole">400</code> with "Creating [users] through [teams] is only supported for has-one and has-many relations"</strong></p>
+<p>A create through a parent only works for <code class="whole">#[has_one]</code>, <code class="whole">#[has_many]</code>, <code class="whole">#[morph_one]</code> and <code class="whole">#[morph_many]</code>. To add an existing user to a team, use <code class="whole">POST /teams/1/attach/users</code>. A has-many relationship also answers this when the related model doesn't declare the <code class="whole">#[belongs_to]</code> back to the parent.</p>
+<p><strong>An agent doesn't see a field, or sends the wrong thing</strong></p>
+<p>Look at what the agent sees: <code class="whole">tools/list</code> on the MCP server in <code class="whole">direct</code> mode, or <code class="whole">get-operation-details</code> in <code class="whole">wrapper</code> mode, or the test in <a href="testing.html#testing-mcp-tools">Testing</a>. A field needs a doc comment to have a description, and a rule needs to be a <code class="whole">#[validate(..)]</code> attribute to appear in the schema.</p>
+<p><strong>The MCP server lists only five tools</strong></p>
+<p>That is <code class="whole">wrapper</code> mode, the default: <code class="whole">global-search</code> and four tools that find and run the operations. The agent finds each repository's operations with <code class="whole">discover-repositories</code>, then runs them with <code class="whole">execute-operation</code>. To list one tool per operation instead, set <code class="whole">RESTIFY_MCP_MODE=direct</code>. See <a href="mcp.html#choosing-a-mode">Choosing a mode</a>.</p>
+<p><strong><code class="whole">global-search</code> finds nothing, or leaves out a repository</strong></p>
+<p>The tool searches only the repositories added with <code class="whole">.global_search::&lt;R&gt;()</code>, the same ones <code class="whole">GET /search</code> searches. A repository's <code class="whole">const MCP</code> doesn't matter here. Add the repository after <code class="whole">.repository::&lt;R&gt;()</code>. See <a href="filtering.html#global-search">Global search</a>.</p>
+<p><strong>An agent gets <code>Tool [posts-store-tool] not found.</code>, or <code class="whole">INVALID_REPOSITORY</code> or <code class="whole">INVALID_OPERATION</code></strong></p>
+<p>The server doesn't serve that operation to this user. When the message starts with <code class="whole">Unknown operation_type</code> or <code class="whole">Unknown action</code> (or <code class="whole">Unknown getter</code>), it lists the valid names: use one of them. Otherwise, check, in this order:</p>
+<ol>
+<li>The repository sets <code class="whole">const MCP</code>. Without it, the repository has no tools.
+</li>
+<li><code class="whole">const MCP</code> allows the operation, such as <code class="whole">store: true</code>. <code class="whole">McpTools::INDEX</code> allows the list only.
+</li>
+<li><code class="whole">RESTIFY_MCP_READ_ONLY</code> isn't <code class="whole">true</code>. Read-only mode drops every tool that writes, and every action.
+</li>
+<li>For an action or getter, its <code class="whole">can_see</code> allows this user.
+</li>
+<li>The tool name fits the mode: <code class="whole">posts-store-tool</code> exists in <code class="whole">direct</code> mode only. In <code class="whole">wrapper</code> mode, call <code class="whole">execute-operation</code>.
+</li></ol>
+<p>See <a href="mcp.html#letting-agents-use-a-repository">Letting agents use a repository</a>.</p>
+<p><strong>An action run through MCP changes no record</strong></p>
+<p>The tool reads the records from <code class="whole">repositories</code>, not from the <code class="whole">resources</code> its schema lists, as in Restify for PHP. Send <code class="whole">{ "repositories": [1, 2] }</code>. See <a href="mcp.html#behaviour-kept-from-restify-for-php">Behaviour kept from Restify for PHP</a>.</p>
+<p><strong>A relationship is missing from what an MCP tool returns</strong></p>
+<p>The related repository doesn't set <code class="whole">const MCP</code>. A tool leaves out the relationships of repositories that agents may not use. Set <code class="whole">const MCP</code> on that repository, even to <code class="whole">Some(McpTools::INDEX)</code>.</p>
+<p><strong>A file was sent, but the column didn't change</strong></p>
+<p>Check these, in order:</p>
+<ul>
+<li>The request was a <code class="whole">PATCH</code>. <code class="whole">PATCH</code> reads a JSON body only, as in Restify for PHP. Send the file with <code class="whole">PUT</code>, or <code>POST /api/restify/{repository}/{id}</code>.
+</li>
+<li>The body wasn't <code class="whole">multipart/form-data</code>. Only that body can hold a file.
+</li>
+<li>The input struct has no <code class="whole">UploadedFile</code> field named like the column, or the repository lists the column with <code class="whole">Field::new</code> instead of <code class="whole">Field::file</code>. See <a href="files.html#declaring-a-file-field">Files and images</a>.
+</li>
+<li>The request was a bulk request. Bulk requests ignore file fields, as in Restify for PHP.
+</li></ul>
+<p><strong><code class="whole">422</code> with "The avatar field is invalid." on a file field</strong></p>
+<p>The client sent text, such as a URL, instead of a file. A file field takes a file in a <code class="whole">multipart/form-data</code> body. To store URLs, add a plain text field with the <code class="whole">url</code> rule. A field with a rule answers with that rule's message instead, such as "The cover field must be an image." for <code class="whole">#[validate(image)]</code>.</p>
+<p>An MCP tool call that names a file field gets the same answer. Tool arguments are JSON, which can't hold a file, so the tools don't list file fields. Upload the file with an HTTP request instead. See <a href="files.html#ai-agents-and-bulk-requests">Files and images</a>.</p>
+<p><strong><code class="whole">404</code> with an empty message from <code>DELETE /api/restify/{repository}/{id}/field/{field}</code></strong></p>
+<p>The field isn't a file field of the repository, or it is <code class="whole">.deletable(false)</code>. The name in the path is the column's name, such as <code class="whole">avatar</code>.</p>
+<h2 id="startup-errors">Startup errors <a class="anchor" href="#startup-errors" aria-label="Link to Startup errors">#</a></h2>
+<p><strong>"The documents field <code class="whole">title</code> calls <code class="whole">path</code>, which only a file field has"</strong></p>
+<p><code class="whole">disk</code>, <code class="whole">path</code>, <code class="whole">store_as</code>, <code class="whole">store_original_name</code>, <code class="whole">store_size</code>, <code class="whole">prunable</code>, <code class="whole">deletable</code> and <code class="whole">url</code> only work on a field made with <code class="whole">Field::file</code> or <code class="whole">Field::image</code>. Change <code class="whole">Field::new</code> to one of them, or remove the call.</p>
+<p><strong>"The <code class="whole">users</code> relationship can't show the pivot <code class="whole">role</code>"</strong></p>
+<p><code class="whole">Related::pivot</code> needs a relationship declared with <code class="whole">Related::many</code>, and the field's type must name the join row that has the column, such as <code>BelongsToMany&lt;User, TeamUser&gt;</code>, not <code class="whole">BelongsToMany&lt;User&gt;</code>. See <a href="relationships.html#many-to-many-relationships-clients-can-change">Relationships</a>.</p>
+<p><strong>"Two Restify repositories are both named <code class="whole">posts</code>"</strong></p>
+<p>Two repositories serve models with the same table, or return the same <code class="whole">uri_key</code>. Override <code class="whole">uri_key</code> on one of them.</p>
+<p><strong>"The posts action <code class="whole">Publish Posts</code> needs a kebab-case key"</strong> or <strong>"has two actions with the key <code class="whole">publish</code>"</strong></p>
+<p>Change the <code class="whole">CustomAction::uri_key</code> or the <code class="whole">NAME</code> the message names. A key is lowercase letters, digits and dashes, unique among the repository's actions, and among its getters.</p>
+<p><strong>"The posts repository shows two fields named <code class="whole">title</code>"</strong></p>
+<p>Two fields of one view have the same name. Remove one from <code class="whole">Repository::fields</code>, or rename one with <code class="whole">Field::label</code>.</p>
+<p><strong>"The posts field <code class="whole">excerpt</code> is computed, so clients can't search, filter, sort or group by it"</strong></p>
+<p>A computed field has no column to query. Remove <code class="whole">searchable</code>, <code class="whole">matchable</code>, <code class="whole">sortable</code> and <code class="whole">groupable</code> from it, or write a <a href="filtering.html#scopes">scope</a>.</p>
+<p><strong>"The posts field <code class="whole">status</code> is <code class="whole">matchable</code>, but its column's type doesn't say how to compare it"</strong></p>
+<p><strong>"The posts field <code class="whole">status</code> is <code>matchable_as(MatchKind::Text)</code>, but its column's type can't read a filter's value"</strong></p>
+<p>The column's type has no <code class="whole">Property::parse</code>, so no filter value could ever equal a row. Set <code class="whole">Property::MATCH</code> and <code class="whole">Property::parse</code> for the type, or filter with a <code class="whole">Scope::matching</code> in <code class="whole">Repository::scopes</code>. Every integer type, <code class="whole">u64</code> keys included, <code class="whole">String</code>, <code class="whole">Uuid</code>, <code class="whole">Ulid</code>, the floats, <code class="whole">Decimal</code>, <code class="whole">bool</code>, <code class="whole">Timestamp</code> and <code class="whole">civil::Date</code> already can be read. See <a href="filtering.html#filters">Filtering</a>.</p>
+<p><strong>"The posts getter <code class="whole">stats</code> takes input"</strong></p>
+<p>A getter answers <code class="whole">GET</code>, which has no body to send input in. Set its <code>type Input = restify::NoInput</code>, or list it in <code class="whole">actions</code> instead.</p>
+<h2 id="import-errors">Import errors <a class="anchor" href="#import-errors" aria-label="Link to Import errors">#</a></h2>
+<p><code class="whole">restify:import</code> checks the whole manifest before it writes anything. Each of these errors means nothing was written.</p>
+<p><strong>"The manifest has names that give no Rust name, or the same one"</strong></p>
+<p>A name in the manifest can't become a Rust name. Either it has no ASCII letter or digit, such as a column called <code class="whole">--</code>, or two names turn into the same one. Examples: two models called <code class="whole">Post</code> in different namespaces, or the columns <code class="whole">first-name</code> and <code class="whole">first_name</code>. The error lists each one. Rename it in the PHP application, then export again with <code class="whole">php artisan restify:export</code>.</p>
+<p><strong>"The import would write <code class="whole">…</code>, which isn't a plain path inside the application"</strong></p>
+<p>A path the import built points outside the application's folder. That only happens when the manifest was edited by hand. Export it again, and don't edit it.</p>
+<p><strong>"Nothing was written: … The application's files are as they were before the import"</strong></p>
+<p>A file couldn't be written, for example because a folder is read-only, or a folder has the same name as a file the import writes. The import put back every file it had already changed. Fix the cause and run the import again.</p>
+<p><strong>"The manifest's <code class="whole">app.sanctum.expiration</code> is … which isn't a number of minutes"</strong></p>
+<p>Sanctum's token lifetime, <code>config('sanctum.expiration')</code>, must be a number of minutes, or <code class="whole">null</code> for tokens that don't expire. Fix it in the PHP application, then export again.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="reference.html" rel="prev"><small>Previous</small><b>Reference</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

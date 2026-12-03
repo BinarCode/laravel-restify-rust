@@ -1,0 +1,21 @@
+[package]
+name = "laravel-restify-macros"
+description = "The derive macro of laravel-restify, #[derive(Schema)]. Use it through laravel-restify."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["laravel", "restify", "derive", "json-schema", "mcp"]
+categories = ["web-programming::http-server"]
+include = ["/src", "/README.md", "/LICENSE"]
+
+[lib]
+name = "restify_macros"
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }

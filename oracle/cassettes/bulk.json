@@ -1,0 +1,578 @@
+{
+    "version": 1,
+    "scenario": "bulk",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "store-bulk",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "title": "Bulk one",
+                        "votes": 1
+                    },
+                    {
+                        "title": "Bulk two",
+                        "body": "Two"
+                    }
+                ]
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "title": "Bulk one",
+                            "votes": 1,
+                            "user_id": 1,
+                            "updated_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z",
+                            "id": 9
+                        },
+                        {
+                            "title": "Bulk two",
+                            "body": "Two",
+                            "user_id": 1,
+                            "updated_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z",
+                            "id": 10
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-bulk-result",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?perPage=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 5,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 2,
+                        "to": 2,
+                        "total": 9
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "10",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Bulk two",
+                                "excerpt": "Two",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": null,
+                                "published_at": null,
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "9",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Bulk one",
+                                "excerpt": "",
+                                "votes": 1,
+                                "featured": 0,
+                                "rating": null,
+                                "published_at": null,
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-bulk-with-a-failing-item",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "title": "Fine"
+                    },
+                    {
+                        "votes": 2
+                    }
+                ]
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The 1.title field is required.",
+                    "errors": {
+                        "1.title": [
+                            "The 1.title field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-bulk-denied-by-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": [
+                    {
+                        "title": "Not allowed"
+                    }
+                ]
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to store bulk."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk-requires-every-field",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk/update",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "id": 1,
+                        "votes": 11
+                    }
+                ]
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The 0.title field is required.",
+                    "errors": {
+                        "0.title": [
+                            "The 0.title field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk/update",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "id": 1,
+                        "title": "Laravel for Rust",
+                        "votes": 11,
+                        "unknown": "ignored"
+                    },
+                    {
+                        "id": "2",
+                        "title": "Restify 2"
+                    }
+                ]
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {}
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk-result",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?user_id=1&sort=id&perPage=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 2,
+                        "to": 2,
+                        "total": 5
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Laravel for Rust",
+                                "excerpt": "A new framework for...",
+                                "votes": 11,
+                                "featured": 1,
+                                "rating": "4.50",
+                                "published_at": "2026-01-02T09:00:00.000000Z",
+                                "created_at": "2026-01-02T09:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Restify 2",
+                                "excerpt": "APIs for humans and...",
+                                "votes": 30,
+                                "featured": 0,
+                                "rating": "3.00",
+                                "published_at": "2026-01-03T12:30:00.000000Z",
+                                "created_at": "2026-01-03T12:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk-with-a-failing-item",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk/update",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "id": 1,
+                        "title": "Fine",
+                        "votes": 12
+                    },
+                    {
+                        "id": 2,
+                        "title": "Negative",
+                        "votes": -1
+                    }
+                ]
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The 1.votes field must be at least 0.",
+                    "errors": {
+                        "1.votes": [
+                            "The 1.votes field must be at least 0."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk-denied-by-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk/update",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": [
+                    {
+                        "id": 3,
+                        "title": "Mine",
+                        "votes": 1
+                    }
+                ]
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-bulk-missing-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/bulk/update",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "id": 999,
+                        "title": "Missing",
+                        "votes": 1
+                    }
+                ]
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post] 999"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-bulk",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/bulk/delete",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    5,
+                    "6"
+                ]
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": []
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-bulk-result",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "10",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Bulk two",
+                                "excerpt": "Two",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": null,
+                                "published_at": null,
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "9",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Bulk one",
+                                "excerpt": "",
+                                "votes": 1,
+                                "featured": 0,
+                                "rating": null,
+                                "published_at": null,
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-bulk-denied-by-policy",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/bulk/delete",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": [
+                    3
+                ]
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-bulk-missing-model",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/bulk/delete",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    999
+                ]
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post] 999"
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

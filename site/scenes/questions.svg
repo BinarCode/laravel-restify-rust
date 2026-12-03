@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="A question going out as a streak of light, and its answer coming back">
+<!-- A small picture of one shot of the film, for the reading page. Its colours are those of base.css. -->
+<style>.q { animation: ask 5s ease-in-out infinite both; } .a { animation: answer 5s ease-in-out infinite both; } @keyframes ask { 0% { transform: translateX(-150px); opacity: 0; } 30%, 100% { transform: none; opacity: 1; } } @keyframes answer { 0%, 40% { transform: translateX(150px); opacity: 0; } 70%, 100% { transform: none; opacity: 1; } } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e8da" stop-opacity=".2"/><stop offset="1" stop-color="#f1e8da" stop-opacity="0"/></linearGradient>
+<radialGradient id="pool"><stop offset="0" stop-color="#ff8648" stop-opacity=".22"/><stop offset="1" stop-color="#ff8648" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#f1e8da" stop-opacity=".16"/><stop offset="1" stop-color="#f1e8da" stop-opacity="0"/></radialGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="160" cy="100" rx="130" ry="80" fill="url(#warm)"/>
+<circle cx="40" cy="82" r="4" fill="none" stroke="#f1e8da"/><circle cx="280" cy="118" r="4" fill="#ff8648"/><circle cx="280" cy="118" r="8" fill="#ff8648" filter="url(#blur)" opacity=".7"/>
+<g class="q"><rect x="60" y="80.8" width="200" height="2.4" rx="1.2" fill="#f1e8da" filter="url(#blur)"/><rect x="60" y="80.8" width="200" height="2.4" rx="1.2" fill="#f1e8da"/></g>
+<g class="a"><rect x="60" y="116.8" width="200" height="2.4" rx="1.2" fill="#ff8648" filter="url(#blur)"/><rect x="60" y="116.8" width="200" height="2.4" rx="1.2" fill="#ff8648"/></g>
+</svg>

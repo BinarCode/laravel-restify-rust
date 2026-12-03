@@ -1,0 +1,173 @@
+{
+  "scenario": "query-scopes",
+  "description": "Matches and sorts that are not columns, the author's name as a search and a sort, and ?group_by= with declared columns.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json",
+    "authorization": "Bearer 1|ada-token"
+  },
+  "steps": [
+    {
+      "id": "custom-match",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?popular=true"
+      }
+    },
+    {
+      "id": "custom-match-false",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?popular=false"
+      }
+    },
+    {
+      "id": "custom-match-negated",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?-popular=true"
+      }
+    },
+    {
+      "id": "custom-match-null-reaches-the-filter",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?popular=null"
+      }
+    },
+    {
+      "id": "custom-match-in-filter-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filter[popular]=true"
+      }
+    },
+    {
+      "id": "custom-match-with-a-column-match",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?popular=true&votes=20"
+      }
+    },
+    {
+      "id": "custom-sort",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=comments_count"
+      }
+    },
+    {
+      "id": "custom-sort-descending",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=-comments_count"
+      }
+    },
+    {
+      "id": "custom-sort-then-column",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=-comments_count,title"
+      }
+    },
+    {
+      "id": "related-sort",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=users.attributes.name"
+      }
+    },
+    {
+      "id": "related-sort-descending-singular",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=-user.attributes.name"
+      }
+    },
+    {
+      "id": "related-sort-then-column",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=user.attributes.name,-votes"
+      }
+    },
+    {
+      "id": "related-sort-plain-name-is-ignored",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?sort=user.name"
+      }
+    },
+    {
+      "id": "related-search",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?search=writer"
+      }
+    },
+    {
+      "id": "related-search-or-title",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?search=rust"
+      }
+    },
+    {
+      "id": "group-by-key",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=id"
+      }
+    },
+    {
+      "id": "group-by-declared-column",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=user_id"
+      }
+    },
+    {
+      "id": "group-by-two-columns",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=id,user_id&perPage=3"
+      }
+    },
+    {
+      "id": "group-by-with-sort",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=id&sort=title"
+      }
+    },
+    {
+      "id": "group-by-undeclared",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=title"
+      }
+    },
+    {
+      "id": "group-by-declared-then-undeclared",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by=id,title"
+      }
+    },
+    {
+      "id": "group-by-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?group_by="
+      }
+    },
+    {
+      "id": "group-by-filter-group",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles?filter[group_by]=title"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "fields-visibility",
+  "description": "Which attributes a response shows: declared fields only, hideFromIndex, canSee, computed and readonly fields.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "posts-index-hides-body", "request": {"method": "GET", "path": "/api/restify/posts?perPage=2"}},
+    {"id": "posts-show-shows-body", "request": {"method": "GET", "path": "/api/restify/posts/2"}},
+    {"id": "posts-show-hides-columns-without-a-field", "request": {"method": "GET", "path": "/api/restify/posts/3"}},
+    {"id": "posts-show-computed-field-on-null-body", "request": {"method": "GET", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "posts-show-featured-visible-to-admin", "request": {"method": "GET", "path": "/api/restify/posts/4"}},
+    {"id": "posts-show-featured-hidden-from-author", "request": {"method": "GET", "path": "/api/restify/posts/4", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "users-index-hides-verified-at", "request": {"method": "GET", "path": "/api/restify/users?perPage=1"}},
+    {"id": "users-show-email-visible-to-admin", "request": {"method": "GET", "path": "/api/restify/users/2"}},
+    {"id": "users-show-email-hidden-from-others", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "comments-show", "request": {"method": "GET", "path": "/api/restify/comments/1"}}
+  ]
+}

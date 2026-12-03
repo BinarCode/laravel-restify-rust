@@ -1,0 +1,17 @@
+{
+  "scenario": "related-through",
+  "description": "Relations declared as BelongsTo and HasMany fields: serialized through their repository and its policies.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "belongs-to-field", "request": {"method": "GET", "path": "/api/restify/posts/1?related=user"}},
+    {"id": "has-many-field-as-admin", "request": {"method": "GET", "path": "/api/restify/posts/1?related=comments"}},
+    {"id": "has-many-field-drops-what-show-denies", "request": {"method": "GET", "path": "/api/restify/posts/1?related=comments", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "several-on-index", "request": {"method": "GET", "path": "/api/restify/posts?related=user,comments&perPage=2"}},
+    {"id": "include-alias", "request": {"method": "GET", "path": "/api/restify/posts/1?include=user"}},
+    {"id": "has-many-posts-drops-drafts-for-reader", "request": {"method": "GET", "path": "/api/restify/users/2?related=posts", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "belongs-to-on-comment", "request": {"method": "GET", "path": "/api/restify/comments/2?related=user"}},
+    {"id": "related-and-include-together", "request": {"method": "GET", "path": "/api/restify/posts/2?related=user&include=comments"}}
+  ]
+}

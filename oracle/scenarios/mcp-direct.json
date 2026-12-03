@@ -1,0 +1,1004 @@
+{
+  "scenario": "mcp-direct",
+  "description": "The MCP server in direct mode: which tools each user sees, and what each tool answers.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json, text/event-stream",
+    "authorization": "Bearer 1|ada-token",
+    "content-type": "application/json",
+    "mcp-protocol-version": "2025-06-18"
+  },
+  "steps": [
+    {
+      "id": "initialize",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {
+              "name": "oracle",
+              "version": "1.0.0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "list-tools-as-admin",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/list"
+        }
+      }
+    },
+    {
+      "id": "list-tools-as-author",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/list"
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "list-tools-as-guest",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/list"
+        },
+        "headers": {
+          "authorization": null
+        }
+      }
+    },
+    {
+      "id": "global-search",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "global-search",
+            "arguments": {
+              "search": "rust"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-with-options",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "perPage": 2,
+              "page": 2,
+              "sort": "-votes"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-search",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "search": "rust"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-match",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "votes": 20,
+              "featured": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-negated-match",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "-user_id": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-include",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "perPage": 1,
+              "include": "user,tags"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-related",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "perPage": 1,
+              "related": "user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-posts-as-author",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "perPage": 3
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "index-users",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "users-index-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "index-users-as-author",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "users-index-tool"
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "index-comments-mcp-fields",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "comments-index-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "show-post",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-show-tool",
+            "arguments": {
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-post-numeric-id",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-show-tool",
+            "arguments": {
+              "id": 2,
+              "include": "user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-post-missing",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-show-tool",
+            "arguments": {
+              "id": "999"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-post-without-id",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-show-tool",
+            "arguments": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "show-post-refused",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-show-tool",
+            "arguments": {
+              "id": "5"
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 4|cleo-token"
+        }
+      }
+    },
+    {
+      "id": "show-comment",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "comments-show-tool",
+            "arguments": {
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-comment-refused",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "comments-show-tool",
+            "arguments": {
+              "id": "3"
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "profile",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "users-profile-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "profile-include",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "users-profile-tool",
+            "arguments": {
+              "include": "posts"
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "store-post",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-store-tool",
+            "arguments": {
+              "title": "From an agent",
+              "votes": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "store-post-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-store-tool",
+            "arguments": {
+              "votes": -1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "store-post-include",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-store-tool",
+            "arguments": {
+              "title": "With include",
+              "include": "user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "store-post-featured-as-author",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-store-tool",
+            "arguments": {
+              "title": "Featured by bob",
+              "featured": true
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "update-post",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "id": "2",
+              "title": "Restify, updated",
+              "votes": 31
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-post-partial",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "id": "2",
+              "votes": 32
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-post-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "id": "2",
+              "title": "",
+              "votes": -5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-post-without-id",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "title": "No id"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-post-missing",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "id": "999",
+              "title": "Missing"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "update-post-refused",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-update-tool",
+            "arguments": {
+              "id": "1",
+              "title": "Not mine"
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "delete-post-refused",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-delete-tool",
+            "arguments": {
+              "id": "4"
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "delete-post",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-delete-tool",
+            "arguments": {
+              "id": "6"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "delete-post-again",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-delete-tool",
+            "arguments": {
+              "id": "6"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "delete-post-soft-deleted",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-delete-tool",
+            "arguments": {
+              "id": "7"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-action-with-resources",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-posts-action-action-tool",
+            "arguments": {
+              "resources": [
+                "3"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-action-with-repositories",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-posts-action-action-tool",
+            "arguments": {
+              "repositories": [
+                5
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-action-with-repositories-string",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-posts-action-action-tool",
+            "arguments": {
+              "repositories": "[8]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "index-action-refused",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-posts-action-action-tool",
+            "arguments": {
+              "repositories": [
+                1
+              ]
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "show-action",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-post-action-action-tool",
+            "arguments": {
+              "id": "4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-action-missing",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-publish-post-action-action-tool",
+            "arguments": {
+              "id": "999"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "standalone-action",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-export-posts-action-action-tool",
+            "arguments": {
+              "format": "csv"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "standalone-action-invalid",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-export-posts-action-action-tool",
+            "arguments": {
+              "format": "xml"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "action-hidden-by-can-see",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-archive-posts-action-action-tool",
+            "arguments": {
+              "repositories": [
+                5
+              ]
+            }
+          }
+        },
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "index-getter",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-stats-getter-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "show-getter",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-word-count-getter-tool",
+            "arguments": {
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "show-getter-missing",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-word-count-getter-tool",
+            "arguments": {
+              "id": "999"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-of-a-repository-without-mcp",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "tags-index-tool"
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-not-allowed-by-the-repository",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "users-show-tool",
+            "arguments": {
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown-tool",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-direct",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "nope"
+          }
+        }
+      }
+    }
+  ]
+}

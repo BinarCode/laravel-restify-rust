@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fields · Restify for Laravel for Rust</title>
+<meta name="description" content="What a resource shows, in which view and to whom, and how each type is written.">
+<link rel="canonical" href="https://restify-rust.example/docs/fields.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="fields.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Fields</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html" aria-current="page">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Fields</h1>
+      <p class="lede">what a resource shows, in which view and to whom, and how each type is written.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#showing-a-column">Showing a column</a></li>
+        <li><a href="#which-view-shows-a-field">Which view shows a field</a></li>
+        <li><a href="#showing-a-field-to-some-users">Showing a field to some users</a></li>
+        <li><a href="#computed-fields">Computed fields</a></li>
+        <li><a href="#changing-what-a-field-shows">Changing what a field shows</a></li>
+        <li><a href="#different-fields-for-one-view">Different fields for one view</a></li>
+        <li><a href="#how-each-type-is-written">How each type is written</a></li>
+        <li><a href="#mistakes-the-application-refuses-to-start-with">Mistakes the application refuses to start with</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A field is one attribute of a resource. <code class="whole">Repository::fields</code> lists them, in the order a response shows them. A response shows nothing of the model that no field lists, so a new column stays private until you add its field.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        <span class="t-c">// No response shows the key as an attribute: it is the resource's `id`.</span>
+        Field::query_only(Post::id).searchable().matchable().sortable(),
+        Field::new(Post::user_id).matchable_as(MatchKind::Array),
+        Field::new(Post::title).searchable().matchable().sortable(),
+        Field::new(Post::body).searchable().matchable().hide_from_index(),
+        Field::computed(<span class="t-s">"excerpt"</span>, |post: &amp;Post| post.body.as_deref().unwrap_or_default().limit(20)),
+        Field::new(Post::votes).matchable().sortable(),
+        Field::new(Post::featured)
+            .as_integer()
+            .matchable()
+            .can_see(is_admin)
+            .can_store(is_admin)
+            .can_update(is_admin),
+        Field::new(Post::rating).decimals(2).matchable_as(MatchKind::Between),
+        Field::new(Post::published_at).matchable().sortable(),
+        Field::new(Post::created_at).sortable(),
+    ]
+}</code></pre>
+<p>The same list says which columns clients may search, filter and sort by: see <a href="filtering.html">Filtering</a>. What clients may write is decided by the input structs, and narrowed by the field's write gates: see <a href="writing.html">Writing</a>.</p>
+<h2 id="showing-a-column">Showing a column <a class="anchor" href="#showing-a-column" aria-label="Link to Showing a column">#</a></h2>
+<p><code class="whole">Field::new(Post::title)</code> shows the model's <code class="whole">title</code> column as the attribute <code class="whole">title</code>. The column is typed, so a column that doesn't exist doesn't compile. Restify reads the value from the model's field, not from its JSON, so the model's serde attributes don't change what a field shows.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Constructor</th><th scope="col">Shows</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Field::new(Post::title)</code></td><td>A column</td></tr>
+<tr><td><code>Field::computed("excerpt", |post: &amp;Post| ..)</code></td><td>A value computed from the model</td></tr>
+<tr><td><code>Field::computed_with("is_mine", is_mine)</code></td><td>A value computed from the model and the request</td></tr>
+<tr><td><code>Field::query_only(Post::id)</code></td><td>Nothing. Clients may filter or sort by the column</td></tr>
+<tr><td><code>Field::file(Document::attachment)</code>, <code>Field::image(Document::cover)</code></td><td>The path of an uploaded file, or its URL. Clients upload the file in a <code class="whole">multipart/form-data</code> request. See <code class="whole">files.md</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="which-view-shows-a-field">Which view shows a field <a class="anchor" href="#which-view-shows-a-field" aria-label="Link to Which view shows a field">#</a></h2>
+<p>There are four views: a list and one record, each over HTTP and as an MCP tool's answer. The answer of an endpoint that creates or updates shows what a list shows. The answer of an MCP tool that creates or updates shows the fields its input may write, as one record shows them.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Leaves the field out of</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">.hide_from_index()</code></td><td>Lists, and the answers to a create or an update</td></tr>
+<tr><td><code class="whole">.hide_from_show()</code></td><td>One record</td></tr>
+<tr><td><code class="whole">.hide_from_mcp()</code></td><td>Every answer of an MCP tool</td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">PostRepository</code> hides the post's body from lists, where the excerpt is enough.</p>
+<h2 id="showing-a-field-to-some-users">Showing a field to some users <a class="anchor" href="#showing-a-field-to-some-users" aria-label="Link to Showing a field to some users">#</a></h2>
+<p><code class="whole">can_see</code> takes a gate: a <code class="whole">bool</code>, or an async function from the request to <code class="whole">laravel::Result&lt;bool&gt;</code>. A request that doesn't pass it gets the resource without the field, not an error.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// Whether the request's user administers the blog. Fields use it as their `can_see`.</span>
+<span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> is_admin(request: &amp;Request) -&gt; laravel::Result&lt;bool&gt; {
+    <span class="t-c">// The login and register routes have no guard, and there `request.user()` fails. A guest</span>
+    <span class="t-c">// isn't an admin.</span>
+    <span class="t-k">if</span> !request.authenticated().<span class="t-k">await</span>? {
+        <span class="t-k">return</span> Ok(false);
+    }
+    <span class="t-k">let</span> user: Option&lt;User&gt; = request.user().<span class="t-k">await</span>?;
+
+    Ok(user.is_some_and(|user| user.is_admin))
+}
+
+Field::new(User::email).searchable().matchable().can_see(is_admin)</code></pre>
+<p>A gate runs once for a request, not once for each row of a list, so it can't depend on the model. For a value that depends on both, use <code class="whole">computed_with</code>.</p>
+<p><code class="whole">can_see</code> also closes the field's column to search, filters and sorting for the requests it refuses. If a user can't see <code class="whole">email</code>, then <code class="whole">?search=</code>, <code class="whole">?email=</code> and <code class="whole">?sort=email</code> ignore that column for them, the same way they ignore a name the repository doesn't declare. Otherwise a user could guess a hidden value one letter at a time. This applies to the global search too. Restify for PHP still searches, filters and sorts by a hidden field. That is a deliberate difference.</p>
+<p><code class="whole">?search=</code> doesn't escape <code class="whole">%</code> and <code class="whole">_</code>, as in Restify for PHP. They act as wildcards: <code class="whole">?search=%</code> matches every row. They only reach columns the request may see.</p>
+<p><code class="whole">can_store</code>, <code class="whole">can_update</code>, <code class="whole">can_patch</code> and <code class="whole">readonly_when</code> take a gate too. They decide who may write the field: a refused key is dropped from the input, and the rest of the write goes through. See <a href="writing.html#fields-only-some-users-may-write">Writing</a>.</p>
+<h2 id="computed-fields">Computed fields <a class="anchor" href="#computed-fields" aria-label="Link to Computed fields">#</a></h2>
+<p><code class="whole">Field::computed</code> takes a name and a function from the model:</p>
+<pre><code tabindex="0" class="language-rust">Field::computed(<span class="t-s">"excerpt"</span>, |post: &amp;Post| post.body.as_deref().unwrap_or_default().limit(20))</code></pre>
+<p><code class="whole">Field::computed_with</code> takes an async function from the model and the request. It runs once for each record a response shows, so keep it cheap: the framework caches the request's user, and a query here runs for every row.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">async</span> <span class="t-k">fn</span> is_mine(post: &amp;Post, request: &amp;Request) -&gt; laravel::Result&lt;bool&gt; {
+    <span class="t-k">let</span> user: Option&lt;User&gt; = request.user().<span class="t-k">await</span>?;
+
+    Ok(user.is_some_and(|user| user.id == post.user_id))
+}
+
+Field::computed_with(<span class="t-s">"is_mine"</span>, is_mine)</code></pre>
+<p>Clients can't write, search, filter by or sort by a computed field.</p>
+<h2 id="changing-what-a-field-shows">Changing what a field shows <a class="anchor" href="#changing-what-a-field-shows" aria-label="Link to Changing what a field shows">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">.label("headline")</code></td><td>Names the attribute. The column's name stays the name of the filter and the sort</td></tr>
+<tr><td><code>.default("Nothing written yet.")</code></td><td>Shows this value when the field's is <code class="whole">null</code></td></tr>
+<tr><td><code class="whole">.resolve(|value, post| ..)</code></td><td>Changes the JSON before it is shown. It runs before <code class="whole">default</code></td></tr>
+<tr><td><code class="whole">.as_integer()</code></td><td>Shows a boolean as <code class="whole">0</code> or <code class="whole">1</code></td></tr>
+<tr><td><code class="whole">.decimals(2)</code></td><td>Shows a number as a string with exactly two decimals, such as <code class="whole">"4.50"</code></td></tr>
+<tr><td><code class="whole">.description("..")</code></td><td>Describes the attribute in the OpenAPI document</td></tr>
+</tbody>
+</table></div>
+<pre><code tabindex="0" class="language-rust">Field::new(Post::title).label(<span class="t-s">"headline"</span>).sortable(),
+Field::new(Post::body).default(<span class="t-s">"Nothing written yet."</span>),</code></pre>
+<h2 id="different-fields-for-one-view">Different fields for one view <a class="anchor" href="#different-fields-for-one-view" aria-label="Link to Different fields for one view">#</a></h2>
+<p>When one view needs a field defined differently, not just hidden, override <code class="whole">fields_for</code>. <code class="whole">DraftRepository</code> gives its lists their own fields:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// A list shows the headline in capitals, and nothing else of a draft but its votes.</span>
+<span class="t-k">fn</span> fields_for(view: View) -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+    <span class="t-k">if</span> view.is_index() {
+        <span class="t-k">return</span> <span class="t-a">vec!</span>[
+            Field::new(Post::title)
+                .label(<span class="t-s">"headline"</span>)
+                .resolve(|title, _post| Value::from(title.as_str().unwrap_or_default().to_uppercase())),
+            Field::new(Post::votes),
+        ];
+    }
+
+    <span class="t-k">Self</span>::fields()
+}</code></pre>
+<p>Searching, filtering and sorting always read <code class="whole">fields</code>, whatever <code class="whole">fields_for</code> returns.</p>
+<h2 id="how-each-type-is-written">How each type is written <a class="anchor" href="#how-each-type-is-written" aria-label="Link to How each type is written">#</a></h2>
+<p>A field writes its column's type the way Restify for PHP writes it, so a client of either reads the same JSON.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Column type</th><th scope="col">JSON</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">String</code>, <code class="whole">Uuid</code>, <code class="whole">Ulid</code></td><td>A string</td><td><code class="whole">"Hello"</code></td></tr>
+<tr><td>Integers</td><td>A number</td><td><code class="whole">10</code></td></tr>
+<tr><td><code class="whole">f32</code>, <code class="whole">f64</code></td><td>A number</td><td><code class="whole">4.5</code></td></tr>
+<tr><td><code class="whole">bool</code></td><td><code class="whole">true</code> or <code class="whole">false</code>. With <code class="whole">.as_integer()</code>, <code class="whole">1</code> or <code class="whole">0</code></td><td><code class="whole">false</code></td></tr>
+<tr><td><code class="whole">Timestamp</code></td><td>UTC with six decimals of the second</td><td><code>"2026-01-03T12:30:00.000000Z"</code></td></tr>
+<tr><td><code class="whole">laravel::time::civil::Date</code>, for a <code class="whole">date</code> column</td><td>The day</td><td><code class="whole">"2026-11-20"</code></td></tr>
+<tr><td><code class="whole">Decimal</code></td><td>A string, so no digit is lost. With <code class="whole">.decimals(2)</code>, exactly two decimals</td><td><code class="whole">"4.50"</code></td></tr>
+<tr><td><code class="whole">Option&lt;T&gt;</code></td><td><code class="whole">null</code>, or as <code class="whole">T</code></td><td><code class="whole">null</code></td></tr>
+<tr><td><code class="whole">serde_json::Value</code>, <code class="whole">Vec&lt;T&gt;</code></td><td>As serde writes it</td><td><code class="whole">["a", "b"]</code></td></tr>
+</tbody>
+</table></div>
+<p>A <code class="whole">date</code> column holds a day and no time, so read it as <code class="whole">laravel::time::civil::Date</code>, as the example app's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/src/models/milestone.rs"><code class="whole">Milestone</code></a> does. This works on SQLite, PostgreSQL, MySQL and MariaDB. The OpenAPI document and the MCP tools describe it as a string with <code class="whole">"format": "date"</code>. Restify for PHP shows a column with Eloquent's <code class="whole">date</code> cast as midnight UTC, such as <code>"2026-11-20T00:00:00.000000Z"</code>. To show that, add <code>.resolve(|day, _| match day { Value::String(day) =&gt; Value::String(format!("{day}T00:00:00.000000Z")), other =&gt; other })</code> to the field.</p>
+<p><code class="whole">.as_integer()</code> is for a boolean column that the PHP application's model doesn't cast to <code class="whole">boolean</code>: on SQLite and MySQL, Restify for PHP then shows the <code class="whole">0</code> or <code class="whole">1</code> the database returns. The answer to a create or an update shows the value as sent, such as <code class="whole">true</code>, because Restify for PHP answers with the model it just filled.</p>
+<p>To show a column of another type, such as an enum, implement <code class="whole">restify::Property</code> for it. Its <code class="whole">property</code> is the type's JSON Schema. Its <code class="whole">wire</code> writes the value and defaults to what serde writes.</p>
+<h2 id="mistakes-the-application-refuses-to-start-with">Mistakes the application refuses to start with <a class="anchor" href="#mistakes-the-application-refuses-to-start-with" aria-label="Link to Mistakes the application refuses to start with">#</a></h2>
+<p>Restify checks every repository's fields when the application starts, and names the repository, the field and the fix:</p>
+<ul>
+<li>Two fields of one view have the same name. Remove one, or rename one with <code class="whole">label</code>.
+</li>
+<li>A computed field is marked <code class="whole">searchable</code>, <code class="whole">matchable</code> or <code class="whole">sortable</code>. It has no column to query.
+</li>
+<li>A field is marked <code class="whole">matchable</code> or <code class="whole">matchable_as</code> but its column's type can't read a filter's value, such as <code class="whole">serde_json::Value</code>. Set <code class="whole">Property::MATCH</code> and <code class="whole">Property::parse</code> for the type, or write a <a href="filtering.html#scopes">scope</a>. Every integer type, <code class="whole">String</code>, <code class="whole">Uuid</code>, <code class="whole">Ulid</code>, <code class="whole">f64</code>, <code class="whole">Decimal</code>, <code class="whole">bool</code>, <code class="whole">Timestamp</code> and <code class="whole">civil::Date</code> can be read.
+</li></ul>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="repositories.html" rel="prev"><small>Previous</small><b>Repositories</b></a>
+      <a class="next" href="filtering.html" rel="next"><small>Next</small><b>Filtering</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,762 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/BinarCode/laravel-restify-rust/main/oracle/manifest.schema.json",
+  "title": "Restify manifest",
+  "description": "What `php artisan restify:export` writes: a running Restify for Laravel application, described for `restify:import` in Restify for Rust. Every key is always present; a value that could not be read is null and explained in `issues`. Closures are never called: they appear as an Option of kind `closure` whose `source` is a key of `sources`. Guide: php/docs/manifest.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "app", "models", "repositories", "issues", "sources"],
+  "properties": {
+    "version": {
+      "description": "The version of this shape. Changes when a key changes meaning or goes away; new keys do not change it.",
+      "const": 1
+    },
+    "app": { "$ref": "#/$defs/App" },
+    "models": {
+      "description": "The repositories' models, the morph map's models, Restify's user model and every model they relate to, sorted by class.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Model" }
+    },
+    "repositories": {
+      "description": "Every registered repository, sorted by uri_key.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Repository" }
+    },
+    "issues": {
+      "description": "What could not be read, in the order it happened. The export goes on after each one.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Issue" }
+    },
+    "sources": {
+      "description": "The quoted application code, keyed by span id `path:start-end`, sorted by id.",
+      "type": "object",
+      "propertyNames": { "pattern": "^.+:[0-9]+-[0-9]+$" },
+      "additionalProperties": { "$ref": "#/$defs/Span" }
+    }
+  },
+  "$defs": {
+    "SourceRef": {
+      "description": "A key of `sources`, or null when the code is not the application's own (vendor or framework code).",
+      "type": ["string", "null"]
+    },
+    "Span": {
+      "description": "Whole lines of one application file. PHP reflection gives lines, not columns: a one-line closure is quoted with its line.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "start", "end", "code"],
+      "properties": {
+        "file": { "description": "Relative to the application's base path, with `/` separators.", "type": "string" },
+        "start": { "type": "integer", "minimum": 1 },
+        "end": { "type": "integer", "minimum": 1 },
+        "code": { "description": "Lines start to end, each with its line break.", "type": "string" }
+      }
+    },
+    "Option": {
+      "description": "A setting that is a plain value, a closure or an object.",
+      "oneOf": [
+        { "$ref": "#/$defs/ValueOption" },
+        { "$ref": "#/$defs/ClosureOption" },
+        { "$ref": "#/$defs/ObjectOption" }
+      ]
+    },
+    "ValueOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": { "const": "value" },
+        "value": { "description": "Any JSON. Enums are their value; nested closures and objects are Options." }
+      }
+    },
+    "ClosureOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source", "negate"],
+      "properties": {
+        "kind": { "const": "closure" },
+        "source": { "$ref": "#/$defs/SourceRef" },
+        "negate": {
+          "description": "True when the setting is the opposite of what the closure returns, as with `hideFromIndex(fn)`, which the package stores as `showOnIndex = ! fn()`.",
+          "type": "boolean"
+        }
+      }
+    },
+    "ObjectOption": {
+      "description": "An object that is not a closure, such as an invokable class or a filter instance. Its class is all that is known.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "class"],
+      "properties": {
+        "kind": { "const": "object" },
+        "class": { "type": "string" }
+      }
+    },
+    "Toggle": {
+      "description": "An on/off setting: a boolean, or the closure or object that decides it per request.",
+      "oneOf": [
+        { "type": "boolean" },
+        { "$ref": "#/$defs/ClosureOption" },
+        { "$ref": "#/$defs/ObjectOption" }
+      ]
+    },
+    "Rule": {
+      "description": "One validation rule: a rule string exactly as written (it may hold several rules joined by `|`), a rule object, a closure, or another value.",
+      "oneOf": [
+        { "type": "string" },
+        { "$ref": "#/$defs/RuleObject" },
+        { "$ref": "#/$defs/ClosureOption" },
+        { "$ref": "#/$defs/ValueOption" }
+      ]
+    },
+    "RuleObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "class", "string"],
+      "properties": {
+        "kind": { "const": "object" },
+        "class": { "type": "string" },
+        "string": {
+          "description": "The rule as a rule string, for Laravel's Dimensions, Exists, In, NotIn and Unique rules without a query closure. Null for any other rule object.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "Query": {
+      "description": "A field's search, match or sort capability. `column` is the column it uses; `using` is the closure or filter object that replaces the column.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["column", "type", "using"],
+      "properties": {
+        "column": { "type": ["string", "null"] },
+        "type": {
+          "description": "For match: integer, text, bool, datetime, between, array, string or custom. For search: text or custom. Always null for sort.",
+          "type": ["string", "null"]
+        },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "Field": {
+      "description": "One field, read from its properties. Visibility is given as the raw settings: a field is shown on index when it is not hidden and show_on_index is on (show and MCP alike). The package checks these in OrganicField::isShownOnIndex/isShownOnShow/isShownOnMcp.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attribute", "key", "class", "computed", "relation", "rules", "messages", "hidden", "readonly",
+        "show_on_index", "show_on_show", "show_on_mcp", "hide_from_mcp", "searchable", "matchable", "sortable",
+        "search_columns", "default", "value", "fill_default", "description", "action", "callbacks", "pivots"
+      ],
+      "properties": {
+        "attribute": { "description": "The model attribute read and written. Null only for a field built from a closure alone.", "type": ["string", "null"] },
+        "key": { "description": "The name in `attributes` and in request bodies: the label when set, otherwise the attribute. Null only when neither is a string.", "type": ["string", "null"] },
+        "class": { "description": "The field class, such as Binaryk\\LaravelRestify\\Fields\\Field or ...\\BelongsTo.", "type": "string" },
+        "computed": {
+          "description": "The closure of a field made with `field(fn ..)`: the value is computed and the field is read-only.",
+          "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }]
+        },
+        "relation": {
+          "description": "For a relation field (BelongsTo, HasMany, ...): the relation method and the repository that renders the related models.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "repository"],
+              "properties": { "name": { "type": "string" }, "repository": { "type": "string" } }
+            },
+            { "type": "null" }
+          ]
+        },
+        "rules": {
+          "description": "The rules the package validates each write with: `rules()` merged with the rules for that kind of write.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["store", "update", "store_bulk", "update_bulk"],
+          "properties": {
+            "store": { "type": "array", "items": { "$ref": "#/$defs/Rule" } },
+            "update": { "type": "array", "items": { "$ref": "#/$defs/Rule" } },
+            "store_bulk": { "type": "array", "items": { "$ref": "#/$defs/Rule" } },
+            "update_bulk": { "type": "array", "items": { "$ref": "#/$defs/Rule" } }
+          }
+        },
+        "messages": {
+          "description": "Custom validation messages by rule name, from `->messages([..])`.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "hidden": { "description": "`hidden()`: never shown, and written only from `value`.", "$ref": "#/$defs/Toggle" },
+        "readonly": { "description": "`readonly()`: clients cannot write it.", "$ref": "#/$defs/Toggle" },
+        "show_on_index": { "$ref": "#/$defs/Toggle" },
+        "show_on_show": { "$ref": "#/$defs/Toggle" },
+        "show_on_mcp": { "$ref": "#/$defs/Toggle" },
+        "hide_from_mcp": { "$ref": "#/$defs/Toggle" },
+        "searchable": { "oneOf": [{ "$ref": "#/$defs/Query" }, { "type": "null" }] },
+        "matchable": { "oneOf": [{ "$ref": "#/$defs/Query" }, { "type": "null" }] },
+        "sortable": { "oneOf": [{ "$ref": "#/$defs/Query" }, { "type": "null" }] },
+        "search_columns": {
+          "description": "For a BelongsTo field: the related columns `searchable([..])` lists. Null for other fields.",
+          "type": ["array", "null"]
+        },
+        "default": { "description": "`default(..)`: shown when the value is null.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "value": { "description": "`value(..)`: written on every store and update, whatever the client sent.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "fill_default": { "description": "`defaultCallback(..)`: written when the model's value is empty after filling.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "description": { "description": "`description(..)`, used by MCP and OpenAPI.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "action": { "description": "The class of the action attached with `->action(..)`.", "type": ["string", "null"] },
+        "callbacks": {
+          "description": "The other closure-valued settings that are set, by name. A name that is absent is not set.",
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "after_store", "after_update", "can_patch", "can_see", "can_store", "can_update", "can_update_bulk",
+              "fill_callback", "index_callback", "resolve_callback", "show_callback", "store_bulk_callback",
+              "store_callback", "tool_schema", "update_callback",
+              "attach_callback", "can_attach", "can_detach", "can_sync", "detach_callback"
+            ]
+          },
+          "additionalProperties": { "$ref": "#/$defs/Option" }
+        },
+        "pivots": {
+          "description": "For a many-to-many field (BelongsToMany, MorphToMany): the pivot fields of `withPivot()`, each a field. Null for other fields.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Field" } }, { "type": "null" }]
+        },
+        "file": {
+          "description": "Only for a File or Image field: how it stores the upload. Absent for other fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disk", "path", "store_as", "original_name", "size", "prunable", "deletable", "store", "url"],
+          "properties": {
+            "disk": { "description": "`disk(..)`: the disk's name. `public` by default.", "type": "string" },
+            "path": { "description": "`path(..)`: the folder on the disk. `/` by default.", "type": "string" },
+            "store_as": { "description": "`storeAs(..)`: the file name, or the closure that gives it. Null: a random name.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "original_name": { "description": "`storeOriginalName(..)`: the column that keeps the name the client sent.", "type": ["string", "null"] },
+            "size": { "description": "`storeSize(..)`: the column that keeps the size in bytes.", "type": ["string", "null"] },
+            "prunable": { "description": "`prunable()`: a new upload and a delete remove the old file.", "type": "boolean" },
+            "deletable": { "description": "`deletable(..)`: clients may remove the file with `DELETE /{repository}/{id}/field/{field}`.", "type": "boolean" },
+            "store": { "description": "`store(..)`: the application's own storage code, a closure or a `Storable` class. Null when the field stores the upload itself.", "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "url": { "description": "How the value is shown: `full` for `resolveUsingFullUrl()`, `temporary` for `resolveUsingTemporaryUrl()`, null for the stored path. An Image field always shows the disk's URL.", "enum": ["full", "temporary", null] }
+          }
+        }
+      }
+    },
+    "Method": {
+      "description": "A method the application wrote, in the class itself or in one of the application's traits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "static", "overrides", "parameters", "source"],
+      "properties": {
+        "name": { "type": "string" },
+        "static": { "type": "boolean" },
+        "overrides": { "description": "True when the base class (Repository, Model, Action or Getter) has a method of this name.", "type": "boolean" },
+        "parameters": { "description": "How many parameters the method takes, such as 3 for a policy's `attachUsers(User $user, Team $team, User $member)`.", "type": "integer", "minimum": 0 },
+        "source": { "$ref": "#/$defs/SourceRef" }
+      }
+    },
+    "App": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["versions", "database", "config", "hashing", "sanctum", "morph_map", "routes", "repository_order", "view_restify", "mcp_servers"],
+      "properties": {
+        "versions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["php", "laravel", "restify"],
+          "properties": {
+            "php": { "description": "Major and minor, such as `8.4`.", "type": "string" },
+            "laravel": { "type": "string" },
+            "restify": { "type": ["string", "null"] }
+          }
+        },
+        "database": {
+          "description": "The default connection. Each model also names its own.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["connection", "driver"],
+          "properties": {
+            "connection": { "type": ["string", "null"] },
+            "driver": { "description": "sqlite, mysql, mariadb, pgsql or sqlsrv. Wire formats depend on it.", "type": "string" }
+          }
+        },
+        "config": {
+          "description": "The resolved `config('restify')`, keys sorted. A value whose key ends in token, secret, password or key is `[redacted]`.",
+          "type": "object"
+        },
+        "hashing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["driver"],
+          "properties": { "driver": { "description": "`config('hashing.driver')`, such as bcrypt or argon2id.", "type": "string" } }
+        },
+        "sanctum": {
+          "description": "Null when Laravel Sanctum is not installed.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["expiration", "token_prefix", "stateful"],
+              "properties": {
+                "expiration": { "description": "Minutes until a token expires; null for never.", "type": ["integer", "null"] },
+                "token_prefix": { "type": "string" },
+                "stateful": { "description": "Whether the `api` middleware group logs single-page apps in with the session (`statefulApi()`, Sanctum's `EnsureFrontendRequestsAreStateful`).", "type": "boolean" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "morph_map": {
+          "description": "`Relation::morphMap()`: the stored morph type name to model class.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "routes": {
+          "description": "The routes under `restify.base` and the routes of Restify's controllers elsewhere (such as `Route::restifyAuth()`), sorted by uri, then methods.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Route" }
+        },
+        "repository_order": {
+          "description": "The repository classes in the order Restify registered them. `repositories` is sorted by URI key; the MCP server lists repositories in this order.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "view_restify": {
+          "description": "The `viewRestify` gate, which `AuthorizeRestify` asks on every request when it is in `restify.middleware`.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["defined", "source", "check"],
+          "properties": {
+            "defined": { "description": "Whether the gate exists at all.", "type": "boolean" },
+            "source": { "description": "The gate's closure, when the application wrote it. Null for the package's default gate, which lets nobody in.", "$ref": "#/$defs/SourceRef" },
+            "check": { "description": "The callback given to `Restify::auth()`, when the application wrote one instead of the provider's, which asks the gate.", "$ref": "#/$defs/SourceRef" }
+          }
+        },
+        "verify_email": {
+          "description": "The callbacks the application gave Laravel's VerifyEmail notification, which Restify's register endpoint sends. Exports before this key existed leave it out.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["to_mail", "create_url"],
+          "properties": {
+            "to_mail": { "description": "The callback given to `VerifyEmail::toMailUsing()`, which writes the email.", "$ref": "#/$defs/SourceRef" },
+            "create_url": { "description": "The callback given to `VerifyEmail::createUrlUsing()`, which builds the link.", "$ref": "#/$defs/SourceRef" }
+          }
+        },
+        "mcp_servers": {
+          "description": "The MCP servers of Laravel MCP: `Mcp::web()` routes and `Mcp::local()` handles.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["web", "local"],
+          "properties": {
+            "web": {
+              "description": "Sorted by uri.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["uri", "server", "middleware"],
+                "properties": {
+                  "uri": { "description": "Without a leading slash, such as `mcp/restify`.", "type": "string" },
+                  "server": { "description": "The server class, such as `Binaryk\\LaravelRestify\\MCP\\RestifyServer` or a subclass.", "type": "string" },
+                  "middleware": { "description": "As declared, without Laravel MCP's own protocol middleware.", "type": "array", "items": { "type": "string" } }
+                }
+              }
+            },
+            "local": { "description": "The handles of `Mcp::local()` servers, sorted.", "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "Route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uri", "methods", "name", "action", "middleware"],
+      "properties": {
+        "uri": { "description": "Without a leading slash, with `{parameters}`.", "type": "string" },
+        "methods": { "description": "HTTP methods, without HEAD.", "type": "array", "items": { "type": "string" } },
+        "name": { "type": ["string", "null"] },
+        "action": { "description": "`Class@method`, a class for an invokable controller, or `Closure`.", "type": "string" },
+        "middleware": { "description": "As declared, such as `api` or `auth:sanctum`; a closure middleware is `Closure`.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class", "file", "connection", "driver", "table", "traits", "key", "timestamps", "date_format", "soft_deletes", "casts",
+        "fillable", "guarded", "hidden", "visible", "appends", "accessors", "columns", "indexes", "relations", "methods"
+      ],
+      "properties": {
+        "class": { "type": "string" },
+        "file": { "description": "Null for a model outside the application, such as Sanctum's PersonalAccessToken.", "type": ["string", "null"] },
+        "connection": { "type": ["string", "null"] },
+        "driver": { "type": "string" },
+        "table": { "type": "string" },
+        "traits": { "description": "Every trait the model uses, including inherited ones, sorted (SoftDeletes, HasApiTokens, ...).", "type": "array", "items": { "type": "string" } },
+        "must_verify_email": { "description": "Whether the model implements Laravel's MustVerifyEmail, so that Restify's register endpoint emails it a verification link. Exports before this key existed leave it out.", "type": "boolean" },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "type", "incrementing"],
+          "properties": {
+            "name": { "type": "string" },
+            "type": { "description": "`int` or `string`, as `getKeyType()` says.", "type": "string" },
+            "incrementing": { "type": "boolean" }
+          }
+        },
+        "timestamps": {
+          "description": "Null when the model has no timestamps. A column name is null when the model turns that one off.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["created_at", "updated_at"],
+              "properties": {
+                "created_at": { "type": ["string", "null"] },
+                "updated_at": { "type": ["string", "null"] }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "date_format": { "description": "The model's `$dateFormat` when it sets one.", "type": ["string", "null"] },
+        "soft_deletes": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["column"],
+              "properties": { "column": { "type": "string" } }
+            },
+            { "type": "null" }
+          ]
+        },
+        "global_scopes": { "description": "The names of the model's global scopes, sorted: a scope class's name, or the name a closure scope was added under. Includes the scopes of `#[ScopedBy]` and of traits; leaves out SoftDeletingScope, which `soft_deletes` already says. Exports before this key existed leave it out.", "type": "array", "items": { "type": "string" } },
+        "casts": {
+          "description": "`getCasts()`, keys sorted: `$casts`, `casts()`, the key's cast and `deleted_at` for soft deletes. A cast class is its name.",
+          "type": "object"
+        },
+        "fillable": { "type": "array", "items": { "type": "string" } },
+        "guarded": { "type": "array", "items": { "type": "string" } },
+        "hidden": { "type": "array", "items": { "type": "string" } },
+        "visible": { "type": "array", "items": { "type": "string" } },
+        "appends": { "type": "array", "items": { "type": "string" } },
+        "accessors": { "description": "Attributes that exist only as accessors, sorted.", "type": "array", "items": { "type": "string" } },
+        "columns": {
+          "description": "`Schema::getColumns()` of the table, in table order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Column" }
+        },
+        "indexes": {
+          "description": "`Schema::getIndexes()` of the table, sorted by name.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Index" }
+        },
+        "relations": {
+          "description": "Every relation method, found as `php artisan model:show` finds them, sorted by name.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ModelRelation" }
+        },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+      }
+    },
+    "Column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type_name", "type", "nullable", "default", "auto_increment"],
+      "properties": {
+        "name": { "type": "string" },
+        "type_name": { "description": "The database's type name, such as varchar or tinyint.", "type": "string" },
+        "type": { "description": "The full type, such as `varchar(255)` or `tinyint(1)`.", "type": "string" },
+        "nullable": { "type": "boolean" },
+        "default": { "description": "The default as the database reports it (SQLite quotes it: `'0'`).", "type": ["string", "null"] },
+        "auto_increment": { "type": "boolean" }
+      }
+    },
+    "Index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "columns", "unique", "primary"],
+      "properties": {
+        "name": { "type": "string" },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "unique": { "type": "boolean" },
+        "primary": { "type": "boolean" }
+      }
+    },
+    "ModelRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "related", "keys", "pivot", "source"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "description": "The relation class's short name: BelongsTo, HasMany, BelongsToMany, MorphTo, ...", "type": "string" },
+        "related": { "type": "string" },
+        "keys": {
+          "description": "The keys the relation joins on, by Laravel's names: foreign_key, owner_key, local_key, foreign_pivot_key, related_pivot_key, parent_key, related_key, morph_type, morph_class, inverse, first_key, second_local_key, through.",
+          "type": "object",
+          "additionalProperties": { "type": ["string", "boolean", "null"] }
+        },
+        "pivot": {
+          "description": "For BelongsToMany and MorphToMany.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["table", "accessor", "columns", "timestamps", "using", "table_columns", "table_indexes"],
+              "properties": {
+                "table": { "type": "string" },
+                "accessor": { "type": "string" },
+                "columns": { "description": "`withPivot(..)` columns.", "type": "array", "items": { "type": "string" } },
+                "timestamps": { "type": "boolean" },
+                "using": { "description": "The pivot model class.", "type": "string" },
+                "table_columns": { "description": "`Schema::getColumns()` of the pivot table, in table order.", "type": "array", "items": { "$ref": "#/$defs/Column" } },
+                "table_indexes": { "description": "`Schema::getIndexes()` of the pivot table, sorted by name.", "type": "array", "items": { "$ref": "#/$defs/Index" } }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "source": { "$ref": "#/$defs/SourceRef" }
+      }
+    },
+    "Repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class", "file", "uri_key", "type", "model", "traits", "static", "methods", "fields", "views", "related", "matches",
+        "sorts", "searchables", "actions", "getters", "filters", "policy"
+      ],
+      "properties": {
+        "class": { "type": "string" },
+        "file": { "type": ["string", "null"] },
+        "uri_key": { "description": "The URL segment: `/api/restify/{uri_key}`.", "type": "string" },
+        "type": { "description": "The `type` of every resource (the table, unless `$type` is set). Null when the application overrides `getType()`.", "type": ["string", "null"] },
+        "model": { "type": "string" },
+        "traits": { "description": "Every trait the repository uses, including inherited ones, sorted. HasMcpTools means the repository is served over MCP.", "type": "array", "items": { "type": "string" } },
+        "static": {
+          "description": "Every public static property, sorted by name, such as search, match, sort, related, with, defaultPerPage, public, middleware. Null when declared without a default and never set.",
+          "type": "object"
+        },
+        "methods": { "description": "Methods the application wrote, sorted by name.", "type": "array", "items": { "$ref": "#/$defs/Method" } },
+        "fields": {
+          "description": "Each distinct field of the views, once. Views point into this list.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Field" }
+        },
+        "views": {
+          "description": "For each kind of request, the positions in `fields` of what `collectFields()` returns, in order. Built with no user and no route. Null when the list could not be built (see issues).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "index", "show", "store", "update", "store_bulk", "update_bulk",
+            "mcp_index", "mcp_show", "mcp_store", "mcp_update", "mcp_store_bulk", "mcp_update_bulk"
+          ],
+          "properties": {
+            "index": { "$ref": "#/$defs/View" },
+            "show": { "$ref": "#/$defs/View" },
+            "store": { "$ref": "#/$defs/View" },
+            "update": { "$ref": "#/$defs/View" },
+            "store_bulk": { "$ref": "#/$defs/View" },
+            "update_bulk": { "$ref": "#/$defs/View" },
+            "mcp_index": { "$ref": "#/$defs/View" },
+            "mcp_show": { "$ref": "#/$defs/View" },
+            "mcp_store": { "$ref": "#/$defs/View" },
+            "mcp_update": { "$ref": "#/$defs/View" },
+            "mcp_store_bulk": { "$ref": "#/$defs/View" },
+            "mcp_update_bulk": { "$ref": "#/$defs/View" }
+          }
+        },
+        "related": {
+          "description": "`include()` (by default `related()`, by default `$related`), in order, keyed as `?related=` names them.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Related" } }, { "type": "null" }]
+        },
+        "matches": {
+          "description": "`matches()` (by default the key, as `string`) then the matchable fields, as `collectMatches()` starts from.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Match" } }, { "type": "null" }]
+        },
+        "sorts": {
+          "description": "`sorts()` (by default the qualified key), then the sortable fields, then sortable BelongsTo/HasOne related fields.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Sort" } }, { "type": "null" }]
+        },
+        "searchables": {
+          "description": "`searchables()`, then the searchable fields, then searchable BelongsTo related fields.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Searchable" } }, { "type": "null" }]
+        },
+        "actions": {
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/ActionOrCallback" } }, { "type": "null" }]
+        },
+        "getters": {
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/GetterOrCallback" } }, { "type": "null" }]
+        },
+        "filters": {
+          "description": "The filters of `filters()`, the advanced filters, in order.",
+          "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/AdvancedFilter" } }, { "type": "null" }]
+        },
+        "policy": {
+          "description": "`Gate::getPolicyFor()` of the model. Null when there is none.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["class", "file", "methods"],
+              "properties": {
+                "class": { "type": "string" },
+                "file": { "type": ["string", "null"] },
+                "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "AdvancedFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "file", "key", "listing", "can_see", "filter", "methods"],
+      "properties": {
+        "class": { "type": "string" },
+        "file": { "type": ["string", "null"] },
+        "key": { "description": "The key a client names it by in `?filters=`.", "type": "string" },
+        "listing": { "description": "What `GET /{repository}/filters` lists for it, read with no user: type, title, description, placeholder, column, key, rules, options and the filter's own meta keys.", "type": "object" },
+        "can_see": { "$ref": "#/$defs/Option" },
+        "filter": { "description": "The span of the `filter()` method, which applies it to the query.", "$ref": "#/$defs/SourceRef" },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+      }
+    },
+    "View": {
+      "description": "Positions in the repository's `fields`, in the order `collectFields()` returns them, or null when the list could not be built.",
+      "oneOf": [{ "type": "array", "items": { "type": "integer", "minimum": 0 } }, { "type": "null" }]
+    },
+    "Related": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "relation", "field", "using"],
+      "properties": {
+        "key": { "type": "string" },
+        "kind": {
+          "description": "`field`: a relation field, rendered through its repository. `relation`: a plain relation name, rendered as the raw related model. `callback`: a closure or object.",
+          "enum": ["field", "relation", "callback"]
+        },
+        "relation": { "type": ["string", "null"] },
+        "field": { "oneOf": [{ "$ref": "#/$defs/Field" }, { "type": "null" }] },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["column", "class", "can_see", "type", "using"],
+      "properties": {
+        "column": { "description": "The query key, such as `title` in `?title=..`.", "type": ["string", "null"] },
+        "class": { "type": "string" },
+        "can_see": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "type": { "type": "string" },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "Sort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["column", "origin", "relation", "using"],
+      "properties": {
+        "column": { "type": ["string", "null"] },
+        "origin": { "enum": ["repository", "field", "related"] },
+        "relation": { "type": ["string", "null"] },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "Searchable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["column", "class", "can_see", "relation", "using"],
+      "properties": {
+        "column": { "type": ["string", "null"] },
+        "class": { "type": "string" },
+        "can_see": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+        "relation": { "description": "The BelongsTo relation searched through.", "type": ["string", "null"] },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "Callback": {
+      "description": "A closure or invokable in the actions or getters list.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "using"],
+      "properties": {
+        "kind": { "const": "callback" },
+        "using": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] }
+      }
+    },
+    "RunnableRules": {
+      "description": "`rules()`, by input key, sorted.",
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/Rule" } }
+    },
+    "ActionOrCallback": {
+      "oneOf": [
+        { "$ref": "#/$defs/Callback" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind", "class", "file", "uri_key", "name", "standalone", "destructive", "show_on_index", "show_on_show",
+            "rules", "can_see", "can_run", "handle", "methods"
+          ],
+          "properties": {
+            "kind": { "const": "action" },
+            "class": { "type": "string" },
+            "file": { "type": ["string", "null"] },
+            "uri_key": { "description": "`?action=` and `/actions/{uri_key}`.", "type": "string" },
+            "name": { "type": "string" },
+            "standalone": { "description": "Runs without models.", "type": "boolean" },
+            "destructive": { "description": "Extends DestructiveAction.", "type": "boolean" },
+            "show_on_index": { "$ref": "#/$defs/Toggle" },
+            "show_on_show": { "$ref": "#/$defs/Toggle" },
+            "rules": { "$ref": "#/$defs/RunnableRules" },
+            "can_see": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "can_run": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "handle": { "$ref": "#/$defs/SourceRef" },
+            "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+          }
+        }
+      ]
+    },
+    "GetterOrCallback": {
+      "oneOf": [
+        { "$ref": "#/$defs/Callback" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind", "class", "file", "uri_key", "name", "excluded_middleware", "show_on_index", "show_on_show", "rules",
+            "can_see", "can_run", "handle", "methods"
+          ],
+          "properties": {
+            "kind": { "const": "getter" },
+            "class": { "type": "string" },
+            "file": { "type": ["string", "null"] },
+            "uri_key": { "description": "`/getters/{uri_key}`.", "type": "string" },
+            "name": { "type": "string" },
+            "excluded_middleware": { "type": "array", "items": { "type": "string" } },
+            "show_on_index": { "$ref": "#/$defs/Toggle" },
+            "show_on_show": { "$ref": "#/$defs/Toggle" },
+            "rules": { "$ref": "#/$defs/RunnableRules" },
+            "can_see": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "can_run": { "oneOf": [{ "$ref": "#/$defs/Option" }, { "type": "null" }] },
+            "handle": { "$ref": "#/$defs/SourceRef" },
+            "methods": { "type": "array", "items": { "$ref": "#/$defs/Method" } }
+          }
+        }
+      ]
+    },
+    "Issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "part", "exception", "message"],
+      "properties": {
+        "repository": { "description": "The repository class, or null for a model.", "type": ["string", "null"] },
+        "part": {
+          "description": "What was left null: `repository` (the whole entry is missing), `views.<view>`, `type`, `related`, `matches`, `sorts`, `searchables`, `actions`, `getters`, or `models.<class>` (the model is missing).",
+          "type": "string"
+        },
+        "exception": { "type": "string" },
+        "message": { "description": "The exception's message, with the base path removed.", "type": "string" }
+      }
+    }
+  }
+}

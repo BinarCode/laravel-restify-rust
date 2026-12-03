@@ -1,0 +1,1532 @@
+{
+    "version": 1,
+    "scenario": "filters-listing",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "articles-as-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-as-bob-without-the-admin-filter",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-include-matches",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=matches",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        },
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Popular",
+                            "description": "Exact match on popular (popular=value). Prefix with '-' to negate (-popular=value).",
+                            "placeholder": "",
+                            "column": "popular",
+                            "key": "matches"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-include-all",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=matches,sortables,searchables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        },
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Popular",
+                            "description": "Exact match on popular (popular=value). Prefix with '-' to negate (-popular=value).",
+                            "placeholder": "",
+                            "column": "popular",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments Count",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments_count",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "searchables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-include-twice-the-same",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=sortables,sortables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments Count",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments_count",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments Count",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments_count",
+                            "key": "sortables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-include-empty",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-include-unknown",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=widgets",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "boolean",
+                            "advanced": true,
+                            "title": "Featured Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "featureds",
+                            "rules": {
+                                "featured": [
+                                    "required",
+                                    "boolean"
+                                ]
+                            },
+                            "options": [
+                                {
+                                    "label": "featured",
+                                    "property": "Featured"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "advanced": true,
+                            "title": "Status",
+                            "description": "Published or draft posts.",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "status",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": "published",
+                                    "property": "Published"
+                                },
+                                {
+                                    "label": "draft",
+                                    "property": "Draft"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "timestamp",
+                            "advanced": true,
+                            "title": "Published After Filter",
+                            "description": "",
+                            "placeholder": "YYYY-MM-DD",
+                            "column": null,
+                            "key": "published-after",
+                            "rules": [],
+                            "options": []
+                        },
+                        {
+                            "type": "multiselect",
+                            "advanced": true,
+                            "title": "Authors Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "authors",
+                            "rules": [],
+                            "options": [
+                                {
+                                    "label": 1,
+                                    "property": "Ada Admin"
+                                },
+                                {
+                                    "label": 2,
+                                    "property": "Bob Writer"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "value",
+                            "advanced": true,
+                            "title": "Votes Filter",
+                            "description": "",
+                            "placeholder": "",
+                            "column": null,
+                            "key": "votes",
+                            "rules": [],
+                            "options": [],
+                            "operators": [
+                                ">=",
+                                "<=",
+                                "="
+                            ]
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-only-sortables",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?only=sortables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments Count",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments_count",
+                            "key": "sortables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-only-searchables-and-matches",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?only=searchables,matches",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "searchables"
+                        },
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Popular",
+                            "description": "Exact match on popular (popular=value). Prefix with '-' to negate (-popular=value).",
+                            "placeholder": "",
+                            "column": "popular",
+                            "key": "matches"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-only-unknown",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?only=widgets",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-only-empty",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?only=",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "articles-only-wins-over-include",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters?include=matches&only=sortables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments Count",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments_count",
+                            "key": "sortables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-without-advanced-filters",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/filters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-include-all",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/filters?include=matches,sortables,searchables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Id",
+                            "description": "Exact match on id (id=value). Prefix with '-' to negate (-id=value).",
+                            "placeholder": "",
+                            "column": "id",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "text",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "Exact match on title (title=value). Prefix with '-' to negate (-title=value).",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "array",
+                            "advanced": false,
+                            "title": "User Id",
+                            "description": "Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).",
+                            "placeholder": "",
+                            "column": "user_id",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "bool",
+                            "advanced": false,
+                            "title": "Featured",
+                            "description": "Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).",
+                            "placeholder": "",
+                            "column": "featured",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "between",
+                            "advanced": false,
+                            "title": "Rating",
+                            "description": "Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).",
+                            "placeholder": "",
+                            "column": "rating",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "datetime",
+                            "advanced": false,
+                            "title": "Published At",
+                            "description": "Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).",
+                            "placeholder": "",
+                            "column": "published_at",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "text",
+                            "advanced": false,
+                            "title": "Body",
+                            "description": "Exact match on body (body=value). Prefix with '-' to negate (-body=value).",
+                            "placeholder": "",
+                            "column": "body",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Id",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "id",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Votes",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "votes",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Published At",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "published_at",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Created At",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "created_at",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Id",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "id",
+                            "key": "searchables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Title",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "title",
+                            "key": "searchables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Body",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "body",
+                            "key": "searchables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "users-include-all",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/filters?include=matches,sortables,searchables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "text",
+                            "advanced": false,
+                            "title": "Email",
+                            "description": "Exact match on email (email=value). Prefix with '-' to negate (-email=value).",
+                            "placeholder": "",
+                            "column": "email",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "bool",
+                            "advanced": false,
+                            "title": "Is Admin",
+                            "description": "Boolean match on is_admin (is_admin=true or is_admin=false). Prefix with '-' to negate (-is_admin=true).",
+                            "placeholder": "",
+                            "column": "is_admin",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Name",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "name",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Name",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "name",
+                            "key": "searchables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Email",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "email",
+                            "key": "searchables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-default-match-and-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags/filters?include=matches,sortables,searchables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "string",
+                            "advanced": false,
+                            "title": "Id",
+                            "description": "Exact match on id (id=value). Prefix with '-' to negate (-id=value).",
+                            "placeholder": "",
+                            "column": "id",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Tags.id",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "tags.id",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Name",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "name",
+                            "key": "searchables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-include-all",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/filters?include=matches,sortables,searchables",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "type": "integer",
+                            "advanced": false,
+                            "title": "Post Id",
+                            "description": "Exact match on post_id (post_id=value). Prefix with '-' to negate (-post_id=value).",
+                            "placeholder": "",
+                            "column": "post_id",
+                            "key": "matches"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Comments.id",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "comments.id",
+                            "key": "sortables"
+                        },
+                        {
+                            "type": "value",
+                            "advanced": false,
+                            "title": "Body",
+                            "description": "",
+                            "placeholder": "",
+                            "column": "body",
+                            "key": "searchables"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-refused-to-bob",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags/filters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view repository tags. Check \"allowRestify\" policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unknown-repository",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/widgets/filters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 500,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Server Error"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unauthenticated",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles/filters",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

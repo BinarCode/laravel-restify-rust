@@ -1,0 +1,527 @@
+{
+    "version": 1,
+    "scenario": "related-through",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "belongs-to-field",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "id": "1",
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin",
+                                    "email": "ada@example.com",
+                                    "is_admin": true,
+                                    "created_at": "2026-01-01T09:00:00.000000Z"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "has-many-field-as-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "comments": [
+                                {
+                                    "id": "1",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Great read",
+                                        "created_at": "2026-01-02T10:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Thanks!",
+                                        "created_at": "2026-01-02T11:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "3",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Buy cheap watches",
+                                        "created_at": "2026-01-02T12:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "has-many-field-drops-what-show-denies",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "comments": [
+                                {
+                                    "id": "1",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Great read",
+                                        "created_at": "2026-01-02T10:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Thanks!",
+                                        "created_at": "2026-01-02T11:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "several-on-index",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?related=user,comments&perPage=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 4,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 2,
+                        "to": 2,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            },
+                            "relationships": {
+                                "user": {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    }
+                                },
+                                "comments": []
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            },
+                            "relationships": {
+                                "user": {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    }
+                                },
+                                "comments": []
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "include-alias",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?include=user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "id": "1",
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin",
+                                    "email": "ada@example.com",
+                                    "is_admin": true,
+                                    "created_at": "2026-01-01T09:00:00.000000Z"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "has-many-posts-drops-drafts-for-reader",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/2?related=posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Bob Writer",
+                            "is_admin": false,
+                            "email_verified_at": null,
+                            "created_at": "2026-01-01T10:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "posts": [
+                                {
+                                    "id": "4",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 2,
+                                        "title": "Rust ownership explained",
+                                        "excerpt": "Borrowing, moving an...",
+                                        "votes": 20,
+                                        "rating": "4.75",
+                                        "published_at": "2026-01-05T08:00:00.000000Z",
+                                        "created_at": "2026-01-05T07:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "8",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 2,
+                                        "title": "lowercase rust notes",
+                                        "excerpt": "Case sensitivity",
+                                        "votes": 10,
+                                        "rating": "1.00",
+                                        "published_at": "2026-01-12T07:15:00.000000Z",
+                                        "created_at": "2026-01-12T07:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "belongs-to-on-comment",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/2?related=user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 1,
+                            "body": "Thanks!",
+                            "created_at": "2026-01-02T11:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "id": "1",
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin",
+                                    "email": "ada@example.com",
+                                    "is_admin": true,
+                                    "created_at": "2026-01-01T09:00:00.000000Z"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-and-include-together",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/2?related=user&include=comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Restify",
+                            "body": "APIs for humans and agents",
+                            "excerpt": "APIs for humans and...",
+                            "votes": 30,
+                            "featured": 0,
+                            "rating": "3.00",
+                            "published_at": "2026-01-03T12:30:00.000000Z",
+                            "created_at": "2026-01-03T12:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "id": "1",
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin",
+                                    "email": "ada@example.com",
+                                    "is_admin": true,
+                                    "created_at": "2026-01-01T09:00:00.000000Z"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

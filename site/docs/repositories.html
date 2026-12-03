@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repositories · Restify for Laravel for Rust</title>
+<meta name="description" content="Everything a repository can declare.">
+<link rel="canonical" href="https://restify-rust.example/docs/repositories.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="repositories.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Repositories</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html" aria-current="page">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Start here</b></p>
+      <h1>Repositories</h1>
+      <p class="lede">everything a repository can declare.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#where-a-repository-lives">Where a repository lives</a></li>
+        <li><a href="#what-a-repository-declares">What a repository declares</a></li>
+        <li><a href="#naming">Naming</a></li>
+        <li><a href="#narrowing-every-query">Narrowing every query</a></li>
+        <li><a href="#what-a-response-contains">What a response contains</a></li>
+        <li><a href="#serving-under-another-prefix">Serving under another prefix</a></li>
+        <li><a href="#public-repositories">Public repositories</a></li>
+        <li><a href="#middleware-for-one-repository">Middleware for one repository</a></li>
+        <li class="sub"><a href="#where-the-middleware-run">Where the middleware run</a></li>
+        <li><a href="#configuration">Configuration</a></li>
+        <li class="sub"><a href="#moving-a-php-configrestifyphp">Moving a PHP config/restify.php</a></li>
+        <li><a href="#listing-your-repositories">Listing your repositories</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A repository is the API of one model. It's a type that implements <code class="whole">restify::Repository</code>. It names the model, the input that creates and updates it, the fields a response shows and clients may search, filter and sort by, and who may do what. Restify serves the endpoints and the MCP tools from it.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">pub</span> <span class="t-k">struct</span> UserRepository;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> UserRepository {
+    <span class="t-k">type</span> Model = User;
+    <span class="t-k">type</span> Store = NewUser;
+    <span class="t-k">type</span> Update = EditUser;
+
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;User&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(User::name).searchable().sortable(),
+            <span class="t-c">// Only an admin sees email addresses.</span>
+            Field::new(User::email).searchable().matchable().can_see(is_admin),
+            Field::new(User::is_admin).matchable(),
+            Field::new(User::email_verified_at).hide_from_index(),
+            Field::new(User::created_at),
+        ]
+    }
+
+    <span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;User&gt;&gt; {
+        <span class="t-a">vec!</span>[Related::through::&lt;PostRepository&gt;(User::posts, |user| &amp;user.posts)]
+    }
+
+    <span class="t-c">/// Any logged-in user may read users. Nobody creates one here.</span>
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, user: Option&lt;&amp;User&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> (action, user) {
+            (Action::AllowRestify | Action::Index | Action::Show, _) =&gt; Ok(()),
+            (Action::Update, Some(user)) =&gt; request.authorize(UserPolicy::update, user).<span class="t-k">await</span>,
+            (Action::Delete, Some(user)) =&gt; request.authorize(UserPolicy::delete, user).<span class="t-k">await</span>,
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}</code></pre>
+<h2 id="where-a-repository-lives">Where a repository lives <a class="anchor" href="#where-a-repository-lives" aria-label="Link to Where a repository lives">#</a></h2>
+<p>Keep a repository in its model's file, such as <code class="whole">src/models/user.rs</code>, after the model, its policy and its input structs. Re-export it from <code class="whole">src/models/mod.rs</code>. One file then holds everything about how a model is stored and served.</p>
+<h2 id="what-a-repository-declares">What a repository declares <a class="anchor" href="#what-a-repository-declares" aria-label="Link to What a repository declares">#</a></h2>
+<p>Everything but the three types has a default.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Item</th><th scope="col">Does</th><th scope="col">Default</th><th scope="col">Guide</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">type Model</code></td><td>The model the repository serves</td><td>Required</td><td></td></tr>
+<tr><td><code class="whole">type Store</code></td><td>The input that creates a model</td><td>Required</td><td><a href="writing.html">Writing</a></td></tr>
+<tr><td><code class="whole">type Update</code></td><td>The input that updates a model</td><td>Required</td><td><a href="writing.html">Writing</a></td></tr>
+<tr><td><code class="whole">fn fields</code></td><td>The attributes a resource shows, and the columns clients may search, filter and sort by</td><td>None, so a resource shows nothing</td><td><a href="fields.html">Fields</a></td></tr>
+<tr><td><code class="whole">fn fields_for</code></td><td>The attributes of one view, when they differ from <code class="whole">fields</code></td><td><code class="whole">fields()</code></td><td><a href="fields.html#different-fields-for-one-view">Fields</a></td></tr>
+<tr><td><code class="whole">fn uri_key</code></td><td>The name in URLs and tool names</td><td>The table, in kebab-case</td><td>Below</td></tr>
+<tr><td><code class="whole">fn resource_type</code></td><td>The <code class="whole">type</code> of a resource</td><td>The table</td><td>Below</td></tr>
+<tr><td><code class="whole">fn scopes</code></td><td>Filters and sorts with their own queries</td><td>None</td><td><a href="filtering.html#scopes">Filtering</a></td></tr>
+<tr><td><code class="whole">const PER_PAGE</code></td><td>The page size when a request doesn't say</td><td><code class="whole">15</code></td><td><a href="filtering.html#pagination">Filtering</a></td></tr>
+<tr><td><code class="whole">fn query</code></td><td>Narrows every query the repository runs</td><td>The whole table</td><td>Below</td></tr>
+<tr><td><code class="whole">fn related</code></td><td>The relationships clients may load with <code class="whole">?related=</code></td><td>None</td><td><a href="relationships.html">Relationships</a></td></tr>
+<tr><td><code class="whole">fn creating</code>, <code class="whole">fn updating</code></td><td>Finish a write before it runs</td><td>Nothing</td><td><a href="writing.html#setting-columns-the-client-cant">Writing</a></td></tr>
+<tr><td><code class="whole">fn stored</code>, <code class="whole">fn updated</code>, <code class="whole">fn deleted</code></td><td>Run after a write</td><td>Nothing</td><td><a href="writing.html#after-a-write">Writing</a></td></tr>
+<tr><td><code class="whole">fn authorize</code></td><td>Who may do what</td><td>Refuses everything</td><td><a href="authorization.html">Authorization</a></td></tr>
+<tr><td><code class="whole">fn actions</code></td><td>Operations that may write, such as publishing a post</td><td>None</td><td><a href="actions.html">Actions and getters</a></td></tr>
+<tr><td><code class="whole">fn getters</code></td><td>Operations that only read, such as counting posts</td><td>None</td><td><a href="actions.html">Actions and getters</a></td></tr>
+<tr><td><code class="whole">const MAX_BULK</code></td><td>The most items one bulk request may hold</td><td><code class="whole">100</code></td><td><a href="bulk.html">Bulk operations</a></td></tr>
+<tr><td><code class="whole">const RELATABLE_PER_PAGE</code></td><td>How many models of this repository a related list loads for each record</td><td><code class="whole">15</code></td><td><a href="relationships.html#limiting-lists-with-relatableperpage">Relationships</a></td></tr>
+<tr><td><code class="whole">fn soft_deletes</code></td><td>The column of a soft-deleting model</td><td>None</td><td><a href="soft-deletes.html">Soft deletes</a></td></tr>
+<tr><td><code class="whole">fn prefix</code></td><td>A path to serve the repository under instead of the provider's prefix</td><td>None</td><td>Below</td></tr>
+<tr><td><code class="whole">fn middleware</code></td><td>Middleware for this repository's endpoints only</td><td>None</td><td>Below</td></tr>
+<tr><td><code class="whole">const PUBLIC</code></td><td>Serves the list, the show and the getters to guests</td><td><code class="whole">false</code></td><td>Below</td></tr>
+<tr><td><code class="whole">const MCP</code></td><td>Which operations AI agents may run</td><td><code class="whole">None</code>, so no tools</td><td><a href="mcp.html#letting-agents-use-a-repository">MCP</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="naming">Naming <a class="anchor" href="#naming" aria-label="Link to Naming">#</a></h2>
+<p>A repository is named after its model's table: a <code class="whole">Post</code> model is served at <code class="whole">/api/restify/posts</code>, its resources have the type <code class="whole">posts</code>, and its MCP tools are <code class="whole">posts-index-tool</code>, <code class="whole">posts-show-tool</code> and so on, when it lets agents use it. A table with an underscore, such as <code class="whole">blog_posts</code>, is served at <code class="whole">/api/restify/blog-posts</code> and keeps the type <code class="whole">blog_posts</code>.</p>
+<p>To choose other names, override <code class="whole">uri_key</code> and <code class="whole">resource_type</code>. Two repositories may then serve one model:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// The logged-in user's own unpublished posts: a second repository over the `posts` table.</span>
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> DraftRepository {
+    <span class="t-k">type</span> Model = Post;
+    <span class="t-k">type</span> Store = NewPost;
+    <span class="t-k">type</span> Update = EditPost;
+
+    <span class="t-k">fn</span> uri_key() -&gt; String {
+        <span class="t-s">"drafts"</span>.to_owned()
+    }
+
+    <span class="t-k">fn</span> resource_type() -&gt; &amp;'static str {
+        <span class="t-s">"drafts"</span>
+    }
+
+    <span class="t-c">// ..</span>
+}</code></pre>
+<p>Two repositories can't have the same <code class="whole">uri_key</code>. The application refuses to start and names the duplicate.</p>
+<h2 id="narrowing-every-query">Narrowing every query <a class="anchor" href="#narrowing-every-query" aria-label="Link to Narrowing every query">#</a></h2>
+<p><code class="whole">query</code> receives the query before Restify adds search, filters and sorting to it, for the list and for finding one model alike. Use it when some rows must not exist for the API at all. <code class="whole">DraftRepository</code> serves only the logged-in user's unpublished posts:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::db::Builder;
+
+<span class="t-c">/// Only the logged-in user's unpublished posts, whatever the request is for.</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> query(query: Builder&lt;Post&gt;, request: &amp;Request, _action: Action) -&gt; laravel::Result&lt;Builder&lt;Post&gt;&gt; {
+    <span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;
+
+    Ok(query.filter(Post::user_id.eq(user.id) &amp; Post::published_at.is_null() &amp; Post::deleted_at.is_null()))
+}</code></pre>
+<p>A model that <code class="whole">query</code> leaves out answers <code class="whole">404</code> to show, update and delete, the same as a model that doesn't exist. Rows reached from another repository are narrowed too: a <code class="whole">Related::through</code> relationship that shows <code class="whole">DraftRepository</code> shows only the drafts its <code class="whole">query</code> keeps, and an attach, detach or sync finds only those rows (see <a href="relationships.html#who-can-see-a-relationship">Who can see a relationship</a>). A <code class="whole">Related::raw</code> relationship asks no repository, so <code class="whole">query</code> doesn't narrow it. <code class="whole">action</code> says what the request is for, so a repository can narrow the list more than it narrows a show. An error <code class="whole">query</code> returns becomes the response.</p>
+<h2 id="what-a-response-contains">What a response contains <a class="anchor" href="#what-a-response-contains" aria-label="Link to What a response contains">#</a></h2>
+<p>A resource has the model's key as <code class="whole">id</code>, the repository's <code class="whole">resource_type</code> as <code class="whole">type</code>, and the repository's fields as <code class="whole">attributes</code>, in the order <code class="whole">fields</code> lists them:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"data"</span>: {
+        <span class="t-p">"id"</span>: <span class="t-s">"2"</span>,
+        <span class="t-p">"type"</span>: <span class="t-s">"users"</span>,
+        <span class="t-p">"attributes"</span>: {
+            <span class="t-p">"name"</span>: <span class="t-s">"Bob Writer"</span>,
+            <span class="t-p">"email"</span>: <span class="t-s">"bob@example.com"</span>,
+            <span class="t-p">"is_admin"</span>: <span class="t-k">false</span>,
+            <span class="t-p">"email_verified_at"</span>: <span class="t-k">null</span>,
+            <span class="t-p">"created_at"</span>: <span class="t-s">"2026-01-01T10:00:00.000000Z"</span>
+        }
+    }
+}</code></pre>
+<p>The <code class="whole">id</code> is always a string. A column the repository lists no field for is never shown, whatever serde attributes the model has. See <a href="fields.html">Fields</a> for which view shows which field, to whom, and how each type is written.</p>
+<h2 id="serving-under-another-prefix">Serving under another prefix <a class="anchor" href="#serving-under-another-prefix" aria-label="Link to Serving under another prefix">#</a></h2>
+<p>A repository is served under the provider's prefix, <code class="whole">/api/restify</code>, unless <code class="whole">prefix</code> names another path inside the <code class="whole">api</code> group. The example app serves its posts a second time, as bulletins, under <code class="whole">/api/v1</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> Repository <span class="t-k">for</span> BulletinRepository {
+    <span class="t-k">type</span> Model = Post;
+    <span class="t-k">type</span> Store = NewBulletin;
+    <span class="t-k">type</span> Update = EditBulletin;
+
+    <span class="t-k">fn</span> uri_key() -&gt; String {
+        <span class="t-s">"bulletins"</span>.to_owned()
+    }
+
+    <span class="t-k">fn</span> prefix() -&gt; Option&lt;&amp;'static str&gt; {
+        Some(<span class="t-s">"/v1"</span>)
+    }
+    <span class="t-c">// ...</span>
+}</code></pre>
+<p>Every endpoint of the repository is now under <code class="whole">/api/v1/bulletins</code>: the list, the show, the writes, the bulk endpoints, the actions and the getters. A request to the old path, such as <code class="whole">GET /api/restify/bulletins</code>, answers <code class="whole">403</code> "Unauthorized to use the route /api/restify/bulletins. Check prefix." after <code class="whole">Action::AllowRestify</code>. Another repository's name under <code class="whole">/api/v1</code>, such as <code class="whole">/api/v1/posts</code>, answers <code class="whole">404</code>.</p>
+<p>PHP's <code class="whole">$prefix = 'api/v1'</code> becomes <code class="whole">Some("/v1")</code>, because Restify's routes are already in the <code class="whole">api</code> group. As in PHP, the <code class="whole">Location</code> header of a create and the list's <code class="whole">links.filters</code> still point under <code class="whole">/api/restify</code>.</p>
+<h2 id="public-repositories">Public repositories <a class="anchor" href="#public-repositories" aria-label="Link to Public repositories">#</a></h2>
+<p>Set <code class="whole">PUBLIC</code> to serve the list, the show and the getters without the middleware you gave <code class="whole">Restify::authenticate</code>, as Restify for PHP's <code class="whole">$public = true</code> serves them without <code class="whole">auth:sanctum</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> Repository <span class="t-k">for</span> LabelRepository {
+    <span class="t-k">type</span> Model = Label;
+    <span class="t-k">type</span> Store = NewLabel;
+    <span class="t-k">type</span> Update = EditLabel;
+
+    <span class="t-c">/// The list, the show and the getters answer guests too.</span>
+    <span class="t-k">const</span> PUBLIC: bool = true;
+
+    <span class="t-c">/// Anyone reads labels. Only an admin creates, changes or deletes one.</span>
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, _label: Option&lt;&amp;Label&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> action {
+            Action::AllowRestify | Action::Index | Action::Show =&gt; Ok(()),
+            Action::Store | Action::Update | Action::Delete <span class="t-k">if</span> is_admin(request).<span class="t-k">await</span>? =&gt; Ok(()),
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}</code></pre>
+<p>Everything else, such as creating, updating, deleting, the bulk endpoints and the actions, still answers <code class="whole">401</code> to a guest. <code class="whole">PUBLIC</code> has no effect on a repository with its own <code class="whole">prefix</code>.</p>
+<p>On the public routes no token is read, so a client that sends one is still a guest, as in PHP. <code class="whole">authorize</code> is asked about guests, for the <code class="whole">meta</code> flags too, so it must not fail without a user: check <code class="whole">request.authenticated()</code> before <code class="whole">request.user()</code>, as <code class="whole">is_admin</code> does. Middleware added with <code class="whole">Restify::middleware</code>, such as a <a href="authorization.html#refusing-some-users-everywhere">gate</a>, still run.</p>
+<h2 id="middleware-for-one-repository">Middleware for one repository <a class="anchor" href="#middleware-for-one-repository" aria-label="Link to Middleware for one repository">#</a></h2>
+<p><code class="whole">middleware</code> adds middleware that run before this repository's endpoints only, after the provider's, as Restify for PHP's <code class="whole">$middleware</code> does:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> middleware() -&gt; MiddlewareGroup {
+    MiddlewareGroup::default().with(refuse_locked_requests)
+}</code></pre>
+<p>A middleware that refuses a request answers before validation and before the model is looked up. Unlike PHP, a refusal comes before <code class="whole">Action::AllowRestify</code> is asked, because the middleware runs before the endpoint.</p>
+<h3 id="where-the-middleware-run">Where the middleware run <a class="anchor" href="#where-the-middleware-run" aria-label="Link to Where the middleware run">#</a></h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">The repository's operation is reached through</th><th scope="col">Its middleware run</th></tr></thead>
+<tbody>
+<tr><td>Its own routes, such as <code class="whole">GET /api/restify/labels</code></td><td>Yes, around the endpoint</td></tr>
+<tr><td>Its MCP tools, in <code class="whole">direct</code> mode and through <code class="whole">execute-operation</code></td><td>Yes, before the tool</td></tr>
+<tr><td>A nested route of another repository, such as <code>/api/restify/posts/1/comments</code> for the comments repository</td><td>Yes, before the operation. The route belongs to the parent, so the parent's middleware run too</td></tr>
+<tr><td><code class="whole">/api/restify/profile</code> and the profile tool, for the user repository</td><td>Yes, before the operation</td></tr>
+<tr><td><code class="whole">?related=</code> (or <code class="whole">include</code>) on another repository</td><td><strong>No</strong></td></tr>
+<tr><td>The global search, <code class="whole">/api/restify/search</code> and the <code class="whole">global-search</code> tool</td><td>Yes, before the repository is searched. A refusal refuses the whole search, as in Restify for PHP</td></tr>
+</tbody>
+</table></div>
+<p>Outside the repository's own routes, the middleware run as a check before the operation. A middleware may refuse, and the request then answers with the middleware's status and <code class="whole">message</code>. It may also change the request, such as adding an extension. But code it runs after <code class="whole">next.run(request)</code> doesn't run there, because no response passes back through it. Restify for PHP runs a repository's <code class="whole">$middleware</code> the same way.</p>
+<p>Middleware are for things like rate limits, headers and maintenance switches. Don't use them for access control. A repository's rows can still be reached where its middleware don't run: through <code class="whole">?related=</code> on another repository. Decide who may see which rows in <code class="whole">authorize</code> and <code class="whole">query</code>, which every path asks.</p>
+<h2 id="configuration">Configuration <a class="anchor" href="#configuration" aria-label="Link to Configuration">#</a></h2>
+<p>Restify reads its settings from the environment, as the framework's own sections do, with the defaults of Restify for PHP's <code class="whole">config/restify.php</code>. Read them in code with <code>laravel::config().section::&lt;restify::RestifyConfig&gt;()</code>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Variable</th><th scope="col">Does</th><th scope="col">Default</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">RESTIFY_MAX_PER_PAGE</code></td><td>The largest page a request may ask for</td><td>No limit</td></tr>
+<tr><td><code>RESTIFY_SERIALIZE_SHOW_META</code></td><td>Whether a shown record carries <code class="whole">meta</code>; see <a href="authorization.html#what-the-user-may-do-with-a-record">Authorization</a></td><td><code class="whole">true</code></td></tr>
+<tr><td><code>RESTIFY_SERIALIZE_INDEX_META</code></td><td>Whether a listed record carries <code class="whole">meta</code></td><td><code class="whole">false</code></td></tr>
+<tr><td><code class="whole">RESTIFY_TOKEN_TTL</code></td><td>How many minutes a login token lasts; see <a href="authentication.html">Authentication</a></td><td>Never expires</td></tr>
+<tr><td><code class="whole">FRONTEND_APP_URL</code></td><td>Your frontend's address, which reset and verification links point to; see <a href="authentication.html#settings">Authentication</a>, which also lists <code class="whole">RESTIFY_PASSWORD_RESET_URL</code>, <code class="whole">RESTIFY_USER_VERIFY_URL</code>, <code>RESTIFY_PASSWORD_RESET_TIMEBOX</code> and <code>RESTIFY_REVOKE_TOKENS_ON_RESET</code></td><td>None</td></tr>
+<tr><td><code class="whole">RESTIFY_MCP_MODE</code></td><td>How the MCP server lists its tools: <code class="whole">wrapper</code> or <code class="whole">direct</code>; see <a href="mcp.html#choosing-a-mode">MCP</a></td><td><code class="whole">wrapper</code></td></tr>
+<tr><td><code class="whole">RESTIFY_MCP_READ_ONLY</code></td><td>Whether the MCP server refuses every tool that writes; see <a href="mcp.html#read-only-mode">MCP</a></td><td><code class="whole">false</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">RestifyConfig</code> also has the settings of forgot password, reset password and email verification, such as <code class="whole">FRONTEND_APP_URL</code>: see <a href="authentication.html#settings">Authentication</a>. Its <code class="whole">search_case_sensitive</code> is PHP's setting of the same name: see <a href="filtering.html#search">Search</a>.</p>
+<h3 id="moving-a-php-configrestifyphp">Moving a PHP <code class="whole">config/restify.php</code> <a class="anchor" href="#moving-a-php-configrestifyphp" aria-label="Link to Moving a PHP config/restify.php">#</a></h3>
+<p>Every key of PHP's file, and where it went:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">PHP key</th><th scope="col">Here</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">base</code></td><td><code>Restify::new().prefix("/restify")</code>, inside the <code class="whole">api</code> group; see <a href="installation.html#configuring-the-provider">Installation</a></td></tr>
+<tr><td><code class="whole">middleware</code></td><td><code class="whole">Restify::authenticate</code> for <code class="whole">auth:sanctum</code>, and <code class="whole">Restify::middleware</code> for the others. <code class="whole">api</code> is already on the <code class="whole">api</code> group. <code>DispatchRestifyStartingEvent</code> sends an event nothing in a response depends on: leave it out. <code class="whole">AuthorizeRestify</code> is the gate of <a href="authorization.html#refusing-some-users-everywhere">Authorization</a></td></tr>
+<tr><td><code class="whole">pagination.max_per_page</code></td><td><code class="whole">RESTIFY_MAX_PER_PAGE</code></td></tr>
+<tr><td><code>repositories.serialize_index_meta</code>, <code class="whole">serialize_show_meta</code></td><td><code>RESTIFY_SERIALIZE_INDEX_META</code>, <code>RESTIFY_SERIALIZE_SHOW_META</code></td></tr>
+<tr><td><code>repositories.apply_main_query_to_actions_and_getters</code>, <code class="whole">apply_main_query_to_writes</code></td><td>Not settings. <code class="whole">Repository::query</code> narrows every read, write, action and getter, as PHP does with both set to <code class="whole">true</code>, their default. It receives the <code class="whole">Action</code>, so a repository can skip the narrowing for some of them</td></tr>
+<tr><td><code class="whole">auth.token_ttl</code></td><td><code class="whole">RESTIFY_TOKEN_TTL</code></td></tr>
+<tr><td><code class="whole">auth.user_model</code>, <code class="whole">auth.table</code>, <code class="whole">auth.provider</code></td><td>The user type you give <code class="whole">Restify::auth::&lt;R&gt;()</code> and <code class="whole">Sanctum&lt;User&gt;</code></td></tr>
+<tr><td><code class="whole">auth.frontend_app_url</code>, <code class="whole">password_reset_url</code>, <code class="whole">user_verify_url</code>, <code class="whole">password_reset_timebox</code>, <code class="whole">revoke_tokens_on_reset</code></td><td><code class="whole">FRONTEND_APP_URL</code>, <code class="whole">RESTIFY_PASSWORD_RESET_URL</code>, <code class="whole">RESTIFY_USER_VERIFY_URL</code>, <code>RESTIFY_PASSWORD_RESET_TIMEBOX</code>, <code>RESTIFY_REVOKE_TOKENS_ON_RESET</code>; see <a href="authentication.html#settings">Authentication</a></td></tr>
+<tr><td><code class="whole">search.case_sensitive</code></td><td><code class="whole">search_case_sensitive</code> (<code>RESTIFY_SEARCH_CASE_SENSITIVE</code>): <code class="whole">false</code> compares <code class="whole">upper(column)</code> with the term in capitals, as PHP does</td></tr>
+<tr><td><code>search.use_joins_for_belongs_to</code>, <code>sort.use_joins_for_belongs_to</code></td><td>Not settings. To search or sort by a related model's column, write a <code class="whole">Scope::searching</code> or <code class="whole">Scope::sorting</code>; see <a href="filtering.html#scopes">Scopes</a></td></tr>
+<tr><td><code class="whole">logs.*</code></td><td>Not served: Restify for PHP writes <code class="whole">action_logs</code> rows only for models that use its <code class="whole">HasActionLogs</code> trait, and this crate writes none</td></tr>
+<tr><td><code class="whole">repositories.cache.*</code>, <code class="whole">cache.policies.*</code></td><td>Not served. Both are off by default in PHP and change no answer, only how often the database and the policies are asked</td></tr>
+<tr><td><code class="whole">restifyjs.*</code></td><td>Not served: the <code class="whole">/restifyjs/setup</code> endpoint doesn't exist here</td></tr>
+<tr><td><code class="whole">ai_solutions.*</code></td><td>Not applicable: PHP's AI suggestions for error pages</td></tr>
+<tr><td><code class="whole">mcp.mode</code>, <code class="whole">mcp.read_only</code></td><td><code class="whole">RESTIFY_MCP_MODE</code>, <code class="whole">RESTIFY_MCP_READ_ONLY</code></td></tr>
+<tr><td><code class="whole">mcp.*</code> (the others)</td><td>The provider's MCP methods; see <a href="mcp.html">MCP</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="listing-your-repositories">Listing your repositories <a class="anchor" href="#listing-your-repositories" aria-label="Link to Listing your repositories">#</a></h2>
+<p><code class="whole">laravel restify:list</code> prints each repository with its endpoint, its searchable, filterable and sortable columns, and the relationships clients may load. <code>laravel restify:list --json</code> prints the same as JSON, with each repository's fields and the name of each MCP tool. Both also list each repository's actions and getters. In code, inject <code class="whole">restify::Registry</code> to read the same list.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="installation.html" rel="prev"><small>Previous</small><b>Installation</b></a>
+      <a class="next" href="fields.html" rel="next"><small>Next</small><b>Fields</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

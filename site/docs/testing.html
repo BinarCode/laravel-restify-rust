@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing · Restify for Laravel for Rust</title>
+<meta name="description" content="Testing endpoints, tools and commands.">
+<link rel="canonical" href="https://restify-rust.example/docs/testing.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="testing.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Testing</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html" aria-current="page">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Agents and tooling</b></p>
+      <h1>Testing</h1>
+      <p class="lede">testing endpoints, tools and commands.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#testing-endpoints">Testing endpoints</a></li>
+        <li><a href="#testing-authorization">Testing authorization</a></li>
+        <li><a href="#testing-mcp-tools">Testing MCP tools</a></li>
+        <li><a href="#comparing-with-a-php-app">Comparing with a PHP app</a></li>
+        <li><a href="#what-to-test">What to test</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Restify's endpoints are ordinary routes, so you test them with the framework's HTTP tests, described in its <code class="whole">testing.md</code> guide. These examples use the <code class="whole">Post</code> repository from the other guides, behind an API token. The example app runs each one, in <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/tests/guide_examples.rs"><code class="whole">tests/guide_examples.rs</code></a>.</p>
+<h2 id="testing-endpoints">Testing endpoints <a class="anchor" href="#testing-endpoints" aria-label="Link to Testing endpoints">#</a></h2>
+<p>Send requests as a user with <code class="whole">acting_as</code>, and assert on the JSON:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> app::models::User;
+<span class="t-k">use</span> laravel::testing::prelude::*;
+
+<span class="t-a">#[laravel::test]</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> a_post_is_stored_for_the_logged_in_user(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">let</span> taylor = User::factory().create().<span class="t-k">await</span>?;
+
+    app.post(<span class="t-s">"/api/restify/posts"</span>)
+        .acting_as(&amp;taylor)
+        .json(<span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-s">"votes"</span>: 3 }))
+        .<span class="t-k">await</span>
+        .assert_status(201)
+        .assert_json(<span class="t-a">json!</span>({
+            <span class="t-s">"data"</span>: { <span class="t-s">"type"</span>: <span class="t-s">"posts"</span>, <span class="t-s">"attributes"</span>: { <span class="t-s">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-s">"votes"</span>: 3, <span class="t-s">"user_id"</span>: taylor.id } },
+        }));
+
+    app.assert_database_has(<span class="t-s">"posts"</span>, <span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-s">"user_id"</span>: taylor.id }))
+        .<span class="t-k">await</span>;
+
+    Ok(())
+}</code></pre>
+<p><code class="whole">assert_json</code> matches part of the response, so name only the fields the test is about. An <code class="whole">id</code> in a response is a string: compare it with <code class="whole">post.id.to_string()</code>.</p>
+<p>To test a list, assert the order and the count:</p>
+<pre><code tabindex="0" class="language-rust">app.get(<span class="t-s">"/api/restify/posts?sort=-votes&amp;featured=true"</span>)
+    .acting_as(&amp;taylor)
+    .<span class="t-k">await</span>
+    .assert_ok()
+    .assert_json_count_at(<span class="t-s">"data"</span>, 1)
+    .assert_json(<span class="t-a">json!</span>({ <span class="t-s">"data"</span>: [{ <span class="t-s">"id"</span>: post.id.to_string() }] }));</code></pre>
+<h2 id="testing-authorization">Testing authorization <a class="anchor" href="#testing-authorization" aria-label="Link to Testing authorization">#</a></h2>
+<p>Test each rule from both sides: the user who may, and the user who may not.</p>
+<pre><code tabindex="0" class="language-rust">app.get(<span class="t-s">"/api/restify/posts"</span>).<span class="t-k">await</span>.assert_unauthorized();
+app.get(<span class="t-s">"/api/restify/posts"</span>).token(<span class="t-s">"wrong-token"</span>).<span class="t-k">await</span>.assert_unauthorized();
+
+app.patch(<span class="t-a">format!</span>(<span class="t-s">"/api/restify/posts/{}"</span>, post.id))
+    .acting_as(&amp;another_user)
+    .json(<span class="t-a">json!</span>({ <span class="t-s">"votes"</span>: 1 }))
+    .<span class="t-k">await</span>
+    .assert_forbidden();
+
+app.assert_database_has(<span class="t-s">"posts"</span>, <span class="t-a">json!</span>({ <span class="t-s">"id"</span>: post.id, <span class="t-s">"votes"</span>: 10 })).<span class="t-k">await</span>;</code></pre>
+<p>Also assert that a client can't write a column the input doesn't declare:</p>
+<pre><code tabindex="0" class="language-rust">app.post(<span class="t-s">"/api/restify/posts"</span>)
+    .acting_as(&amp;taylor)
+    .json(<span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-s">"user_id"</span>: another_user.id }))
+    .<span class="t-k">await</span>
+    .assert_json_path(<span class="t-s">"data.attributes.user_id"</span>, taylor.id);</code></pre>
+<h2 id="testing-mcp-tools">Testing MCP tools <a class="anchor" href="#testing-mcp-tools" aria-label="Link to Testing MCP tools">#</a></h2>
+<p>A tool call is a <code class="whole">POST</code> to the MCP server with a JSON-RPC message.</p>
+<p>The test must send <code>Accept: application/json, text/event-stream</code>, as every MCP client does, or the server answers <code class="whole">406</code>. <code class="whole">.json(..)</code> sets <code class="whole">Accept</code> to <code class="whole">application/json</code> only, so set the header after it. A small helper keeps that in one place.</p>
+<p>The server starts in <code class="whole">wrapper</code> mode, which lists five tools: <code class="whole">global-search</code> and the four wrapper tools. To call one tool per operation, such as <code class="whole">posts-store-tool</code>, make the test's app in <code class="whole">direct</code> mode:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> app::models::User;
+<span class="t-k">use</span> laravel::testing::TestRequest;
+<span class="t-k">use</span> laravel::testing::prelude::*;
+<span class="t-k">use</span> restify::{McpMode, RestifyConfig};
+<span class="t-k">use</span> serde_json::Value;
+
+<span class="t-k">pub</span> trait Mcp {
+    <span class="t-k">fn</span> message(<span class="t-k">self</span>, message: Value) -&gt; TestRequest;
+}
+
+<span class="t-k">impl</span> Mcp <span class="t-k">for</span> TestRequest {
+    <span class="t-k">fn</span> message(<span class="t-k">self</span>, message: Value) -&gt; TestRequest {
+        <span class="t-k">self</span>.json(message)
+            .header(<span class="t-s">"accept"</span>, <span class="t-s">"application/json, text/event-stream"</span>)
+    }
+}
+
+<span class="t-c">/// The app with its MCP server in `direct` mode.</span>
+<span class="t-k">pub</span> <span class="t-k">fn</span> direct_mcp() -&gt; Application {
+    app::testing::configure()
+        .with_config(|config, _| {
+            config.section_mut::&lt;RestifyConfig&gt;().mcp_mode = McpMode::Direct;
+        })
+        .create()
+}
+
+<span class="t-k">fn</span> call(tool: &amp;str, arguments: Value) -&gt; Value {
+    <span class="t-a">json!</span>({ <span class="t-s">"jsonrpc"</span>: <span class="t-s">"2.0"</span>, <span class="t-s">"id"</span>: 1, <span class="t-s">"method"</span>: <span class="t-s">"tools/call"</span>, <span class="t-s">"params"</span>: { <span class="t-s">"name"</span>: tool, <span class="t-s">"arguments"</span>: arguments } })
+}
+
+<span class="t-a">#[laravel::test(app = direct_mcp)]</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> an_agent_creates_a_post(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">let</span> taylor = User::factory().create().<span class="t-k">await</span>?;
+
+    app.post(<span class="t-s">"/mcp/restify"</span>)
+        .acting_as(&amp;taylor)
+        .message(call(<span class="t-s">"posts-store-tool"</span>, <span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">"From an agent"</span> })))
+        .<span class="t-k">await</span>
+        .assert_ok()
+        .assert_json(<span class="t-a">json!</span>({ <span class="t-s">"result"</span>: { <span class="t-s">"isError"</span>: false, <span class="t-s">"structuredContent"</span>: { <span class="t-s">"data"</span>: {
+            <span class="t-s">"attributes"</span>: { <span class="t-s">"title"</span>: <span class="t-s">"From an agent"</span> },
+        } } } }));
+
+    Ok(())
+}</code></pre>
+<p>A refused or invalid call still answers <code class="whole">200</code>. Assert on <code class="whole">result.isError</code> and on the text of the result:</p>
+<pre><code tabindex="0" class="language-rust">app.post(<span class="t-s">"/mcp/restify"</span>)
+    .acting_as(&amp;taylor)
+    .message(call(<span class="t-s">"posts-store-tool"</span>, <span class="t-a">json!</span>({ <span class="t-s">"title"</span>: <span class="t-s">""</span> })))
+    .<span class="t-k">await</span>
+    .assert_json_path(<span class="t-s">"result.isError"</span>, true)
+    .assert_json_path(<span class="t-s">"result.content.0.text"</span>, <span class="t-s">"A post needs a title."</span>);</code></pre>
+<h2 id="comparing-with-a-php-app">Comparing with a PHP app <a class="anchor" href="#comparing-with-a-php-app" aria-label="Link to Comparing with a PHP app">#</a></h2>
+<p>If you are moving an app from Restify for PHP, you can check that the Rust app answers the same requests in the same way. A <em>cassette</em> is a JSON file that holds requests and what the PHP app answered to them. <code class="whole">restify::testing::replay</code> sends those requests to your Rust app and fails the test when any answer is different.</p>
+<p>Turn the module on in <code class="whole">Cargo.toml</code>:</p>
+<pre><code tabindex="0" class="language-toml">[dev-dependencies]
+laravel-restify = { version = "0.1", features = ["testing"] }</code></pre>
+<p>Then, in a test, load the rows the recording started from, read the cassette, and replay it:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::testing::prelude::*;
+<span class="t-k">use</span> restify::testing::{Cassette, replay, seed};
+
+<span class="t-a">#[laravel::test]</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> posts_answer_like_php(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    seed(<span class="t-a">include_str!</span>(<span class="t-s">"../restify-oracle/seeds/blog.json"</span>)).<span class="t-k">await</span>?;
+    <span class="t-k">let</span> cassette = Cassette::from_json(<span class="t-a">include_str!</span>(<span class="t-s">"../restify-oracle/cassettes/errors.json"</span>))?;
+
+    replay(&amp;app, &amp;cassette, &amp;[]).<span class="t-k">await</span>;
+
+    Ok(())
+}</code></pre>
+<ul>
+<li>The paths start from the test file, in <code class="whole">tests/</code>. <code class="whole">restify:record</code> writes the cassettes to <code class="whole">restify-oracle/cassettes</code>.
+</li>
+<li><code class="whole">seed</code> inserts the rows inside the test's transaction, so they are gone after the test. It reads JSON you write, a list of rows per table, as in the repository's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/oracle/seeds/blog.json"><code class="whole">oracle/seeds/blog.json</code></a>.
+</li>
+<li><code class="whole">replay</code> freezes the clock at the time the cassette was recorded.
+</li>
+<li>The third argument lists differences you accept on purpose, such as an error message that names a PHP class. Build one with <code>Divergence::new(scenario, step, pointer, reason)</code>.
+</li></ul>
+<p>The module has a few more helpers for recordings of a real application:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Item</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code>sanctum_tokens::&lt;User&gt;(&amp;cassette)</code></td><td>Makes a Sanctum token for each user the cassette's <code class="whole">{{token:..}}</code> placeholders name (also needs the <code class="whole">sanctum</code> feature)</td></tr>
+<tr><td><code>cassette.with_tokens(&amp;tokens)</code></td><td>Puts those tokens in place of the placeholders</td></tr>
+<tr><td><code>cassette.with_files(folder)</code></td><td>Says where the files are that the cassette's steps upload</td></tr>
+<tr><td><code>replay_mcp(&amp;app, &amp;cassette, recorded_at, served_at, &amp;divergences)</code></td><td>Replays the steps a PHP MCP server answered against this application's MCP server (also needs the <code class="whole">mcp</code> feature)</td></tr>
+</tbody>
+</table></div>
+<p>The test file that <code class="whole">restify:import</code> writes uses each one its recordings need: see <a href="migrating-from-php.html#import">Migrating from Restify for PHP</a>.</p>
+<p>A failing test prints one line per difference, such as <code>/body/data/0/attributes/title: PHP "A", Rust "B"</code>, followed by both full answers. The exact comparison rules and the cassette format are in <code class="whole">oracle/README.md</code> of the <a href="https://github.com/BinarCode/laravel-restify-rust">Restify for Rust repository</a>, where this crate's own copy of the check lives (<code class="whole">example/tests/oracle_*.rs</code>).</p>
+<h2 id="what-to-test">What to test <a class="anchor" href="#what-to-test" aria-label="Link to What to test">#</a></h2>
+<p>A tool and its endpoint run the same code, so you don't need every test twice. A good set for a repository:</p>
+<ul>
+<li>One test per endpoint for the usual case.
+</li>
+<li>One test per rule in <code class="whole">authorize</code> and in the policy, from both sides.
+</li>
+<li>One test that a column the client must not write stays unwritten.
+</li>
+<li>One test of the tool list, when the input's descriptions matter to you.
+</li>
+<li>One MCP test of a create, to prove the server is wired up.
+</li></ul>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="openapi.html" rel="prev"><small>Previous</small><b>OpenAPI</b></a>
+      <a class="next" href="migrating-from-php.html" rel="next"><small>Next</small><b>Migrating from Restify for PHP</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

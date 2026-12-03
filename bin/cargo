@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs cargo for the Rust workspace inside Docker, so no Rust toolchain is needed on the host.
+# One image, one registry cache and one target folder (named volumes), reused across runs.
+# Set RESTIFY_TARGET_VOLUME to build in another target volume, such as one per parallel worktree.
+# Set RESTIFY_CARGO=native to run the cargo on the PATH instead, as CI does; DOCKER_FLAGS and
+# RESTIFY_TARGET_VOLUME are then ignored.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ "${RESTIFY_CARGO:-docker}" = native ]; then
+  cd "$ROOT"
+  exec cargo "$@"
+fi
+exec docker run --rm ${DOCKER_FLAGS:-} \
+  -v "$ROOT":/work -w /work \
+  -v restify-rust-cargo:/usr/local/cargo/registry \
+  -v "${RESTIFY_TARGET_VOLUME:-restify-rust-target}":/target \
+  -e CARGO_TARGET_DIR=/target \
+  -e CARGO_TERM_COLOR=never \
+  rust:1.99-bookworm cargo "$@"

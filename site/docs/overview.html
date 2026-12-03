@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Restify for Laravel for Rust</title>
+<meta name="description" content="The crate&#x27;s README, with a complete example of a model, its inputs and its repository.">
+<link rel="canonical" href="https://restify-rust.example/docs/overview.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="overview.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Overview</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html" aria-current="page">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Start here</b></p>
+      <h1>Restify for Laravel for Rust</h1>
+      <p class="lede">the crate's README, with a complete example of a model, its inputs and its repository.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#example">Example</a></li>
+        <li><a href="#what-you-get">What you get</a></li>
+        <li><a href="#documentation">Documentation</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<p>JSON:API endpoints and MCP tools from your <a href="https://laravel.com/rust">Laravel for Rust</a> models.</p>
+<p>Describe a model's API once, in a repository. Restify serves it to people over HTTP and to AI agents over the Model Context Protocol, with the same authorization and validation for both.</p>
+<blockquote><p>Version 0.1, on <code class="whole">laravel-rust</code> 0.1.</p></blockquote>
+<h2 id="example">Example <a class="anchor" href="#example" aria-label="Link to Example">#</a></h2>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::model::model;
+<span class="t-k">use</span> laravel::prelude::*;
+<span class="t-k">use</span> laravel::time::Timestamp;
+<span class="t-k">use</span> laravel::validation::Sometimes;
+<span class="t-k">use</span> restify::{Action, Field, McpTools, Repository, Restify, Schema};
+
+<span class="t-a">#[model]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Post {
+    <span class="t-k">pub</span> id: i64,
+    <span class="t-k">pub</span> title: String,
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+    <span class="t-a">#[default]</span>
+    <span class="t-k">pub</span> votes: i64,
+    <span class="t-k">pub</span> created_at: Timestamp,
+    <span class="t-k">pub</span> updated_at: Timestamp,
+}
+
+<span class="t-c">/// What a client sends to create a post. Only these fields can be written.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: String,
+    <span class="t-c">/// The post's text.</span>
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+}
+
+<span class="t-c">/// What a client sends to change a post. A field left out keeps its value.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> EditPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: Sometimes&lt;String&gt;,
+    <span class="t-c">/// The post's text. Send `null` to clear it.</span>
+    <span class="t-k">pub</span> body: Sometimes&lt;Option&lt;String&gt;&gt;,
+}
+
+<span class="t-k">pub</span> <span class="t-k">struct</span> PostRepository;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-k">type</span> Model = Post;
+    <span class="t-k">type</span> Store = NewPost;
+    <span class="t-k">type</span> Update = EditPost;
+
+    <span class="t-c">/// AI agents may list posts and read one, through the MCP server.</span>
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::INDEX.show(true));
+
+    <span class="t-c">/// What a post shows, and the columns clients may search, filter and sort by.</span>
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(Post::title).searchable().sortable(),
+            Field::new(Post::body).searchable().hide_from_index(),
+            Field::new(Post::votes).matchable().sortable(),
+            Field::new(Post::created_at),
+        ]
+    }
+
+    <span class="t-c">/// Anyone may read posts. Nobody may write them.</span>
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, _request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> action {
+            Action::AllowRestify | Action::Index | Action::Show =&gt; Ok(()),
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}
+
+<span class="t-k">pub</span> <span class="t-k">fn</span> configure() -&gt; laravel::foundation::ApplicationBuilder {
+    Application::configure().with_providers(|providers| {
+        providers.add(Restify::new().repository::&lt;PostRepository&gt;());
+    })
+}</code></pre>
+<p>That application serves:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">GET /api/restify/posts</code></td><td>Lists a page: <code class="whole">?search=</code>, <code class="whole">?votes=10</code>, <code class="whole">?-votes=10</code>, <code class="whole">?sort=-votes</code>, <code class="whole">?page=</code>, <code class="whole">?perPage=</code></td></tr>
+<tr><td><code>GET /api/restify/posts/{id}</code></td><td>Shows one</td></tr>
+<tr><td><code class="whole">POST /api/restify/posts</code></td><td>Creates one</td></tr>
+<tr><td><code class="whole">PUT</code> or <code>POST /api/restify/posts/{id}</code></td><td>Changes one, checking every field's rules</td></tr>
+<tr><td><code>PATCH /api/restify/posts/{id}</code></td><td>Changes the fields it sends</td></tr>
+<tr><td><code>DELETE /api/restify/posts/{id}</code></td><td>Deletes one</td></tr>
+<tr><td><code class="whole">POST /mcp/restify</code></td><td>An MCP server where AI agents list posts and read one, as <code class="whole">const MCP</code> allows</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-you-get">What you get <a class="anchor" href="#what-you-get" aria-label="Link to What you get">#</a></h2>
+<ul>
+<li><strong>One definition, two audiences.</strong> The MCP tools run the same code as the endpoints.
+</li>
+<li><strong>Closed by default.</strong> A repository refuses every request until its <code class="whole">authorize</code> method allows it. A response shows only the fields the repository lists, clients can only write the fields of the input structs, and only search, filter and sort by the fields marked for it.
+</li>
+<li><strong>Typed.</strong> A field is one of the model's typed columns, so a wrong column is a compile error and a wrong value is a <code class="whole">422</code>.
+</li>
+<li><strong>Made for AI agents.</strong> <code class="whole">#[derive(Schema)]</code> turns an input struct, its doc comments and its validation rules into the schema an agent reads. Errors come back as results an agent can correct.
+</li>
+<li><strong>The same JSON as Restify for PHP</strong>: <code class="whole">data</code> with <code class="whole">id</code>, <code class="whole">type</code> and <code class="whole">attributes</code>, and <code class="whole">meta</code> and <code class="whole">links</code> for a page.
+</li>
+<li><strong>Pay only for what you use.</strong> The MCP server and the OpenAPI document are Cargo features, <code class="whole">mcp</code> and <code class="whole">openapi</code>, both on by default. Turn them off and their code and dependencies leave your binary. See <a href="installation.html#choosing-features">Choosing features</a>.
+</li></ul>
+<h2 id="documentation">Documentation <a class="anchor" href="#documentation" aria-label="Link to Documentation">#</a></h2>
+<p>The guides ship inside the crate, in <a href="./"><code class="whole">docs/</code></a>, so they match the installed version: <a href="installation.html">installation</a>, <a href="repositories.html">repositories</a>, <a href="fields.html">fields</a>, <a href="filtering.html">filtering</a>, <a href="relationships.html">relationships</a>, <a href="writing.html">writing</a>, <a href="files.html">files and images</a>, <a href="actions.html">actions and getters</a>, <a href="authorization.html">authorization</a>, <a href="sanctum.html">Sanctum tokens</a>, <a href="authentication.html">authentication</a>, <a href="soft-deletes.html">soft deletes</a>, <a href="bulk.html">bulk operations</a>, <a href="mcp.html">MCP</a>, <a href="openapi.html">OpenAPI</a>, <a href="reference.html">reference</a>, <a href="testing.html">testing</a>, <a href="troubleshooting.html">troubleshooting</a> and <a href="migrating-from-php.html">migrating from Restify for PHP</a>.</p>
+<p>For AI coding agents, run <code class="whole">laravel restify:install</code> in an application once <code class="whole">Restify::new()</code> is registered in its providers: the command comes with the provider. It writes two skills to <code class="whole">.agents/skills</code>: one that tells an agent how to work with Restify and where the guides are, and one that moves a Restify for PHP application to Rust.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="next" href="installation.html" rel="next"><small>Next</small><b>Installation</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

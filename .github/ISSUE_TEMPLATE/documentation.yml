@@ -1,0 +1,23 @@
+name: Documentation problem
+description: A guide, a skill or an error message is wrong, unclear or missing something.
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The guide and section, the skill, or the error message.
+      placeholder: "restify/docs/filtering.md, Matching"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+      description: If you followed an example and it failed, paste what you ran and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What it should say

@@ -1,0 +1,242 @@
+{
+    "version": 1,
+    "scenario": "getters",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "list-index-getters",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/getters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "name": "Post Stats Getter",
+                            "uriKey": "stats"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "list-show-getters",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/getters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "name": "Post Word Count Getter",
+                            "uriKey": "word-count"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-index-getter",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/getters/stats",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "total": 7,
+                        "published": 5,
+                        "votes": 95
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-show-getter",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/getters/word-count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "words": 6
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-getter-on-missing-model",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/999/getters/word-count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-getter-on-model-the-caller-cannot-see",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3/getters/word-count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "words": 0
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unknown-getter",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/getters/does-not-exist",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Getter not found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-getter-called-on-index",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/getters/word-count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Getter not found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-getter-ignores-query",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/getters/stats?featured=true",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "total": 7,
+                        "published": 5,
+                        "votes": 95
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

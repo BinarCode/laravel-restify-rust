@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanctum tokens · Restify for Laravel for Rust</title>
+<meta name="description" content="Keep the Laravel Sanctum tokens of a PHP application working after it moves to Rust, and create new ones.">
+<link rel="canonical" href="https://restify-rust.example/docs/sanctum.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="sanctum.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Sanctum tokens</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html" aria-current="page">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Migrating from PHP</b></p>
+      <h1>Sanctum Tokens</h1>
+      <p class="lede">keep the Laravel Sanctum tokens of a PHP application working after it moves to Rust, and create new ones.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#enabling-the-feature">Enabling the feature</a></li>
+        <li><a href="#protecting-routes">Protecting routes</a></li>
+        <li><a href="#reading-the-tokens-abilities">Reading the token's abilities</a></li>
+        <li><a href="#creating-tokens">Creating tokens</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#what-a-token-costs">What a token costs</a></li>
+        <li><a href="#remembering-tokens">Remembering tokens</a></li>
+        <li><a href="#many-token-requests-on-sqlite">Many token requests on SQLite</a></li>
+        <li><a href="#what-a-migrated-database-needs">What a migrated database needs</a></li>
+        <li><a href="#when-a-token-is-refused">When a token is refused</a></li>
+        <li><a href="#testing">Testing</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Most Restify for PHP applications protect their API with <code class="whole">auth:sanctum</code>. Their clients hold Laravel Sanctum personal access tokens, such as <code class="whole">12|aBcD...</code>, stored as hashes in the <code class="whole">personal_access_tokens</code> table.</p>
+<p><code>restify::auth::Sanctum&lt;User&gt;</code> is a request guard that accepts those same tokens, from that same table. When you move an application from PHP to Rust and keep its database, every client stays logged in. Nothing has to be re-issued.</p>
+<p>It does what Sanctum 4.5's guard does for a bearer token. It also creates tokens in Sanctum's format, so PHP accepts the tokens Rust makes. The login, register and logout endpoints that hand them out are in <a href="authentication.html">Authentication</a>.</p>
+<h2 id="enabling-the-feature">Enabling the feature <a class="anchor" href="#enabling-the-feature" aria-label="Link to Enabling the feature">#</a></h2>
+<p>The guard is behind the <code class="whole">sanctum</code> Cargo feature:</p>
+<pre><code tabindex="0" class="language-toml"># Cargo.toml
+[dependencies]
+laravel-restify = { version = "0.1", features = ["sanctum"] }</code></pre>
+<p>The guard reads tokens from Sanctum's <code class="whole">personal_access_tokens</code> table. A database that came from PHP has it: see <a href="#what-a-migrated-database-needs">What a migrated database needs</a>. A new application creates it with the migration in <a href="authentication.html#the-tokens-table">Authentication</a>.</p>
+<h2 id="protecting-routes">Protecting routes <a class="anchor" href="#protecting-routes" aria-label="Link to Protecting routes">#</a></h2>
+<p>Add the guard once as a provider. That registers it in the container and reads its <a href="#settings">settings</a>. Then give its middleware to Restify, as you would any request guard:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">// src/app.rs</span>
+<span class="t-k">use</span> laravel::auth::Authenticate;
+<span class="t-k">use</span> restify::Restify;
+<span class="t-k">use</span> restify::auth::Sanctum;
+
+<span class="t-k">use</span> crate::models::{PostRepository, User};
+
+Application::configure().with_providers(|providers| {
+    providers.add(Sanctum::&lt;User&gt;::new());
+    providers.add(
+        Restify::new()
+            .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+            .repository::&lt;PostRepository&gt;(),
+    );
+})</code></pre>
+<p><code class="whole">User</code> is your user model. It must derive <code class="whole">Authenticatable</code>, as the framework's <code class="whole">authentication.md</code> guide shows, and its key must be an integer, as in Sanctum's default migration.</p>
+<p>The same middleware protects your own routes too:</p>
+<pre><code tabindex="0" class="language-rust">route.authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;()).group(|route| {
+    route.get(<span class="t-s">"/me"</span>, me);
+});</code></pre>
+<p>When the token is accepted, <code class="whole">Authenticated&lt;User&gt;</code>, <code class="whole">Auth&lt;User&gt;</code> and <code class="whole">request.user()</code> give the token's user. When it is refused, the client gets <code class="whole">401</code> with <code>{"message": "Unauthenticated."}</code>, the same answer as in PHP.</p>
+<p>If you forget <code>providers.add(Sanctum::&lt;User&gt;::new())</code>, the guard is missing from the container and every protected request fails with a server error.</p>
+<h2 id="reading-the-tokens-abilities">Reading the token's abilities <a class="anchor" href="#reading-the-tokens-abilities" aria-label="Link to Reading the token&#x27;s abilities">#</a></h2>
+<p>A Sanctum token carries a list of abilities, such as <code class="whole">["posts:read"]</code>, or <code class="whole">["*"]</code> for everything. <code class="whole">AccessToken::current()</code> returns the token that authenticated the current request. Call it in a handler, a policy or a repository:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::auth::AccessToken;
+
+<span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> me(Authenticated(user): Authenticated&lt;User&gt;) -&gt; Json&lt;Value&gt; {
+    <span class="t-k">let</span> token = AccessToken::current();
+    <span class="t-k">let</span> can_write = token.as_ref().is_some_and(|token| token.can(<span class="t-s">"posts:write"</span>));
+
+    Json(<span class="t-a">json!</span>({ <span class="t-s">"id"</span>: user.id, <span class="t-s">"token"</span>: token, <span class="t-s">"can_write"</span>: can_write }))
+}</code></pre>
+<p>How PHP calls map to Rust:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">PHP</th><th scope="col">Rust</th></tr></thead>
+<tbody>
+<tr><td><code>$user-&gt;tokenCan('posts:write')</code></td><td><code>AccessToken::current().is_some_and(|token| token.can("posts:write"))</code></td></tr>
+<tr><td><code>$user-&gt;tokenCant('posts:write')</code></td><td><code>AccessToken::current().is_none_or(|token| token.cant("posts:write"))</code></td></tr>
+<tr><td><code>$user-&gt;currentAccessToken()-&gt;id</code></td><td><code>AccessToken::current().map(|token| token.id)</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">AccessToken</code> has the token's <code class="whole">id</code>, <code class="whole">name</code> and <code class="whole">abilities</code>. It never holds the secret or its hash.</p>
+<p><code class="whole">AccessToken::current()</code> is <code class="whole">None</code> when the Sanctum guard did not authenticate the request. That includes tests that log in with <code class="whole">acting_as</code>, because <code class="whole">acting_as</code> skips the guard.</p>
+<h2 id="creating-tokens">Creating tokens <a class="anchor" href="#creating-tokens" aria-label="Link to Creating tokens">#</a></h2>
+<p><code class="whole">create_token</code> does what PHP's <code>$user-&gt;createToken($name, $abilities, $expiresAt)</code> does. Resolve the guard from the container, then call it:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::auth::Sanctum;
+
+<span class="t-k">let</span> sanctum = laravel::resolve::&lt;Sanctum&lt;User&gt;&gt;().<span class="t-k">await</span>?;
+<span class="t-k">let</span> token = sanctum.create_token(&amp;user, <span class="t-s">"cli"</span>, &amp;[<span class="t-s">"posts:read"</span>], None).<span class="t-k">await</span>?;</code></pre>
+<p>It returns the token to give the client, such as <code class="whole">7|aBcD...</code>. The format is Sanctum's: the row's id, <code class="whole">|</code>, then the secret, which is the <code class="whole">token_prefix</code>, 40 random letters and digits, and the CRC32 of those 40 in hex. The table stores only the SHA-256 of the secret, so nobody can read the token back later. Its <code class="whole">tokenable_type</code> is the first name the guard accepts: <code class="whole">App\Models\User</code> by default (see <a href="#what-a-migrated-database-needs">below</a>).</p>
+<p>To revoke a token, call <code class="whole">delete</code> on it. <code class="whole">AccessToken::current()</code> gives the token of the current request, which is how logout works:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">if</span> <span class="t-k">let</span> Some(token) = AccessToken::current() {
+    token.delete().<span class="t-k">await</span>?;
+}</code></pre>
+<h2 id="settings">Settings <a class="anchor" href="#settings" aria-label="Link to Settings">#</a></h2>
+<p>The settings live in the <code class="whole">SanctumConfig</code> section. They use the names and defaults of PHP's <code class="whole">config/sanctum.php</code>, so a migrated application sets the same values.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">expiration</code></td><td><code class="whole">SANCTUM_EXPIRATION</code>, in minutes</td><td>none</td><td>A token stops working this long after its <code class="whole">created_at</code>. None or <code class="whole">0</code> means no limit.</td></tr>
+<tr><td><code class="whole">last_used_at</code></td><td>none</td><td><code class="whole">true</code></td><td>An accepted request writes the time to the token's <code class="whole">last_used_at</code> and <code class="whole">updated_at</code>, unless <code class="whole">last_used_at</code> already holds the same second. So a token writes at most once a second.</td></tr>
+<tr><td><code class="whole">token_prefix</code></td><td><code class="whole">SANCTUM_TOKEN_PREFIX</code></td><td>empty</td><td>Text put before the secret of each token that <a href="#creating-tokens"><code class="whole">create_token</code></a> makes.</td></tr>
+<tr><td><code class="whole">cache</code></td><td><code class="whole">SANCTUM_CACHE</code>, in seconds</td><td>none</td><td>The guard remembers an accepted token and its user this long, and skips the database. None or <code class="whole">0</code> reads them on every request. Sanctum has no such setting: see <a href="#remembering-tokens">Remembering tokens</a>.</td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">SANCTUM_EXPIRATION</code> is not in Sanctum's published config file, which sets <code class="whole">expiration</code> to <code class="whole">null</code>. If your PHP application set a number there, set the same number in the variable. You can also change a setting in <code class="whole">src/app.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::time::ToSpan;
+<span class="t-k">use</span> restify::auth::SanctumConfig;
+
+Application::configure().with_config(|config, _| {
+    config.section_mut::&lt;SanctumConfig&gt;().expiration = Some(60.minutes().into());
+})</code></pre>
+<p>A token's own <code class="whole">expires_at</code> column is always checked, whatever <code class="whole">expiration</code> says.</p>
+<p>A prefixed token that PHP made, such as <code class="whole">12|myapp_aBcD...</code>, needs no setting: PHP hashed the prefix with the secret, so it is checked like any other token.</p>
+<h2 id="what-a-token-costs">What a token costs <a class="anchor" href="#what-a-token-costs" aria-label="Link to What a token costs">#</a></h2>
+<p>One query on PostgreSQL and MySQL. The guard reads the token and its user together, by the token's id, then compares the secret's hash, checks the expiry, and at most once a second writes <code class="whole">last_used_at</code>. Sanctum for PHP reads the token and the user with two queries.</p>
+<p>The guard runs Sanctum's two queries in two cases. On SQLite, where a query is a function call and not a trip to a server, the joined query measured slower than the two. And when the user model has a connection of its own (<code>#[model(connection = "..")]</code>), because the tokens are on the default one.</p>
+<p>A trip to the database is what costs, not the hashing or the checks, which take about 3 microseconds together. So a request that otherwise runs one query, such as showing one record, answers about 1.6 times fewer requests with a token than without one. A page of 15 records answers about 10% fewer. The measurements and the reasoning are in the benchmark's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#what-a-token-costs-and-why">What a token costs, and why</a>.</p>
+<p>The connection pool's size (<code class="whole">DB_MAX_CONNECTIONS</code>, 10 by default) didn't change this in the benchmark: with 50 clients at once, a pool of 30 served as many requests as a pool of 10. Raise it when your requests wait for the database, not for the processor, such as when the database is on another machine.</p>
+<h2 id="remembering-tokens">Remembering tokens <a class="anchor" href="#remembering-tokens" aria-label="Link to Remembering tokens">#</a></h2>
+<p>By default the guard asks the database on every request, as Sanctum does. So a deleted token stops working at once, and a change to a user shows on the next request.</p>
+<p>You can trade that for speed. With <code class="whole">SANCTUM_CACHE=30</code>, the guard remembers each accepted token and its user for 30 seconds, in the memory of the process, and a request with a remembered token runs no query for it. In the benchmark, showing one record with a token then answered 9% to 16% fewer requests than without one, where it answers 37% to 45% fewer without the setting.</p>
+<pre><code tabindex="0" class="language-ini"># .env
+SANCTUM_CACHE=30</code></pre>
+<p>Or in <code class="whole">src/app.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::time::ToSpan;
+<span class="t-k">use</span> restify::auth::SanctumConfig;
+
+Application::configure().with_config(|config, _| {
+    config.section_mut::&lt;SanctumConfig&gt;().cache = Some(30.seconds().into());
+})</code></pre>
+<p>What changes while a token is remembered, for up to the time you set:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">What happens</th><th scope="col">Without <code class="whole">cache</code></th><th scope="col">With <code class="whole">cache</code></th></tr></thead>
+<tbody>
+<tr><td>A handler calls <code class="whole">AccessToken::delete</code>, or the client calls Restify's <code class="whole">POST /api/logout</code></td><td>The token is refused at once</td><td>The same, in the process that ran it. Another process of the application keeps accepting the token until its own time for it passes</td></tr>
+<tr><td>The token's row is deleted another way: by SQL, by the PHP application, by deleting it through the query builder</td><td>Refused at once</td><td>Still accepted until the time passes</td></tr>
+<tr><td>The user's row changes, such as <code class="whole">is_admin</code>, or is deleted</td><td>Seen on the next request</td><td>Seen when the time passes</td></tr>
+<tr><td>The token's <code class="whole">abilities</code> change</td><td>Seen on the next request</td><td>Seen when the time passes</td></tr>
+<tr><td>The token passes its <code class="whole">expires_at</code>, or <code class="whole">expiration</code></td><td>Refused at once</td><td>Refused at once: the guard checks both on every request</td></tr>
+<tr><td><code class="whole">last_used_at</code></td><td>Written at most once a second</td><td>The same, by each process</td></tr>
+</tbody>
+</table></div>
+<p>So the time you set is the longest a revoked token can keep working. Choose it as you would choose the lifetime of a short-lived access token. A token sent without its id (no <code class="whole">12|</code> in front) is never remembered. The guard remembers at most 10,000 tokens. When more than that are in use at once, the others are read from the database as before.</p>
+<h2 id="many-token-requests-on-sqlite">Many token requests on SQLite <a class="anchor" href="#many-token-requests-on-sqlite" aria-label="Link to Many token requests on SQLite">#</a></h2>
+<p>SQLite lets one connection write at a time. With its default settings, a write also waits until every read has ended, and reads wait for the write. Whoever waits sleeps and tries again after 1, 2, 5, 10 and up to 100 milliseconds, so under many requests at once some wait far longer than the write they wait for. A token adds a read to every request, and a write once a second.</p>
+<p>Turn on SQLite's write-ahead log (WAL). Reads and the write then don't wait for each other, and a write costs less. Add <code class="whole">journal_mode=wal</code> to <code class="whole">DATABASE_URL</code> in <code class="whole">.env</code>, and in every environment that runs the application:</p>
+<pre><code tabindex="0" class="language-ini">DATABASE_URL=sqlite://database/database.sqlite?mode=rwc&amp;journal_mode=wal</code></pre>
+<p>The framework applies it to every connection it opens to that file (its <code class="whole">database.md</code>, "SQLite"). It is a setting of the URL, not of Restify, because an application's own <code class="whole">src/config/database.rs</code> runs after every provider and sets the connections again: a provider couldn't keep it there. For a PHP application on SQLite, <code class="whole">restify:import</code> writes a task to add it. PostgreSQL and MySQL don't need it: they lock a row, not the whole database.</p>
+<p>To check that it is on, write one record, then ask the file: <code>sqlite3 database/database.sqlite "PRAGMA journal_mode"</code> answers <code class="whole">wal</code>.</p>
+<p>Measured with the benchmark, creating a record with a token, 10 clients at once:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Settings</th><th scope="col">Create a record</th></tr></thead>
+<tbody>
+<tr><td>SQLite's defaults</td><td>1,099 requests a second, p99 199 ms</td></tr>
+<tr><td><code class="whole">journal_mode=wal</code></td><td>3,474 requests a second, p99 54 ms</td></tr>
+</tbody>
+</table></div>
+<p>Three things to know before you turn it on:</p>
+<ul>
+<li><strong>The setting is stored in the database file.</strong> A PHP application that opens the same file uses the log too from then on. That is safe: PHP's SQLite reads and writes such a file like any other. Every process that uses the file must run on the same machine, because the log doesn't work over a network file system.
+</li>
+<li><strong>The database is three files.</strong> Next to <code class="whole">app.sqlite</code>, SQLite keeps <code class="whole">app.sqlite-wal</code> and <code class="whole">app.sqlite-shm</code>. Don't back up the database by copying the one file while the application runs. Use <code>sqlite3 app.sqlite ".backup copy.sqlite"</code>, which writes a whole copy.
+</li>
+<li><strong>The first connection switches the file.</strong> That takes a moment in which nobody else uses the database. Start the application once while the PHP application is idle, or switch the file yourself with <code>sqlite3 app.sqlite "PRAGMA journal_mode = WAL"</code>. To go back, remove <code class="whole">journal_mode=wal</code> from the URL, stop the application, and run <code>sqlite3 app.sqlite "PRAGMA journal_mode = DELETE"</code>.
+</li></ul>
+<p>With the log, <code class="whole">synchronous=normal</code> makes writes faster still. The database file can't be damaged by it, but the last writes before a power cut or an operating system crash may be lost. Add it to the URL only if that is acceptable: <code>?mode=rwc&amp;journal_mode=wal&amp;synchronous=normal</code>.</p>
+<p>A connection you build in <code class="whole">src/config/database.rs</code> from <code class="whole">SqliteConnectOptions</code> instead of a URL sets its own <code class="whole">journal_mode</code>.</p>
+<p>Why the benchmark's numbers are not a comparison with PHP, and what the framework could do about the long waits that remain, is in the benchmark's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#writes-on-sqlite">Writes on SQLite</a>.</p>
+<h2 id="what-a-migrated-database-needs">What a migrated database needs <a class="anchor" href="#what-a-migrated-database-needs" aria-label="Link to What a migrated database needs">#</a></h2>
+<p>The <code class="whole">personal_access_tokens</code> table, exactly as Sanctum's migration created it. The guard reads it with the query builder; there is no model to declare.</p>
+<p>The <code class="whole">tokenable_type</code> column must name your user model. PHP writes one of two things there:</p>
+<ul>
+<li>The class name, such as <code class="whole">App\Models\User</code>. This is the default.
+</li>
+<li>An alias, if the application maps its models with <code class="whole">Relation::morphMap</code> or <code class="whole">Relation::enforceMorphMap</code>, such as <code class="whole">user</code>.
+</li></ul>
+<p><code class="whole">Sanctum::&lt;User&gt;::new()</code> accepts <code class="whole">App\Models\User</code> and the model's morph name, which is <code class="whole">user</code> for a model named <code class="whole">User</code> (the struct's name in snake case, or what <code class="whole">#[model(morph = "..")]</code> sets). Look at what your table contains:</p>
+<pre><code tabindex="0" class="language-sql">SELECT DISTINCT tokenable_type FROM personal_access_tokens;</code></pre>
+<p>If you see other values, list every one that means this model:</p>
+<pre><code tabindex="0" class="language-rust">providers.add(Sanctum::&lt;User&gt;::new().tokenable_types([<span class="t-s">"App\\Models\\Account"</span>, <span class="t-s">"account"</span>]));</code></pre>
+<p>The list replaces the defaults, and its first name is what new tokens store. If your PHP application maps users to an alias, put the alias first. Tokens whose <code class="whole">tokenable_type</code> is not in it are refused, so a token that belongs to another model can never log in as a user with the same id.</p>
+<h2 id="when-a-token-is-refused">When a token is refused <a class="anchor" href="#when-a-token-is-refused" aria-label="Link to When a token is refused">#</a></h2>
+<p>The guard follows Sanctum's <code class="whole">Guard</code> and <code class="whole">PersonalAccessToken</code> step by step. A token is refused when:</p>
+<ul>
+<li>There is no <code class="whole">Authorization: Bearer</code> header, or the token is empty or <code class="whole">0</code>.
+</li>
+<li>The token has the form <code class="whole">id|secret</code>, and the id is not made only of digits, or the secret is empty or <code class="whole">0</code>. Everything after the first <code class="whole">|</code> is the secret, even another <code class="whole">|</code>.
+</li>
+<li>No row matches. A token <code class="whole">id|secret</code> finds the row by id and compares the SHA-256 of the secret with the stored hash in constant time. A token without <code class="whole">|</code> finds the row by the SHA-256 of the whole token.
+</li>
+<li><code class="whole">expires_at</code> is in the past, or <code class="whole">expiration</code> minutes have passed since <code class="whole">created_at</code>.
+</li>
+<li><code class="whole">tokenable_type</code> is not one of the accepted names, or the user with id <code class="whole">tokenable_id</code> no longer exists.
+</li></ul>
+<p>Sanctum finds the token first and its user second. On PostgreSQL and MySQL the guard reads both with one query, and refuses the same tokens.</p>
+<h2 id="testing">Testing <a class="anchor" href="#testing" aria-label="Link to Testing">#</a></h2>
+<p>To test as a logged-in user without a token, use the framework's <code class="whole">acting_as</code>. To test the token itself, store a row the way Sanctum does and send it with <code class="whole">token(..)</code>. This uses the <code class="whole">sha2</code> and <code class="whole">hex</code> crates:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::db;
+<span class="t-k">use</span> sha2::{Digest, Sha256};
+
+<span class="t-k">let</span> id: i64 = db::table(<span class="t-s">"personal_access_tokens"</span>)
+    .insert_get_id(
+        db::<span class="t-a">values!</span> {
+            tokenable_type: <span class="t-s">"user"</span>,
+            tokenable_id: user.id,
+            name: <span class="t-s">"test"</span>,
+            token: hex::encode(Sha256::digest(<span class="t-s">"secret"</span>)),
+            abilities: r#<span class="t-s">"["</span>*<span class="t-s">"]"</span>#,
+            created_at: laravel::now().timestamp(),
+            updated_at: laravel::now().timestamp(),
+        },
+        <span class="t-s">"id"</span>,
+    )
+    .<span class="t-k">await</span>?;
+
+app.get(<span class="t-s">"/api/me"</span>).header(<span class="t-s">"accept"</span>, <span class="t-s">"application/json"</span>).token(&amp;<span class="t-a">format!</span>(<span class="t-s">"{id}|secret"</span>)).<span class="t-k">await</span>.assert_ok();</code></pre>
+<p>The example app's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/tests/sanctum_guard.rs"><code class="whole">tests/sanctum_guard.rs</code></a>, in the Restify for Rust repository, tests every rule on this page, including tokens created by real PHP Sanctum.</p>
+<h2 id="limits">Limits <a class="anchor" href="#limits" aria-label="Link to Limits">#</a></h2>
+<ul>
+<li><strong>Bearer tokens only.</strong> Sanctum also logs in single-page apps through the <code class="whole">web</code> session (<code class="whole">sanctum.guard</code> and <code class="whole">stateful</code>). This guard doesn't.
+</li>
+<li><strong>Integer keys.</strong> <code class="whole">tokenable_id</code> must be an integer, as Sanctum's <code class="whole">morphs</code> column is. Applications that used <code class="whole">uuidMorphs</code> are not supported.
+</li>
+<li><strong>No hooks.</strong> Sanctum's <code class="whole">TokenAuthenticated</code> event, <code>Sanctum::getAccessTokenFromRequestUsing</code> and <code>Sanctum::authenticateAccessTokensUsing</code> have no counterpart.
+</li>
+<li><strong>A token with no abilities</strong> (<code class="whole">abilities</code> is <code class="whole">NULL</code>) is accepted and grants nothing. PHP fails with a server error when such a token's abilities are checked.
+</li>
+<li><strong>Header parsing</strong> is the framework's <code class="whole">request.bearer_token()</code>. It reads the first word as the scheme, where PHP looks for the last <code class="whole">Bearer </code> in the header and stops at a comma. The two differ only for unusual headers, such as <code class="whole">Bearer a,b</code> or a token after two spaces.
+</li></ul>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="migrating-from-php.html" rel="prev"><small>Previous</small><b>Migrating from Restify for PHP</b></a>
+      <a class="next" href="reference.html" rel="next"><small>Next</small><b>Reference</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

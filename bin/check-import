@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# Checks `restify:import` end to end on the PHP fixture, in Docker like bin/cargo.
+# With RESTIFY_CARGO=native it uses the cargo on the PATH instead, as CI does (see bin/cargo).
+#
+#   bin/check-import            build imported, check rustfmt and clippy, replay the cassettes
+#   bin/check-import --posts    the same, with the posts tasks of MIGRATION.md done
+#                               (imported/posts-done.patch), then undone again
+#   bin/check-import --all      the same, with every task of MIGRATION.md done
+#                               (imported/all-done.patch), then undone again
+#   bin/check-import --write   write imported again from the manifest, then check it
+#   bin/check-import --manifests
+#                               import each manifest of example/tests/manifests into a new app, once
+#                               as recorded and once as PostgreSQL's, and check that the untouched
+#                               output compiles without a warning
+#
+# imported is the untouched output of the import, plus the files `laravel new` writes.
+# example/tests/import.rs fails when the import no longer writes it; `--write` updates it.
+#
+# The replay runs on SQLite. For PostgreSQL, pass the same DOCKER_FLAGS as for bin/cargo
+# (see README.md). Set RESTIFY_TARGET_VOLUME to build in your own target volume.
+set -euo pipefail
+RUST="$(cd "$(dirname "$0")/.." && pwd)"
+APP="$RUST/imported"
+MODE="${1:-}"
+
+# The manifest in the app is a copy of the snapshot that the PHP package's tests write. Say so
+# when they differ.
+SNAPSHOT="$RUST/php/tests/Oracle/manifest.snapshot.json"
+if ! cmp -s "$SNAPSHOT" "$APP/restify-manifest.json"; then
+  echo "imported/restify-manifest.json differs from php/tests/Oracle/manifest.snapshot.json." >&2
+  echo "Copy the snapshot over it, then run bin/check-import --write." >&2
+  exit 1
+fi
+
+# Runs a script in the Rust image, or on the host with RESTIFY_CARGO=native. The script reads the
+# workspace at $WORK, builds into $TARGET and writes its copies in $SCRATCH.
+run() {
+  if [ "${RESTIFY_CARGO:-docker}" = native ]; then
+    local scratch target status=0
+    scratch="$(mktemp -d)"
+    target="${CARGO_TARGET_DIR:-$RUST/target}"
+    WORK="$RUST" TARGET="$target" SCRATCH="$scratch" CARGO_TARGET_DIR="$target" sh -c "$1" || status=$?
+    rm -rf "$scratch"
+    return "$status"
+  fi
+  # shellcheck disable=SC2086
+  docker run --rm ${DOCKER_FLAGS:-} \
+    -v "$RUST":/work:ro \
+    -v restify-rust-cargo:/usr/local/cargo/registry \
+    -v "${RESTIFY_TARGET_VOLUME:-restify-rust-target}":/target \
+    -e CARGO_TARGET_DIR=/target \
+    -e CARGO_TERM_COLOR=never \
+    -e WORK=/work -e TARGET=/target -e SCRATCH=/tmp \
+    rust:1.99-bookworm sh -c "$1"
+}
+
+# The build reads a copy of the folder: on a Mac, the folder Docker shares sometimes still shows the
+# files from before `patch`, and the build then can't find one. The copy leaves out the target
+# folders, which can be large on a host.
+# shellcheck disable=SC2016
+COPY='mkdir -p "$SCRATCH/rust" && tar -C "$WORK" --exclude=./target --exclude=./imported/target -cf - . | tar -C "$SCRATCH/rust" -xf -'
+
+if [ "$MODE" = "--write" ]; then
+  "$RUST/bin/cargo" run -q -p restify-example -j 2 -- \
+    restify:import imported/restify-manifest.json --path imported --migrations --force
+fi
+
+if [ "$MODE" = "--manifests" ]; then
+  # Each new app is imported's hand-written files, as `laravel new` and the guide leave them.
+  # shellcheck disable=SC2016
+  run "set -e
+      $COPY"'
+      cd "$SCRATCH/rust"
+      rustup component add clippy >/dev/null 2>&1 || true
+      cargo build -q -p restify-example -j 2
+      for manifest in example/tests/manifests/*.json; do
+        for driver in recorded pgsql; do
+          name="$(basename "$manifest" .json)-$driver"
+          app="$SCRATCH/apps/$name"
+          mkdir -p "$app/src" "$app/database/seeders" "$app/database/migrations"
+          for file in Cargo.toml build.rs rustfmt.toml src/app.rs src/lib.rs src/main.rs src/testing.rs \
+            database/seeders/mod.rs database/migrations/0001_01_01_000000_create_users_table.rs; do
+            cp "imported/$file" "$app/$file"
+          done
+          sed -i "s#../restify\"#$SCRATCH/rust/restify\"#" "$app/Cargo.toml"
+          if [ "$driver" = pgsql ]; then
+            # The first `driver` of a manifest is the database of the PHP application.
+            sed "0,/\"driver\": \"[a-z]*\"/s//\"driver\": \"pgsql\"/" "$manifest" > "$SCRATCH/$name.json"
+          else
+            cp "$manifest" "$SCRATCH/$name.json"
+          fi
+          echo "== $name"
+          "$TARGET/debug/restify-example" restify:import "$SCRATCH/$name.json" --path "$app" > "$SCRATCH/$name.log" 2>&1 \
+            || { cat "$SCRATCH/$name.log"; exit 1; }
+          (cd "$app" && cargo clippy -q --all-targets -j 2 -- -D warnings)
+          echo "compiles: $(grep -c "^### " "$app/MIGRATION.md") tasks"
+        done
+      done
+    '
+  exit
+fi
+
+case "$MODE" in
+  --posts) DONE="$APP/posts-done.patch" ;;
+  --all) DONE="$APP/all-done.patch" ;;
+  *) DONE="" ;;
+esac
+if [ -n "$DONE" ]; then
+  # macOS's patch keeps a `.orig` copy of a file whose hunk lands a few lines from where it
+  # expects, as when undoing all-done.patch; the option stops it, here and in GNU patch.
+  patch -s --no-backup-if-mismatch -p1 -d "$APP" < "$DONE"
+  trap 'patch -s --no-backup-if-mismatch -R -p1 -d "$APP" < "$DONE"' EXIT
+fi
+
+# rustfmt and clippy aren't in the image, so this step adds them, as the lint command of
+# AGENTS.md does.
+# shellcheck disable=SC2016
+run "set -e
+    $COPY"'
+    cd "$SCRATCH/rust/imported"
+    rustup component add rustfmt clippy >/dev/null 2>&1 || true
+    cargo fmt --check
+    cargo clippy --all-targets -j 2 -- -D warnings
+    cargo test --test restify_parity -j 2 -- --test-threads 1 2>&1 | tee "$SCRATCH/parity.txt" || true
+    # An MCP test is in a module, such as `mcp_direct_at_mcp_restify_direct::replay`.
+    passed=$(grep -cE "^test [a-z0-9_:]+ \.\.\. ok$" "$SCRATCH/parity.txt" | tr -d " ")
+    total=$(grep -cE "^test [a-z0-9_:]+ \.\.\. " "$SCRATCH/parity.txt" | tr -d " ")
+    # One test is not a replay: every_cassette_has_a_test.
+    echo
+    echo "Replays that answer like PHP: $((passed - 1)) of $((total - 1))."
+  '

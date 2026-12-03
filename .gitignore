@@ -1,0 +1,24 @@
+# Build output. bin/cargo builds in a Docker volume; a host toolchain builds here.
+/target
+/imported/target
+
+# The databases and settings the tests and the applications leave behind.
+/example/storage/*.sqlite*
+/example/.env
+/imported/storage/*.sqlite*
+/imported/.env
+
+# Python's cache, from site/tools.
+__pycache__/
+
+# Editors and operating systems.
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# The PHP package: Composer installs here (composer.json), and PHPUnit keeps its cache here.
+/vendor
+/composer.lock
+/.phpunit.cache

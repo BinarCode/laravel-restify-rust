@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Four pairs of beams, the server's peak memory by hand and with Restify, on a scale that ends at 45 MiB">
+<!-- A small picture of one shot of the film, for the reading page. Its colours are those of base.css. -->
+<style>.b { animation: land 7s cubic-bezier(.2,.7,.2,1) infinite both; } @keyframes land { 0% { transform: translateY(-16px); opacity: 0; } 18%, 100% { transform: none; opacity: 1; } } text { font: 500 8px system-ui, sans-serif; letter-spacing: .12em; fill: #a89c8c; } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e8da" stop-opacity=".2"/><stop offset="1" stop-color="#f1e8da" stop-opacity="0"/></linearGradient>
+<radialGradient id="pool"><stop offset="0" stop-color="#ff8648" stop-opacity=".22"/><stop offset="1" stop-color="#ff8648" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#f1e8da" stop-opacity=".16"/><stop offset="1" stop-color="#f1e8da" stop-opacity="0"/></radialGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="160" cy="96" rx="150" ry="70" fill="url(#pool)" opacity=".6"/>
+<rect x="24" y="47" width="218.8" height="2" fill="#f1e8da" opacity=".5"/><g class="b" style="animation-delay:0.00s"><rect x="24" y="40" width="223.6" height="2.4" fill="#ff8648" filter="url(#blur)"/><rect x="24" y="40" width="223.6" height="2.4" fill="#ff8648"/></g><rect x="24" y="77" width="231.5" height="2" fill="#f1e8da" opacity=".5"/><g class="b" style="animation-delay:0.35s"><rect x="24" y="70" width="230.3" height="2.4" fill="#ff8648" filter="url(#blur)"/><rect x="24" y="70" width="230.3" height="2.4" fill="#ff8648"/></g><rect x="24" y="107" width="227.3" height="2" fill="#f1e8da" opacity=".5"/><g class="b" style="animation-delay:0.70s"><rect x="24" y="100" width="223.6" height="2.4" fill="#ff8648" filter="url(#blur)"/><rect x="24" y="100" width="223.6" height="2.4" fill="#ff8648"/></g><rect x="24" y="137" width="233.3" height="2" fill="#f1e8da" opacity=".5"/><g class="b" style="animation-delay:1.05s"><rect x="24" y="130" width="226.7" height="2.4" fill="#ff8648" filter="url(#blur)"/><rect x="24" y="130" width="226.7" height="2.4" fill="#ff8648"/></g>
+<rect x="24" y="170" width="272" height=".8" fill="#a89c8c"/><rect x="24" y="166" width=".8" height="8" fill="#a89c8c"/><rect x="295.2" y="166" width=".8" height="8" fill="#a89c8c"/>
+<text x="24" y="188">0</text><text x="296" y="188" text-anchor="end">45 MIB</text>
+</svg>

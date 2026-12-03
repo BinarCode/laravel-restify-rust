@@ -1,0 +1,891 @@
+[
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "actions",
+    "step": "show-action-on-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "actions",
+    "step": "destructive-action-soft-deleted",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "bulk",
+    "step": "update-bulk-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "bulk",
+    "step": "delete-bulk-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "errors",
+    "step": "not-found-missing-post",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "errors",
+    "step": "not-found-non-numeric-key",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "errors",
+    "step": "not-found-update-missing-post",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "errors",
+    "step": "not-found-delete-missing-post",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "getters",
+    "step": "show-getter-on-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "soft-deletes",
+    "step": "trashed-post-not-shown",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "soft-deletes",
+    "step": "trashed-post-not-updated",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "soft-deletes",
+    "step": "trashed-post-not-deleted-again",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "soft-deletes",
+    "step": "soft-deleted-post-not-shown",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "soft-deletes",
+    "step": "soft-deleted-post-not-in-getters",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "writes",
+    "step": "show-deleted-post",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "routing",
+    "step": "prefix-show-missing",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "routing",
+    "step": "prefix-delete-missing",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "routing",
+    "step": "public-show-missing-guest",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "options-answer-has-no-content-type",
+    "scenario": "http-methods",
+    "step": "options-index",
+    "pointer": "/headers/content-type",
+    "reason": "Laravel answers OPTIONS with an empty 200 that carries Symfony's default text/html content type; the framework answers the same empty 200 with an Allow header and no content type. The body is empty, so there is nothing to read the type of."
+  },
+  {
+    "id": "options-answer-has-no-content-type",
+    "scenario": "http-methods",
+    "step": "options-show",
+    "pointer": "/headers/content-type",
+    "reason": "Laravel answers OPTIONS with an empty 200 that carries Symfony's default text/html content type; the framework answers the same empty 200 with an Allow header and no content type. The body is empty, so there is nothing to read the type of."
+  },
+  {
+    "id": "options-answer-has-no-content-type",
+    "scenario": "http-methods",
+    "step": "options-guest",
+    "pointer": "/headers/content-type",
+    "reason": "Laravel answers OPTIONS with an empty 200 that carries Symfony's default text/html content type; the framework answers the same empty 200 with an Allow header and no content type. The body is empty, so there is nothing to read the type of."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "attach-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "attach-to-missing-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "detach-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "sync-missing-model",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "403-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "attach-other-user-refused-by-policy",
+    "pointer": "/body/message",
+    "reason": "Restify for PHP's 403 message for a refused attach or sync names the PHP model classes, such as Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Team, which a Rust app does not have. Rust names the model, such as Team."
+  },
+  {
+    "id": "403-names-the-php-model-class",
+    "scenario": "relationship-writes",
+    "step": "sync-refused-by-policy",
+    "pointer": "/body/message",
+    "reason": "Restify for PHP's 403 message for a refused attach or sync names the PHP model classes, such as Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Team, which a Rust app does not have. Rust names the model, such as Team."
+  },
+  {
+    "id": "missing-policy-method-is-a-refusal",
+    "scenario": "relationship-writes",
+    "step": "sync-without-policy-method",
+    "pointer": "/body/message",
+    "reason": "PHP answers 403 with \"Missing method [syncTags] in your [..TeamPolicy] policy.\" when the policy has no method for the question. A Rust repository answers every question in `authorize`, so a question it doesn't handle is a plain refusal, with the refusal's text."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-nested",
+    "step": "index-through-missing-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-nested",
+    "step": "index-through-soft-deleted-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-nested",
+    "step": "show-through-other-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-nested",
+    "step": "update-through-other-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "relationship-nested",
+    "step": "delete-through-other-parent",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "raw-nested-relationship-not-loaded",
+    "scenario": "related-many",
+    "step": "plain-nested-on-a-list",
+    "pointer": "/body/data/0/relationships/post/user",
+    "reason": "On a list, PHP eager-loads `post.user` by name, and a raw relationship's JSON then holds the nested `user`. Laravel for Rust loads a relationship only from its typed method, such as `Post::user`, so `Related::raw` can't load a nested name it only reads from the URL. It shows the related model alone, as PHP does on one record. Show the relationship with `Related::through` to load nested relationships."
+  },
+  {
+    "id": "raw-nested-relationship-not-loaded",
+    "scenario": "related-many",
+    "step": "plain-nested-on-a-list",
+    "pointer": "/body/data/1/relationships/post/user",
+    "reason": "On a list, PHP eager-loads `post.user` by name, and a raw relationship's JSON then holds the nested `user`. Laravel for Rust loads a relationship only from its typed method, such as `Post::user`, so `Related::raw` can't load a nested name it only reads from the URL. It shows the related model alone, as PHP does on one record. Show the relationship with `Related::through` to load nested relationships."
+  },
+  {
+    "id": "raw-nested-relationship-not-loaded",
+    "scenario": "related-many",
+    "step": "plain-nested-on-a-list-with-columns",
+    "pointer": "/body/data/0/relationships/post/user",
+    "reason": "On a list, PHP eager-loads `post.user` by name, and a raw relationship's JSON then holds the nested `user`. Laravel for Rust loads a relationship only from its typed method, such as `Post::user`, so `Related::raw` can't load a nested name it only reads from the URL. It shows the related model alone, as PHP does on one record. Show the relationship with `Related::through` to load nested relationships."
+  },
+  {
+    "id": "mcp-server-version",
+    "scenario": "mcp-direct",
+    "step": "initialize",
+    "pointer": "/body/result/serverInfo/version",
+    "reason": "The server's version is the Rust crate's, not PHP's fixed `0.0.1`."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-store-tool/input/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-update-tool/input/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-author",
+    "pointer": "/body/result/tools/posts-store-tool/input/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-author",
+    "pointer": "/body/result/tools/posts-update-tool/input/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-show-renders-related-with-list-fields",
+    "scenario": "mcp-direct",
+    "step": "show-post-numeric-id",
+    "pointer": "/result/relationships/user",
+    "reason": "PHP's show tool renders a related resource with its show fields and `meta`; Rust with its list fields, as both do over HTTP."
+  },
+  {
+    "id": "mcp-store-shows-readonly-related-fields",
+    "scenario": "mcp-direct",
+    "step": "store-post-include",
+    "pointer": "/result/data/relationships/user/attributes",
+    "reason": "PHP's store tool leaves `readonly` fields out of a related resource too; Rust shows them, as the show tool does."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-direct",
+    "step": "action-hidden-by-can-see",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-direct",
+    "step": "tool-of-a-repository-without-mcp",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-direct",
+    "step": "tool-not-allowed-by-the-repository",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-direct",
+    "step": "unknown-tool",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "mcp-error-names-the-php-trait",
+    "scenario": "mcp-wrapper",
+    "step": "operations-without-mcp",
+    "pointer": "/result/error",
+    "reason": "PHP tells the developer to add the `HasMcpTools` trait; Rust tells them to set `const MCP` on the repository."
+  },
+  {
+    "id": "mcp-error-names-the-php-trait",
+    "scenario": "mcp-wrapper",
+    "step": "operations-unknown",
+    "pointer": "/result/error",
+    "reason": "PHP tells the developer to add the `HasMcpTools` trait; Rust tells them to set `const MCP` on the repository."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-wrapper",
+    "step": "details-store",
+    "pointer": "/result/schema/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-wrapper",
+    "step": "details-store",
+    "pointer": "/result/examples/0/parameters/rating",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-wrapper",
+    "step": "details-update",
+    "pointer": "/result/schema/properties/rating/type",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-decimal-schema",
+    "scenario": "mcp-wrapper",
+    "step": "details-update",
+    "pointer": "/result/examples/0/parameters/rating",
+    "reason": "PHP types `rating` as `number`, from its `numeric` rule; Rust's `Decimal` input accepts a number or a text, so its schema says both, and the example is a text."
+  },
+  {
+    "id": "mcp-error-names-the-php-trait",
+    "scenario": "mcp-wrapper",
+    "step": "details-without-mcp",
+    "pointer": "/result/error",
+    "reason": "PHP tells the developer to add the `HasMcpTools` trait; Rust tells them to set `const MCP` on the repository."
+  },
+  {
+    "id": "mcp-error-names-the-php-trait",
+    "scenario": "mcp-wrapper",
+    "step": "execute-without-mcp",
+    "pointer": "/result/error",
+    "reason": "PHP tells the developer to add the `HasMcpTools` trait; Rust tells them to set `const MCP` on the repository."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-read-only",
+    "step": "store-is-not-served",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "mcp-json-rpc-error-status",
+    "scenario": "mcp-read-only",
+    "step": "action-is-not-served",
+    "pointer": "/status",
+    "reason": "PHP answers a JSON-RPC error with HTTP 400; rmcp answers it with HTTP 200. The JSON-RPC error inside is the same."
+  },
+  {
+    "id": "php-bug-logout-500",
+    "scenario": "auth",
+    "step": "logout",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. Its LogoutController deletes the token, then calls Auth::logout(), which Sanctum's token guard doesn't have. Rust answers 200 {\"message\": \"Successfully logged out.\"}, what the PHP controller means to answer. Both delete the token."
+  },
+  {
+    "id": "php-bug-logout-500",
+    "scenario": "auth",
+    "step": "logout",
+    "pointer": "/body/message",
+    "reason": "PHP answers 500 here: a PHP bug. Its LogoutController deletes the token, then calls Auth::logout(), which Sanctum's token guard doesn't have. Rust answers 200 {\"message\": \"Successfully logged out.\"}, what the PHP controller means to answer. Both delete the token."
+  },
+  {
+    "id": "php-bug-unknown-repository-500",
+    "scenario": "errors",
+    "step": "not-found-unknown-repository",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. Its RepositoryNotFoundException is a plain RuntimeException, so Laravel renders it as a server error. Rust answers 404 {\"message\": \"Repository widgets not found.\"}, the text of PHP's exception."
+  },
+  {
+    "id": "php-bug-unknown-repository-500",
+    "scenario": "errors",
+    "step": "not-found-unknown-repository",
+    "pointer": "/body/message",
+    "reason": "PHP answers 500 here: a PHP bug. Its RepositoryNotFoundException is a plain RuntimeException, so Laravel renders it as a server error. Rust answers 404 {\"message\": \"Repository widgets not found.\"}, the text of PHP's exception."
+  },
+  {
+    "id": "php-bug-unknown-repository-500",
+    "scenario": "filters-listing",
+    "step": "unknown-repository",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. Its RepositoryNotFoundException is a plain RuntimeException, so Laravel renders it as a server error. Rust answers 404 {\"message\": \"Repository widgets not found.\"}, the text of PHP's exception."
+  },
+  {
+    "id": "php-bug-unknown-repository-500",
+    "scenario": "filters-listing",
+    "step": "unknown-repository",
+    "pointer": "/body/message",
+    "reason": "PHP answers 500 here: a PHP bug. Its RepositoryNotFoundException is a plain RuntimeException, so Laravel renders it as a server error. Rust answers 404 {\"message\": \"Repository widgets not found.\"}, the text of PHP's exception."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "index-params",
+    "step": "filters-not-base64",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "index-params",
+    "step": "filters-not-base64",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-number",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-number",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-string",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-string",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-invalid",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "json-invalid",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "not-base64",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "not-base64",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "post-base64-string-is-ignored",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "post-base64-string-is-ignored",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. RestifyRequest::filters() lets a decoding error, or a decoded value that isn't a list, reach Laravel as a server error. Rust answers 422 as a validation error of `filters`, with a message that says what to send, as both answer a column ?group_by= may not use."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "post-filters-in-the-query-string",
+    "pointer": "/status",
+    "reason": "PHP answers 500 here: a PHP bug. On apply-restify-advanced-filters, a body without filters falls back to ?filters=, which PHP doesn't decode there, so the base64 text fails as a list. Rust decodes ?filters= as on GET and answers the filtered list."
+  },
+  {
+    "id": "php-bug-malformed-filters-500",
+    "scenario": "advanced-filters",
+    "step": "post-filters-in-the-query-string",
+    "pointer": "/body",
+    "reason": "PHP answers 500 here: a PHP bug. On apply-restify-advanced-filters, a body without filters falls back to ?filters=, which PHP doesn't decode there, so the base64 text fails as a list. Rust decodes ?filters= as on GET and answers the filtered list."
+  },
+  {
+    "id": "php-bug-bulk-skips-custom-messages",
+    "scenario": "bulk",
+    "step": "store-bulk-with-a-failing-item",
+    "pointer": "/body/message",
+    "reason": "PHP answers the default \"The 1.title field is required.\" here: a PHP bug. Bulk create and bulk update skip the field's own messages, which a single create and update use. Rust answers the field's message, \"A post needs a title.\", in bulk too."
+  },
+  {
+    "id": "php-bug-bulk-skips-custom-messages",
+    "scenario": "bulk",
+    "step": "store-bulk-with-a-failing-item",
+    "pointer": "/body/errors/1.title",
+    "reason": "PHP answers the default \"The 1.title field is required.\" here: a PHP bug. Bulk create and bulk update skip the field's own messages, which a single create and update use. Rust answers the field's message, \"A post needs a title.\", in bulk too."
+  },
+  {
+    "id": "php-bug-bulk-skips-custom-messages",
+    "scenario": "bulk",
+    "step": "update-bulk-requires-every-field",
+    "pointer": "/body/message",
+    "reason": "PHP answers the default \"The 1.title field is required.\" here: a PHP bug. Bulk create and bulk update skip the field's own messages, which a single create and update use. Rust answers the field's message, \"A post needs a title.\", in bulk too."
+  },
+  {
+    "id": "php-bug-bulk-skips-custom-messages",
+    "scenario": "bulk",
+    "step": "update-bulk-requires-every-field",
+    "pointer": "/body/errors/0.title",
+    "reason": "PHP answers the default \"The 1.title field is required.\" here: a PHP bug. Bulk create and bulk update skip the field's own messages, which a single create and update use. Rust answers the field's message, \"A post needs a title.\", in bulk too."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "files",
+    "step": "field-delete-missing-document",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Document], which a Rust app does not have."
+  },
+  {
+    "id": "max-rule-measures-text-on-a-file-field",
+    "scenario": "files",
+    "step": "store-attachment-as-text",
+    "pointer": "/body/errors/attachment",
+    "reason": "When a file field gets text instead of a file, PHP's `max:1` measures the text and adds a second message, \"must not be greater than 1 characters.\". In Rust the rule is `max_kilobytes(1)`, which only measures files, so Rust answers only the first message, \"must be a file of type: pdf.\"."
+  },
+  {
+    "id": "max-rule-measures-text-on-a-file-field",
+    "scenario": "files",
+    "step": "store-attachment-as-text",
+    "pointer": "/body/message",
+    "reason": "PHP's message counts the extra \"1 characters\" error, \"(and 1 more error)\". Rust has one error, so its message has no count."
+  },
+  {
+    "id": "max-rule-measures-text-on-a-file-field",
+    "scenario": "files",
+    "step": "bulk-store-with-attachment-text",
+    "pointer": "/body/errors/0.attachment/1",
+    "reason": "A bulk item checks the text with the same rule. PHP's `max:1` measures text as characters, and Rust's `max_kilobytes(1)` writes its limit in kilobytes: \"must not be greater than 1 kilobytes.\"."
+  },
+  {
+    "id": "url-into-a-file-field",
+    "scenario": "files",
+    "step": "store-source-url",
+    "pointer": "/status",
+    "reason": "PHP's File field stores a URL sent as text as it is. In Rust a file field's input is an `UploadedFile`, which only a multipart file fills, so text is refused with 422. To accept URLs, declare a plain string field with the `url` rule. The step is last so that the row PHP creates doesn't change the ids of other steps."
+  },
+  {
+    "id": "url-into-a-file-field",
+    "scenario": "files",
+    "step": "store-source-url",
+    "pointer": "/body",
+    "reason": "PHP answers the created document; Rust answers the 422 \"The source field is invalid.\"."
+  },
+  {
+    "id": "url-into-a-file-field",
+    "scenario": "files",
+    "step": "store-source-url",
+    "pointer": "/headers/location",
+    "reason": "PHP's 201 has a location; Rust's 422 has none."
+  },
+  {
+    "id": "php-bug-file-rule-on-create",
+    "scenario": "files",
+    "step": "store-appendix-with-the-file-rule",
+    "pointer": "/status",
+    "reason": "PHP answers 500 to any create that sends a field whose rules include `file`: a PHP bug. `File::getStoringRules` (src/Fields/File.php:371-383) turns the rule `file` into the string `sometimes|file`, and Laravel then calls a validation method named `validateSometimes|file`, which doesn't exist. Rust checks the `file` rule and stores the file. The step is last so that the row Rust creates doesn't change the ids of other steps."
+  },
+  {
+    "id": "php-bug-file-rule-on-create",
+    "scenario": "files",
+    "step": "store-appendix-with-the-file-rule",
+    "pointer": "/body",
+    "reason": "PHP answers \"Server Error\"; Rust answers the created document."
+  },
+  {
+    "id": "php-bug-file-rule-on-create",
+    "scenario": "files",
+    "step": "store-appendix-with-the-file-rule",
+    "pointer": "/headers/location",
+    "reason": "PHP's 500 has no location; Rust's 201 has one."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/content/0/actions/0/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/content/0/actions/1/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/content/0/actions/2/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/content/0/actions/3/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/structuredContent/actions/0/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/structuredContent/actions/1/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/structuredContent/actions/2/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts",
+    "pointer": "/body/result/structuredContent/actions/3/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/content/0/actions/0/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/content/0/actions/1/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/content/0/actions/2/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/structuredContent/actions/0/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/structuredContent/actions/1/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "operations-posts-as-author",
+    "pointer": "/body/result/structuredContent/actions/2/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "details-action",
+    "pointer": "/body/result/content/0/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-wrapper",
+    "step": "details-action",
+    "pointer": "/body/result/structuredContent/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-archive-posts-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-export-posts-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-publish-post-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-admin",
+    "pointer": "/body/result/tools/posts-publish-posts-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-author",
+    "pointer": "/body/result/tools/posts-export-posts-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-author",
+    "pointer": "/body/result/tools/posts-publish-post-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "mcp-action-destructive-hint",
+    "scenario": "mcp-direct",
+    "step": "list-tools-as-author",
+    "pointer": "/body/result/tools/posts-publish-posts-action-action-tool/annotations/destructiveHint",
+    "reason": "Rust tells agents whether an action destroys data, with `destructiveHint` set from the action's `DESTRUCTIVE`. PHP sets only `openWorldHint`, and the MCP specification reads a missing `destructiveHint` as true, so every PHP action looks destructive."
+  },
+  {
+    "id": "hidden-field-not-searched",
+    "scenario": "global-search",
+    "step": "search-as-cleo",
+    "pointer": "/body/data",
+    "reason": "Rust doesn't search a field whose `can_see` refuses the user. Cleo can't see users' `email`, so a user whose email alone matches isn't found, and the list has one result less than PHP's. PHP searches it, which lets a user guess a hidden value. The whole list is listed because a missing last item can't be named on its own."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "verify-email",
+    "step": "verify-deleted-fay",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "404-names-the-php-model-class",
+    "scenario": "verify-email-json",
+    "step": "verify-deleted-fay",
+    "pointer": "/body/message",
+    "reason": "Laravel's 404 message names the PHP model class, such as [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post], which a Rust app does not have."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-changed-link",
+    "pointer": "/body",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-changed-link",
+    "pointer": "/headers/content-type",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-without-signature",
+    "pointer": "/body",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-without-signature",
+    "pointer": "/headers/content-type",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-dan",
+    "pointer": "/body",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-dan",
+    "pointer": "/headers/content-type",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-dan-again",
+    "pointer": "/body",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-dan-again",
+    "pointer": "/headers/content-type",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-eve-old-email",
+    "pointer": "/body",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  },
+  {
+    "id": "redirect-has-no-html-body",
+    "scenario": "verify-email",
+    "step": "verify-eve-old-email",
+    "pointer": "/headers/content-type",
+    "reason": "PHP's redirect (Symfony's `RedirectResponse`) carries a small HTML page as its body, as `text/html`, for browsers that don't follow the `location` header. The framework's `Redirect` has no body. The status and the `location` are the same."
+  }
+]

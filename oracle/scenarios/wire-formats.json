@@ -1,0 +1,20 @@
+{
+  "scenario": "wire-formats",
+  "description": "Spike S3: how values look on the wire: timestamps, a decimal, an uncast boolean, nullable dates.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "whole-second-timestamp-decimal-and-uncast-bool", "request": {"method": "GET", "path": "/api/restify/posts/1"}},
+    {"id": "null-date-and-null-decimal", "request": {"method": "GET", "path": "/api/restify/posts/3"}},
+    {"id": "cast-bool-and-nullable-timestamp", "request": {"method": "GET", "path": "/api/restify/users/1"}},
+    {"id": "null-email-verified-at", "request": {"method": "GET", "path": "/api/restify/users/2"}},
+    {"id": "store-uses-the-frozen-clock", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Now", "rating": 2.5, "published_at": "2026-01-15 10:00:00", "featured": true}}},
+    {"id": "stored-values", "request": {"method": "GET", "path": "/api/restify/posts/9"}},
+    {"id": "store-decimal-as-string", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "String rating", "rating": "3.10"}}},
+    {"id": "timestamp-with-fraction-and-offset", "request": {"method": "PATCH", "path": "/api/restify/posts/9", "body": {"published_at": "2026-02-01T12:34:56.789+02:00"}}},
+    {"id": "fraction-and-offset-read-back", "request": {"method": "GET", "path": "/api/restify/posts/9"}},
+    {"id": "integer-rating", "request": {"method": "PATCH", "path": "/api/restify/posts/9", "body": {"rating": 4}}},
+    {"id": "bool-as-integer", "request": {"method": "PATCH", "path": "/api/restify/posts/9", "body": {"featured": 0}}}
+  ]
+}

@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Regenerates every file of the site that is derived from the crate's guides.
+
+Run it from anywhere, with no dependencies, after the guides change or when the
+site's address is known:
+
+    python3 site/tools/build.py
+
+It rewrites, in place:
+- the code samples in read.html (each <code data-source=..> is copied from the guides),
+- the quoted requests and responses in read.html, from content/contract.json,
+- the list of guides in read.html (from the crate's documentation.md),
+- the FAQPage JSON-LD in read.html (copied from the visible FAQ),
+- every occurrence of the old origin in read.html and index.html,
+- docs/*.md (copies of the guides, so llms.txt links resolve),
+- docs/*.html (the same guides as pages a person can read, and index.html, the map of them),
+- docs/search.json (the titles and headings the guides' filter searches),
+- the "## Guides" list in llms.txt (from the crate's documentation.md),
+- RECORDINGS in js/film/traces.js (the number of requests in each cassette of oracle/cassettes),
+- llms-full.txt, sitemap.xml and robots.txt.
+
+It also stops when a hand-written page states another number of recordings or of requests
+than oracle/cassettes holds.
+"""
+
+import html
+import re
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import contract
+import pages
+from highlight import escape, highlight
+from markdown import inline
+
+# The site's address. The only place it is set: change it here and run this script.
+ORIGIN = "https://restify-rust.example"
+
+SITE = Path(__file__).resolve().parent.parent
+CRATE = SITE.parent / "restify"
+READ = SITE / "read.html"
+CONTRACT = SITE / "content" / "contract.json"
+CASSETTES = SITE.parent / "oracle" / "cassettes"
+TRACES = SITE / "js" / "film" / "traces.js"
+
+# The hand-written texts that state how many recordings and requests there are.
+FIGURES_IN = [SITE / "index.html", READ, SITE / "llms.txt", SITE / "README.md", SITE.parent / "README.md", SITE.parent / "CHANGELOG.md"]
+# "41 recordings", "the 41 recordings", "<dt>41</dt><dd>recordings"; the same for requests, and
+# for the bars of the film's shot. A rate, such as "6 requests a minute", is not a count of them.
+FIGURE = re.compile(r"(?<![\d,.])(?P<number>\d+)(?:</dt><dd>| )(?P<what>recordings|requests|bars)\b(?! (?:a|per) )")
+
+# The order of the guides in documentation.md, which is the crate's own index.
+GUIDE_LINK = re.compile(r"^- \[(?P<title>[^\]]+)\]\((?P<file>[a-z-]+\.md)\): (?P<summary>.+)$", re.M)
+
+# Search engines, AI search and AI assistants that fetch pages for a user. All are allowed.
+CRAWLERS = [
+    "Googlebot", "Google-Extended", "Bingbot", "DuckDuckBot", "Applebot", "Applebot-Extended",
+    "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+    "ClaudeBot", "Claude-SearchBot", "Claude-User",
+    "PerplexityBot", "Perplexity-User",
+    "CCBot", "Amazonbot", "meta-externalagent",
+]
+
+
+def fenced_blocks(markdown: str) -> list[str]:
+    return [block for _, block in re.findall(r"^```(\w*)\n(.*?)^```", markdown, re.M | re.S)]
+
+
+def guides() -> list[tuple[str, str, str]]:
+    """Returns (title, file, summary) for each guide, in the index's order.
+
+    A guide the index doesn't list yet comes last, with its heading as the title and the
+    first sentence of its introduction as the summary, so no guide is left off the site.
+    """
+    index = (CRATE / "docs" / "documentation.md").read_text()
+    listed = [(m["title"], m["file"], m["summary"]) for m in GUIDE_LINK.finditer(index)]
+    known = {file for _, file, _ in listed} | {"documentation.md"}
+    for path in sorted((CRATE / "docs").glob("*.md")):
+        if path.name in known:
+            continue
+        text = path.read_text()
+        title = re.search(r"^# (.+)$", text, re.M)[1]
+        opening = re.search(r"^## Introduction\n+(.+?)(?<=[a-z`])\. ", text, re.M | re.S)
+        listed.append((title, path.name, (opening[1] if opening else title) + "."))
+    return listed
+
+
+def overview() -> str:
+    """The crate's README, with its links pointing next to it, as in site/docs/."""
+    return (CRATE / "README.md").read_text().replace("](docs/", "](")
+
+
+# What the site says of the overview, which is the crate's README and so has no line in the index.
+OVERVIEW = ("Overview", "overview.md", "the crate's README, with a complete example of a model, its inputs and its repository.")
+
+
+def copy_guides() -> None:
+    target = SITE / "docs"
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir()
+    for guide in sorted((CRATE / "docs").glob("*.md")):
+        shutil.copyfile(guide, target / guide.name)
+    (target / "overview.md").write_text(overview())
+    pages.write(target, ORIGIN, [OVERVIEW] + guides(), (target / "documentation.md").read_text())
+
+
+def llms_full() -> str:
+    parts = [
+        "# Restify for Laravel for Rust: the complete guides\n",
+        "> Every guide of the `laravel-restify` crate, inlined. Generated by `site/tools/build.py` "
+        "from the crate's README.md and docs/ folder. Version 0.1, on crates.io.\n",
+        overview(),
+    ]
+    for _, file, _ in [("", "documentation.md", "")] + guides():
+        parts.append(f"\n---\n\n<!-- Source: docs/{file} -->\n\n" + (CRATE / "docs" / file).read_text())
+    return "\n".join(parts)
+
+
+def build_llms_index() -> None:
+    path = SITE / "llms.txt"
+    links = [
+        f"- [{OVERVIEW[0]}](docs/{OVERVIEW[1]}): {OVERVIEW[2]}",
+        "- [Documentation index](docs/documentation.md): the list of guides.",
+    ] + [f"- [{title}](docs/{file}): {summary}" for title, file, summary in guides()]
+    text = re.sub(r"(## Guides\n\n).*?(\n## )", lambda m: m[1] + "\n".join(links) + "\n" + m[2], path.read_text(), flags=re.S)
+    path.write_text(text)
+
+
+def doc_block(source: str, has: str) -> str:
+    """The first fenced block of a file of the crate that contains `has`, without its last newline.
+
+    A sample is named by a piece of its text, not by its position, so it stays the same sample
+    when a guide gains or loses a block before it.
+    """
+    for block in fenced_blocks((CRATE / source).read_text()):
+        if has in block:
+            return block.rstrip("\n")
+    sys.exit(f"build.py: no code block of {source} contains {has!r}. The guide changed: name the sample by another piece of its text.")
+
+
+def code_from(element: re.Match) -> str:
+    """Fills one <code data-source=".." data-has=".."> with the block of that guide that contains the text.
+
+    data-from keeps the lines from the first one containing its text; data-until stops before
+    the first line containing its text.
+    """
+    attributes = dict(re.findall(r'data-([a-z]+)="([^"]*)"', element["attributes"]))
+    if "has" not in attributes:
+        sys.exit(f"build.py: the sample from {attributes['source']} in read.html has no data-has attribute.")
+    lines = doc_block(attributes["source"], html.unescape(attributes["has"])).splitlines()
+    if "from" in attributes:
+        lines = lines[next(i for i, line in enumerate(lines) if attributes["from"] in line):]
+    if "until" in attributes:
+        lines = lines[: next(i for i, line in enumerate(lines) if attributes["until"] in line)]
+    language = re.search(r'class="language-([a-z]+)"', element["attributes"])
+    return f'<code{element["attributes"]}>{highlight(chr(10).join(lines), language and language[1])}</code>'
+
+
+def faq_json_ld(page: str) -> str:
+    section = re.search(r'<section [^>]*id="faq".*?</section>', page, re.S)[0]
+    questions = re.findall(r"<summary>(.*?)</summary>\s*<div>(.*?)</div>", section, re.S)
+
+    def text(fragment: str) -> str:
+        return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
+
+    return json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": text(q), "acceptedAnswer": {"@type": "Answer", "text": text(a)}}
+                for q, a in questions
+            ],
+        },
+        indent=2,
+        ensure_ascii=False,
+    )
+
+
+def build_read() -> None:
+    page = READ.read_text()
+    page = contract.fill(page, json.loads(CONTRACT.read_text()), doc_block)
+    links = "".join(
+        f'\n      <li><a href="docs/{file[:-3]}.html"><b>{escape(title)}</b> <span>{inline(summary)}</span></a></li>'
+        for title, file, summary in guides()
+    )
+    page = re.sub(r"(<!-- guides -->).*?(<!-- /guides -->)", lambda m: m[1] + links + "\n    " + m[2], page, flags=re.S)
+    page = re.sub(r'<code(?P<attributes>[^>]*\bdata-source="[^"]+"[^>]*)>.*?</code>', code_from, page, flags=re.S)
+    page = re.sub(
+        r'(<script type="application/ld\+json" id="faq-data">).*?(</script>)',
+        lambda m: m[1] + "\n" + faq_json_ld(page) + "\n" + m[2],
+        page,
+        flags=re.S,
+    )
+    old_origin = re.search(r'<link rel="canonical" href="(https?://[^/"]+)/', page)[1]
+    READ.write_text(page.replace(old_origin, ORIGIN))
+    film = SITE / "index.html"
+    film.write_text(film.read_text().replace(old_origin, ORIGIN))
+
+
+def recordings() -> list[int]:
+    """The number of requests in each recording of oracle/cassettes, in the folder's order."""
+    return [len(json.loads(path.read_text())["steps"]) for path in sorted(CASSETTES.glob("*.json"))]
+
+
+def build_figures() -> None:
+    """Writes the film's bars from the cassettes, and checks every stated figure against them."""
+    counts = recordings()
+    source = TRACES.read_text()
+    line = re.compile(r"^const RECORDINGS = \[[^\]]*\];$", re.M)
+    if not line.search(source):
+        sys.exit("build.py: js/film/traces.js has no `const RECORDINGS = [..];` line to fill.")
+    TRACES.write_text(line.sub(f"const RECORDINGS = [{', '.join(map(str, counts))}];", source))
+    right = {"recordings": len(counts), "requests": sum(counts), "bars": sum(counts)}
+    wrong = [
+        f'  {path.relative_to(SITE.parent)}: "{match[0]}" should say {right[match["what"]]}'
+        for path in FIGURES_IN
+        for match in FIGURE.finditer(path.read_text())
+        if int(match["number"]) != right[match["what"]]
+    ]
+    if wrong:
+        sys.exit(f"build.py: oracle/cassettes holds {len(counts)} recordings and {sum(counts)} requests, but:\n" + "\n".join(wrong))
+
+
+def main() -> None:
+    build_figures()
+    copy_guides()
+    build_read()
+    build_llms_index()
+    (SITE / "llms-full.txt").write_text(llms_full())
+    (SITE / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"  <url><loc>{ORIGIN}/</loc></url>\n"
+        f"  <url><loc>{ORIGIN}/read.html</loc></url>\n"
+        f"  <url><loc>{ORIGIN}/docs/</loc></url>\n"
+        + "".join(f"  <url><loc>{ORIGIN}/docs/{file[:-3]}.html</loc></url>\n" for _, file, _ in [OVERVIEW] + guides())
+        +
+        "</urlset>\n"
+    )
+    rules = "".join(f"User-agent: {name}\nAllow: /\n\n" for name in CRAWLERS)
+    (SITE / "robots.txt").write_text(f"{rules}User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n")
+    print(f"Built the site for {ORIGIN}: {len(guides())} guides, {len(recordings())} recordings, {sum(recordings())} requests.")
+
+
+if __name__ == "__main__":
+    main()

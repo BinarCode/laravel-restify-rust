@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtering · Restify for Laravel for Rust</title>
+<meta name="description" content="Search, filters, sorting and pagination of a list.">
+<link rel="canonical" href="https://restify-rust.example/docs/filtering.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="filtering.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Filtering</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html" aria-current="page">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Filtering</h1>
+      <p class="lede">search, filters, sorting and pagination of a list.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#search">Search</a></li>
+        <li><a href="#filters">Filters</a></li>
+        <li><a href="#sorting">Sorting</a></li>
+        <li><a href="#scopes">Scopes</a></li>
+        <li><a href="#advanced-filters">Advanced filters</a></li>
+        <li><a href="#listing-the-filters">Listing the filters</a></li>
+        <li><a href="#grouping">Grouping</a></li>
+        <li><a href="#global-search">Global search</a></li>
+        <li><a href="#pagination">Pagination</a></li>
+        <li><a href="#columns-a-repository-doesnt-list">Columns a repository doesn't list</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A list endpoint, such as <code class="whole">GET /api/restify/posts</code>, takes its options from the query string. A client may only search, filter and sort by the <a href="fields.html">fields</a> the repository marks for it. Every other parameter is ignored, as Restify for PHP ignores it. Each value is read with the column's own type before it reaches the database.</p>
+<p>The query string is read as Laravel reads it: when a parameter is sent twice, the last one wins; values are trimmed; and an empty value, such as <code class="whole">?search=</code>, counts as not sent.</p>
+<pre><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts?search=rust&amp;featured=<span class="t-k">true</span>&amp;sort=-votes&amp;perPage=10&amp;page=2</code></pre>
+<p>The <code class="whole">posts-index-tool</code> MCP tool takes <code class="whole">page</code>, <code class="whole">perPage</code>, <code class="whole">search</code>, <code class="whole">sort</code>, <code class="whole">include</code> and each filter column as arguments, as in Restify for PHP. It has no arguments for the filters with a leading <code class="whole">-</code>. See <a href="mcp.html#the-tools-in-direct-mode">MCP</a>.</p>
+<p>Mark a field with what clients may do with its column:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        Field::query_only(Post::id).searchable().matchable().sortable(),
+        Field::new(Post::title).searchable().matchable().sortable(),
+        Field::new(Post::body).searchable().matchable().hide_from_index(),
+        Field::new(Post::votes).matchable().sortable(),
+        <span class="t-c">// ..</span>
+    ]
+}</code></pre>
+<p>A parameter is named after the column, whatever the field's <code class="whole">label</code> is. To let clients filter or sort by a column that no response shows, list it with <code class="whole">Field::query_only</code>.</p>
+<p>A field with <code class="whole">can_see</code> is only searched, filtered and sorted for the requests its gate lets see it. For other requests, its column is ignored, as if the repository didn't declare it. See <a href="fields.html#showing-a-field-to-some-users">Showing a field to some users</a>.</p>
+<p>When two fields name the same column, such as one shown and one hidden, the first one that says <code class="whole">searchable</code>, <code class="whole">matchable</code>, <code class="whole">sortable</code> or <code class="whole">groupable</code> decides it. The column is searched, filtered and sorted once, and listed once in <code class="whole">/filters</code> and in the MCP tools, as PHP lists it once in <code class="whole">$search</code>, <code class="whole">$match</code> and <code class="whole">$sort</code>.</p>
+<h2 id="search">Search <a class="anchor" href="#search" aria-label="Link to Search">#</a></h2>
+<p><code class="whole">?search=rust</code> keeps the rows where any <code class="whole">searchable</code> column contains <code class="whole">rust</code>. It uses SQL <code class="whole">like</code>. Whether upper and lower case count depends on the database:</p>
+<ul>
+<li>SQLite ignores case for the letters A to Z.
+</li>
+<li>PostgreSQL ignores case (Restify uses <code class="whole">ilike</code>).
+</li>
+<li>MySQL and MariaDB follow the column's collation. Their usual collations, such as <code class="whole">utf8mb4_0900_ai_ci</code>, ignore case and accents. A <code class="whole">_bin</code> or <code class="whole">_cs</code> collation tells <code class="whole">Rust</code> from <code class="whole">rust</code>.
+</li></ul>
+<p>Set <code>RESTIFY_SEARCH_CASE_SENSITIVE=false</code> to ignore case on every database and with any collation. The search then compares <code class="whole">upper(column)</code> with the term in capitals, as Restify for PHP does with <code class="whole">search.case_sensitive</code> off. The default is <code class="whole">true</code>, as in PHP.</p>
+<p>A column that isn't text, such as <code class="whole">Post::id</code> above, is searched as text. When the key is searchable and the term is a key, such as <code class="whole">?search=4</code>, the row with key 4 is kept too.</p>
+<p>As in Restify for PHP:</p>
+<ul>
+<li><code class="whole">%</code> and <code class="whole">_</code> in the term are wildcards, so <code class="whole">?search=%</code> keeps every row.
+</li>
+<li><code class="whole">?search=0</code> is treated as empty, so it searches nothing.
+</li>
+<li>A repository with no searchable field ignores <code class="whole">?search=</code> and returns the whole list.
+</li></ul>
+<h2 id="filters">Filters <a class="anchor" href="#filters" aria-label="Link to Filters">#</a></h2>
+<p>A <code class="whole">matchable</code> field lets clients filter by its column. How a value compares depends on the field's kind of match, which the column's type picks. <code class="whole">matchable_as</code> picks another kind:</p>
+<pre><code tabindex="0" class="language-rust">Field::new(Post::user_id).matchable_as(MatchKind::Array),
+Field::new(Post::rating).decimals(2).matchable_as(MatchKind::Between),</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Kind</th><th scope="col">Picked by</th><th scope="col">Request</th><th scope="col">Keeps the rows where</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Text</code></td><td><code class="whole">String</code>, <code class="whole">Uuid</code>, <code class="whole">Ulid</code>, <code class="whole">f64</code>, <code class="whole">Decimal</code></td><td><code class="whole">?title=Restify</code></td><td><code class="whole">title</code> is exactly <code class="whole">Restify</code>, upper and lower case included</td></tr>
+<tr><td><code class="whole">Integer</code></td><td>Every integer type a column can have: <code class="whole">i8</code> to <code class="whole">i64</code> and <code class="whole">u8</code> to <code class="whole">u64</code>, as in a new application's <code class="whole">u64</code> keys</td><td><code class="whole">?votes=10</code></td><td><code class="whole">votes</code> is 10</td></tr>
+<tr><td><code class="whole">Bool</code></td><td><code class="whole">bool</code></td><td><code class="whole">?featured=true</code></td><td><code class="whole">featured</code> is true. <code class="whole">?featured=false</code> or <code class="whole">0</code> also keeps the rows where it's <code class="whole">NULL</code></td></tr>
+<tr><td><code class="whole">Datetime</code></td><td><code class="whole">Timestamp</code>, <code class="whole">civil::Date</code></td><td><code class="whole">?published_at=2026-01-05</code></td><td><code class="whole">published_at</code> is on that day</td></tr>
+<tr><td></td><td></td><td><code>?published_at=2026-01-01,2026-01-06</code></td><td><code class="whole">published_at</code> is from the start of the first day to the start of the second</td></tr>
+<tr><td><code class="whole">Between</code></td><td></td><td><code class="whole">?rating=2,4</code></td><td><code class="whole">rating</code> is from 2 to 4, both included</td></tr>
+<tr><td><code class="whole">Array</code></td><td></td><td><code class="whole">?user_id=1,3</code></td><td><code class="whole">user_id</code> is 1 or 3</td></tr>
+</tbody>
+</table></div>
+<p>These forms work with every kind:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Keeps the rows where</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">?body=null</code></td><td><code class="whole">body</code> is <code class="whole">NULL</code></td></tr>
+<tr><td><code class="whole">?-body=null</code></td><td><code class="whole">body</code> isn't <code class="whole">NULL</code></td></tr>
+<tr><td><code class="whole">?-votes=10</code></td><td><code class="whole">votes</code> isn't 10. Rows where it's <code class="whole">NULL</code> aren't kept either, as in SQL</td></tr>
+<tr><td><code class="whole">?filter[votes]=10</code>, <code class="whole">?filter[-votes]=10</code></td><td>The same as <code class="whole">?votes=10</code> and <code class="whole">?-votes=10</code></td></tr>
+</tbody>
+</table></div>
+<p>Several filters combine with "and". When a request sends both <code class="whole">?votes=</code> and <code class="whole">?-votes=</code>, only the negated one counts.</p>
+<p>An <code class="whole">Integer</code> filter reads the number at the start of the value, as PHP's <code class="whole">(int)</code> does: <code class="whole">?votes=10,20</code> keeps the rows with 10 votes, and <code class="whole">?votes=many</code> keeps those with 0. A number the column's type can't hold keeps no rows, and its negation keeps every row with a value: <code class="whole">?milestone_id=-1</code> on a <code class="whole">u64</code> column, or <code class="whole">?votes=300</code> on an <code class="whole">i8</code> one. A <code class="whole">u64</code> column holds numbers up to <code class="whole">i64::MAX</code> here, because PostgreSQL and SQLite store no larger ones. Any other value that isn't of the column's type, such as <code class="whole">?published_at=soon</code>, keeps no rows too.</p>
+<p>A repository with no <code class="whole">matchable</code> field and no matching scope can still be filtered by its key, compared as <code class="whole">Text</code>: <code class="whole">?id=2</code>. Restify for PHP does the same.</p>
+<p>To filter by a column of your own type, implement <code class="whole">restify::Property</code> for it and set its <code class="whole">MATCH</code> kind and its <code class="whole">parse</code>, which turns a filter's text into a value to compare. The trait's documentation shows each.</p>
+<h2 id="sorting">Sorting <a class="anchor" href="#sorting" aria-label="Link to Sorting">#</a></h2>
+<p>A <code class="whole">sortable</code> field lets clients sort by its column. <code class="whole">?sort=votes</code> and <code class="whole">?sort=+votes</code> sort ascending, and <code class="whole">?sort=-votes</code> descending. <code class="whole">?sort=-votes,title</code> sorts by several columns in order.</p>
+<ul>
+<li>A list without <code class="whole">?sort=</code> is sorted by the key, newest first.
+</li>
+<li>After the sorts a request asks for, rows that tie are sorted by the key, in the direction of the last sort. So a page never repeats or skips a row.
+</li>
+<li>Where <code class="whole">NULL</code> goes is up to the database. SQLite, MySQL and MariaDB put it first when sorting ascending; PostgreSQL puts it last.
+</li>
+<li>How text sorts is up to the database too. SQLite compares the letters' codes, so every capital comes before <code class="whole">a</code>. MySQL's and MariaDB's usual collations ignore case, so <code class="whole">lowercase notes</code> comes among the titles that start with <code class="whole">L</code>. Restify for PHP sorts the same way on each database.
+</li>
+<li>A repository with no <code class="whole">sortable</code> field and no sorting scope can still be sorted by its key, but only under its table's name, such as <code class="whole">?sort=tags.id</code>. <code class="whole">?sort=id</code> is ignored there, as in Restify for PHP.
+</li></ul>
+<h2 id="scopes">Scopes <a class="anchor" href="#scopes" aria-label="Link to Scopes">#</a></h2>
+<p>A scope is a filter or a sort with its own query, for what a column alone can't say. List them in <code class="whole">Repository::scopes</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> scopes() -&gt; Vec&lt;Scope&lt;Post&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        <span class="t-c">// `?longer_than=100` keeps the drafts whose body has more than 100 characters.</span>
+        Scope::matching(<span class="t-s">"longer_than"</span>, |query, value, negated| {
+            <span class="t-k">let</span> length = value.parse::&lt;i64&gt;().unwrap_or(0);
+
+            query.filter(<span class="t-k">if</span> negated {
+                db::<span class="t-a">raw!</span>(<span class="t-s">"length(coalesce(body, '')) &lt;= {length}"</span>)
+            } <span class="t-k">else</span> {
+                db::<span class="t-a">raw!</span>(<span class="t-s">"length(coalesce(body, '')) &gt; {length}"</span>)
+            })
+        }),
+        <span class="t-c">// `?sort=popular` puts the drafts with the most votes first.</span>
+        Scope::sorting(<span class="t-s">"popular"</span>, |query, descending| {
+            query.order_by(<span class="t-k">if</span> descending { Post::votes.asc() } <span class="t-k">else</span> { Post::votes.desc() })
+        }),
+    ]
+}</code></pre>
+<p>A matching scope gets the query, the parameter's value, and whether the client negated it with <code class="whole">?-longer_than=</code>. A sorting scope gets the query and whether the client asked for <code class="whole">?sort=-popular</code>. A scope wins over a field with the same name. Bind the value, as <code class="whole">db::raw!</code> does, and never paste it into SQL.</p>
+<p><code class="whole">Scope::searching</code> adds a condition to <code class="whole">?search=</code>. A row is kept when any searchable column or any searching scope matches. Use it to search a related model, as Restify for PHP's <code>BelongsTo::make('user')-&gt;searchable('name')</code> does:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">// `?search=ada` also keeps the posts whose author's name contains "ada".</span>
+Scope::searching(<span class="t-s">"user"</span>, |term| author_name().into_expr().like(<span class="t-a">format!</span>(<span class="t-s">"%{term}%"</span>))),
+<span class="t-c">// `?sort=users.attributes.name` sorts by the author's name.</span>
+Scope::sorting(<span class="t-s">"users.attributes.name"</span>, |posts, descending| {
+    <span class="t-k">let</span> name = author_name();
+    posts.order_by(<span class="t-k">if</span> descending { name.desc() } <span class="t-k">else</span> { name.asc() })
+}),</code></pre>
+<p>Here <code class="whole">author_name()</code> is a subquery: <code>db::table("users").select([col("users.name")]).filter(col("users.id").eq(col("posts.user_id"))).limit(1)</code>.</p>
+<p>As in Restify for PHP, the first part of a dotted sort name is made plural: <code class="whole">?sort=user.attributes.name</code> finds the scope named <code class="whole">users.attributes.name</code>. <code class="whole">?sort=user.name</code> finds nothing and is ignored.</p>
+<h2 id="advanced-filters">Advanced filters <a class="anchor" href="#advanced-filters" aria-label="Link to Advanced filters">#</a></h2>
+<p>An advanced filter takes a value that isn't a plain column value, such as a list of authors or a comparison with an operator. It is Restify for PHP's <code class="whole">AdvancedFilter</code>. The client sends the filters as a JSON list, encoded in base64, in <code class="whole">?filters=</code>:</p>
+<pre><code tabindex="0" class="language-request">[{<span class="t-p">"key"</span>: <span class="t-s">"votes"</span>, <span class="t-p">"value"</span>: 20, <span class="t-p">"operator"</span>: <span class="t-s">"&gt;="</span>}]
+<span class="t-m">GET</span> /api/restify/articles?filters=W3sia2V5Ijoidm90ZXMiLCJ2YWx1ZSI6MjAsIm9wZXJhdG9yIjoiPj0ifV0=</code></pre>
+<p>Or as plain JSON, in the body of <code>POST /api/restify/articles/apply-restify-advanced-filters</code>:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"filters"</span>: [{ <span class="t-p">"key"</span>: <span class="t-s">"votes"</span>, <span class="t-p">"value"</span>: 20, <span class="t-p">"operator"</span>: <span class="t-s">"&gt;="</span> }] }</code></pre>
+<p>Both answer the same page as the list. List each filter as a scope:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">fn</span> scopes() -&gt; Vec&lt;Scope&lt;Post&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        Scope::advanced(
+            Filter::select(<span class="t-s">"status"</span>, |posts, value, _| <span class="t-k">match</span> value.as_str() {
+                Some(<span class="t-s">"published"</span>) =&gt; posts.filter(Post::published_at.is_not_null()),
+                Some(<span class="t-s">"draft"</span>) =&gt; posts.filter(Post::published_at.is_null()),
+                _ =&gt; posts,
+            })
+            .title(<span class="t-s">"Status"</span>)
+            .description(<span class="t-s">"Published or draft posts."</span>)
+            .option(<span class="t-s">"Published"</span>, <span class="t-s">"published"</span>)
+            .option(<span class="t-s">"Draft"</span>, <span class="t-s">"draft"</span>),
+        ),
+        Scope::advanced(
+            Filter::value(<span class="t-s">"votes"</span>, votes_compared)
+                .title(<span class="t-s">"Votes Filter"</span>)
+                .meta(<span class="t-s">"operators"</span>, [<span class="t-s">"&gt;="</span>, <span class="t-s">"&lt;="</span>, <span class="t-s">"="</span>]),
+        ),
+    ]
+}</code></pre>
+<p>The closure gets the query, the item's <code class="whole">value</code>, and the rest of the item without <code class="whole">key</code> and <code class="whole">value</code>, such as <code class="whole">operator</code>. The constructor names the filter's <code class="whole">type</code> in the listing: <code class="whole">Filter::value</code> (<code class="whole">value</code>), <code class="whole">boolean</code>, <code class="whole">select</code>, <code class="whole">multiselect</code> and <code class="whole">timestamp</code>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">.title(..)</code>, <code class="whole">.description(..)</code>, <code class="whole">.placeholder(..)</code></td><td>The texts the listing shows</td></tr>
+<tr><td><code class="whole">.option(label, value)</code></td><td>One choice the listing shows</td></tr>
+<tr><td><code class="whole">.meta(key, value)</code></td><td>An extra key in the listing, such as <code class="whole">operators</code></td></tr>
+<tr><td><code class="whole">.rules(listed, rules)</code></td><td>Validates a value that is a JSON object or list. A failure answers <code class="whole">422</code> with the field errors. <code class="whole">listed</code> is the rules as the listing shows them, such as <code>json!({"featured": ["required", "boolean"]})</code></td></tr>
+<tr><td><code class="whole">.can_see(gate)</code></td><td>Hides the filter from users the gate refuses. An item naming it is ignored</td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">rules</code> is the framework's <code class="whole">Rules</code>, with one <code class="whole">.field(..)</code> for each key of the value.</p>
+<p>The framework has no rule named <code class="whole">boolean</code>. Laravel's <code class="whole">boolean</code> accepts <code class="whole">true</code>, <code class="whole">false</code>, <code class="whole">0</code>, <code class="whole">1</code>, <code class="whole">"0"</code> and <code class="whole">"1"</code>. <code class="whole">Rule::one_of(["0", "1"])</code> is not the same: it reads a JSON <code class="whole">false</code> as an empty text, so it refuses <code class="whole">false</code>. Write Laravel's rule as a custom rule instead. The example app keeps it in its <code class="whole">php</code> module:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">pub</span> <span class="t-k">struct</span> Boolean;
+
+<span class="t-k">impl</span> ValidationRule <span class="t-k">for</span> Boolean {
+    <span class="t-k">async</span> <span class="t-k">fn</span> validate(&amp;<span class="t-k">self</span>, field: &amp;Input&lt;'_&gt;) -&gt; Result&lt;(), RuleError&gt; {
+        <span class="t-k">match</span> field.value {
+            Some(InputValue::Bool(_)) =&gt; Ok(()),
+            Some(InputValue::Number(number)) <span class="t-k">if</span> <span class="t-a">matches!</span>(number.as_i64(), Some(0 | 1)) =&gt; Ok(()),
+            Some(InputValue::String(text)) <span class="t-k">if</span> <span class="t-a">matches!</span>(text.as_str(), <span class="t-s">"0"</span> | <span class="t-s">"1"</span>) =&gt; Ok(()),
+            _ =&gt; Err(field.reject(<span class="t-s">"The :attribute field must be true or false."</span>)),
+        }
+    }
+}</code></pre>
+<p>Then use it with <code class="whole">Rule::custom</code>:</p>
+<pre><code tabindex="0" class="language-rust">Filter::boolean(<span class="t-s">"featureds"</span>, |posts, value, _| {
+    posts.filter(Post::featured.eq(truthy(value.get(<span class="t-s">"featured"</span>))))
+})
+.title(<span class="t-s">"Featured Filter"</span>)
+.option(<span class="t-s">"Featured"</span>, <span class="t-s">"featured"</span>)
+.rules(
+    <span class="t-a">json!</span>({ <span class="t-s">"featured"</span>: [<span class="t-s">"required"</span>, <span class="t-s">"boolean"</span>] }),
+    Rules::new().field(<span class="t-s">"featured"</span>, [Rule::required(), Rule::custom(php::Boolean)]),
+),</code></pre>
+<p><code class="whole">restify:import</code> writes the same <code class="whole">php::Boolean</code> for a PHP filter that lists <code class="whole">boolean</code>.</p>
+<p>As in Restify for PHP:</p>
+<ul>
+<li>Items whose <code class="whole">key</code> names no filter the user can see are ignored, and so are items that aren't JSON objects.
+</li>
+<li><code class="whole">?filters=</code> is read even when it isn't valid base64: characters outside the base64 alphabet are skipped. JSON <code class="whole">null</code> applies no filters. A JSON object is read as the list of its values.
+</li>
+<li>A value is validated only when it is a JSON object or list.
+</li>
+<li>The filters run after the search and the column filters, and before grouping and sorting.
+</li></ul>
+<p>Filters that can't be read answer <code class="whole">422</code>, as a validation error of <code class="whole">filters</code> with a message that says what to send:</p>
+<ul>
+<li><code class="whole">?filters=</code> that still isn't JSON once decoded, or is JSON but a number, a string or a boolean.
+</li>
+<li>On <code>apply-restify-advanced-filters</code>, a body whose <code class="whole">filters</code> is a string, a number or a boolean. A body without <code class="whole">filters</code> uses <code class="whole">?filters=</code> instead, decoded as on <code class="whole">GET</code>.
+</li></ul>
+<p>Restify for PHP answers each of these with a <code class="whole">500</code>, which is a bug in PHP. A client that sent valid filters sees no difference.</p>
+<p>The example app's <code class="whole">ArticleRepository</code>, in <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/example/src/models/article.rs"><code>example/src/models/article.rs</code></a> of the Restify for Rust repository, has one filter of each type.</p>
+<h2 id="listing-the-filters">Listing the filters <a class="anchor" href="#listing-the-filters" aria-label="Link to Listing the filters">#</a></h2>
+<p><code>GET /api/restify/articles/filters</code> lists the advanced filters the user can see, in the order of <code class="whole">scopes</code>:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"data"</span>: [
+  { <span class="t-p">"type"</span>: <span class="t-s">"select"</span>, <span class="t-p">"advanced"</span>: <span class="t-k">true</span>, <span class="t-p">"title"</span>: <span class="t-s">"Status"</span>, <span class="t-p">"description"</span>: <span class="t-s">"Published or draft posts."</span>,
+    <span class="t-p">"placeholder"</span>: <span class="t-k">null</span>, <span class="t-p">"column"</span>: <span class="t-k">null</span>, <span class="t-p">"key"</span>: <span class="t-s">"status"</span>, <span class="t-p">"rules"</span>: [],
+    <span class="t-p">"options"</span>: [{ <span class="t-p">"label"</span>: <span class="t-s">"published"</span>, <span class="t-p">"property"</span>: <span class="t-s">"Published"</span> }, { <span class="t-p">"label"</span>: <span class="t-s">"draft"</span>, <span class="t-p">"property"</span>: <span class="t-s">"Draft"</span> }] }
+] }</code></pre>
+<p>An option's <code class="whole">label</code> is the value to send and its <code class="whole">property</code> the text to show. Restify for PHP names them that way round, and so does this crate.</p>
+<ul>
+<li><code>?include=matches,sortables,searchables</code> adds the list's own parameters after the advanced filters: each <code class="whole">matchable</code> field and matching scope, each <code class="whole">sortable</code> field and sorting scope, and each <code class="whole">searchable</code> field. Scopes whose name has a dot aren't listed, and neither are searching scopes.
+</li>
+<li><code class="whole">?only=matches</code> lists only those, without the advanced filters. An empty or unknown name lists nothing.
+</li></ul>
+<p>A repository that refuses <code class="whole">Action::AllowRestify</code> answers <code class="whole">403</code>.</p>
+<h2 id="grouping">Grouping <a class="anchor" href="#grouping" aria-label="Link to Grouping">#</a></h2>
+<p><code class="whole">?group_by=user_id</code> groups the list by a column the repository marks <code class="whole">groupable</code>:</p>
+<pre><code tabindex="0" class="language-rust">Field::query_only(Post::id).groupable(),
+Field::new(Post::user_id).groupable(),</code></pre>
+<p>Several columns are comma-separated. Any other column answers <code class="whole">422</code>: "The column [title] is not allowed for grouping. Allowed columns are: id, user_id". A repository with no groupable field refuses every column. A grouped list isn't sorted by the key after the requested sorts.</p>
+<p>The list selects every column, so grouping by a column that isn't the key only works on SQLite and MariaDB. PostgreSQL and MySQL refuse it, and the request answers <code class="whole">500</code>, as it does in Restify for PHP. MySQL refuses it because of its <code class="whole">ONLY_FULL_GROUP_BY</code> mode, which is on by default and which Laravel's <code class="whole">strict</code> connections keep on.</p>
+<h2 id="global-search">Global search <a class="anchor" href="#global-search" aria-label="Link to Global search">#</a></h2>
+<p><code>GET /api/restify/search?search=rust</code> searches several repositories at once, as Restify for PHP's global search does. A repository takes part when it implements <code class="whole">GlobalSearch</code> and the provider lists it, after the repository itself:</p>
+<pre><code tabindex="0" class="language-rust">Restify::new()
+    .repository::&lt;PostRepository&gt;()
+    .global_search::&lt;PostRepository&gt;()</code></pre>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> GlobalSearch <span class="t-k">for</span> PostRepository {
+    <span class="t-k">const</span> RESULTS: u64 = 3;
+
+    <span class="t-k">fn</span> title(post: &amp;Post) -&gt; String {
+        post.title.clone()
+    }
+
+    <span class="t-k">fn</span> subtitle(post: &amp;Post) -&gt; Option&lt;String&gt; {
+        Some(<span class="t-a">format!</span>(<span class="t-s">"{} votes"</span>, post.votes))
+    }
+}</code></pre>
+<p>Each repository runs its own list query, with its search, filters and sorts, and returns at most <code class="whole">RESULTS</code> (5 by default) rows that the user may see. Repositories that refuse <code class="whole">Action::AllowRestify</code> are skipped. Results come in the order of the repositories' type names:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"data"</span>: [
+  { <span class="t-p">"repositoryName"</span>: <span class="t-s">"posts"</span>, <span class="t-p">"repositoryTitle"</span>: <span class="t-s">"Posts"</span>, <span class="t-p">"title"</span>: <span class="t-s">"Restify"</span>, <span class="t-p">"subTitle"</span>: <span class="t-s">"30 votes"</span>,
+    <span class="t-p">"repositoryId"</span>: 2, <span class="t-p">"link"</span>: <span class="t-s">"/api/restify/posts/2"</span> }
+] }</code></pre>
+<p><code class="whole">title</code> defaults to the key, <code class="whole">subtitle</code> to <code class="whole">null</code>, and <code class="whole">label</code> (the <code class="whole">repositoryTitle</code>) to the URI key in words. Unlike Restify for PHP, where every repository is searched unless it opts out, a repository is left out until it opts in.</p>
+<p>A repository served under its own <a href="repositories.html#serving-under-another-prefix">prefix</a> is searched like any other, and its <code class="whole">link</code> uses that prefix, such as <code class="whole">/api/v1/bulletins/2</code>. Restify for PHP refuses the whole search with a <code class="whole">403</code> as soon as one such repository takes part, which is a bug in PHP.</p>
+<p>What the search asks, as in Restify for PHP: <code class="whole">Action::AllowRestify</code> for each repository, then the repository's own <code class="whole">middleware()</code>, <code class="whole">Repository::query</code> for <code class="whole">Action::Index</code>, and <code class="whole">Show</code> for each row it returns. If one repository's middleware refuses, the whole search answers with that refusal. It doesn't ask <code class="whole">Action::Index</code> itself. So a user whose <code class="whole">Index</code> is refused, but who may see some rows, still finds those rows here. This is kept because PHP clients may rely on it. Safe setup: keep rows a user may not list out of <code class="whole">Repository::query</code>, or refuse <code class="whole">Show</code> for them, or refuse <code class="whole">AllowRestify</code> for that user.</p>
+<p>Agents run the same search with the <code class="whole">global-search</code> MCP tool. See <a href="mcp.html#searching-every-repository">MCP</a>.</p>
+<h2 id="pagination">Pagination <a class="anchor" href="#pagination" aria-label="Link to Pagination">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Parameter</th><th scope="col">Does</th><th scope="col">Default</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">page</code> or <code class="whole">page[number]</code></td><td>The page to return</td><td><code class="whole">1</code></td></tr>
+<tr><td><code class="whole">perPage</code> or <code class="whole">page[size]</code></td><td>How many models a page holds</td><td><code class="whole">PER_PAGE</code>, which is <code class="whole">15</code></td></tr>
+</tbody>
+</table></div>
+<p>Change the default on the repository:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">const</span> PER_PAGE: u64 = 25;</code></pre>
+<p>A value that isn't a whole number above 0, such as <code class="whole">?perPage=0</code> or <code class="whole">?page=abc</code>, is ignored, so the default applies. A decimal is cut to a whole number: <code class="whole">?perPage=2.9</code> means 2. A page past the last one is empty. <code class="whole">page[size]</code> wins over <code class="whole">perPage</code>, and once a request sends any <code class="whole">page[..]</code> parameter, only <code class="whole">page[number]</code> names the page. <code class="whole">per_page</code> isn't read, as Restify for PHP doesn't read it.</p>
+<p>A request may ask for any page size unless the application sets <code class="whole">RESTIFY_MAX_PER_PAGE</code>, as with Restify for PHP. With <code class="whole">RESTIFY_MAX_PER_PAGE=100</code>, a larger <code class="whole">perPage</code> returns 100 models. <code class="whole">0</code> means no limit.</p>
+<p>The response's <code class="whole">meta</code> has <code class="whole">current_page</code>, <code class="whole">from</code>, <code class="whole">to</code>, <code class="whole">per_page</code>, <code class="whole">last_page</code> and <code class="whole">total</code>, and its <code class="whole">links</code> has the URLs of the <code class="whole">first</code>, <code class="whole">prev</code> and <code class="whole">next</code> pages, which carry the page number and no other parameter, as in Restify for PHP. See <a href="reference.html#a-page">Reference</a>.</p>
+<h2 id="columns-a-repository-doesnt-list">Columns a repository doesn't list <a class="anchor" href="#columns-a-repository-doesnt-list" aria-label="Link to Columns a repository doesn&#x27;t list">#</a></h2>
+<p>A request that filters or sorts by a column the repository doesn't mark for it is answered as if that parameter weren't there. <code class="whole">?internal_notes=leak</code> returns the whole list, and <code class="whole">?sort=body</code> the default order. This is what Restify for PHP does, so clients can send extra parameters, such as a cache-buster <code class="whole">?_=1700000000</code>.</p>
+<p>The column never reaches the query. A field whose <code class="whole">can_see</code> refuses the user is ignored in the same way. But a field that <code class="whole">hide_from_index</code> or <code class="whole">fields_for</code> leaves out of a view can still be searched, filtered and sorted, so its values can be guessed: mark only columns whose values a client may see.</p>
+<p><code class="whole">?group_by=</code> with a column the repository doesn't mark <code class="whole">groupable</code> answers <code class="whole">422</code>. See <a href="#grouping">Grouping</a>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="fields.html" rel="prev"><small>Previous</small><b>Fields</b></a>
+      <a class="next" href="relationships.html" rel="next"><small>Next</small><b>Relationships</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

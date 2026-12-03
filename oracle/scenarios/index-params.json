@@ -1,0 +1,20 @@
+{
+  "scenario": "index-params",
+  "description": "Query parameters the repository does not declare are ignored, never refused.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "unknown-parameter-ignored", "request": {"method": "GET", "path": "/api/restify/posts?foo=bar&perPage=3"}},
+    {"id": "cache-buster-ignored", "request": {"method": "GET", "path": "/api/restify/posts?_=1700000000&perPage=3"}},
+    {"id": "undeclared-match-column-ignored", "request": {"method": "GET", "path": "/api/restify/posts?internal_notes=leak&perPage=3"}},
+    {"id": "undeclared-sort-ignored", "request": {"method": "GET", "path": "/api/restify/posts?sort=body&perPage=3"}},
+    {"id": "undeclared-related-ignored", "request": {"method": "GET", "path": "/api/restify/posts/1?related=secrets"}},
+    {"id": "per-page-not-a-number", "request": {"method": "GET", "path": "/api/restify/posts?perPage=abc"}},
+    {"id": "page-not-a-number", "request": {"method": "GET", "path": "/api/restify/posts?page=abc&perPage=3"}},
+    {"id": "group-by-undeclared", "request": {"method": "GET", "path": "/api/restify/posts?group_by=title"}},
+    {"id": "filters-not-base64", "request": {"method": "GET", "path": "/api/restify/posts?filters=not-base64&perPage=3"}},
+    {"id": "filters-empty-list", "request": {"method": "GET", "path": "/api/restify/posts?filters=W10%3D&perPage=3"}},
+    {"id": "with-meta-false", "request": {"method": "GET", "path": "/api/restify/posts?withMeta=false&perPage=1"}}
+  ]
+}

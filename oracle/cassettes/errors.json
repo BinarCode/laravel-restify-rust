@@ -1,0 +1,354 @@
+{
+    "version": 1,
+    "scenario": "errors",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "unauthenticated-without-token",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unauthenticated-with-unknown-token",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 99|nope"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "forbidden-by-allow-restify",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view repository tags. Check \"allowRestify\" policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "forbidden-by-show-policy",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "forbidden-by-store-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "Eve"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to store."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-missing-post",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/999",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-non-numeric-key",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/abc",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-update-missing-post",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/999",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": 1
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-delete-missing-post",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/999",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-unknown-repository",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/widgets",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 500,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Server Error"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "not-found-unknown-route",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/unknown/2/deeper/path",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The route api/restify/posts/1/unknown/2/deeper/path could not be found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "method-not-allowed-on-index",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": 1
+                }
+            },
+            "response": {
+                "status": 405,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The PATCH method is not supported for route api/restify/posts. Supported methods: GET, HEAD, POST."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unprocessable-store-without-title",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "No title"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "A post needs a title.",
+                    "errors": {
+                        "title": [
+                            "A post needs a title."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unprocessable-patch-negative-votes",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "votes": -5
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The votes field must be at least 0.",
+                    "errors": {
+                        "votes": [
+                            "The votes field must be at least 0."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

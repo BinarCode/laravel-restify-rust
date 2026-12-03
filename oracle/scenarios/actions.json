@@ -1,0 +1,28 @@
+{
+  "scenario": "actions",
+  "description": "Index, show and standalone actions: listings, running, validation, authorization and unknown actions.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "list-index-actions-as-admin", "request": {"method": "GET", "path": "/api/restify/posts/actions"}},
+    {"id": "list-index-actions-as-author", "request": {"method": "GET", "path": "/api/restify/posts/actions", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "list-show-actions", "request": {"method": "GET", "path": "/api/restify/posts/1/actions"}},
+    {"id": "run-index-action", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=publish-posts-action", "body": {"repositories": [3, 5]}}},
+    {"id": "index-action-published-the-posts", "request": {"method": "GET", "path": "/api/restify/posts?published_at=null"}},
+    {"id": "run-index-action-through-alias", "request": {"method": "POST", "path": "/api/restify/posts/action?action=publish-posts-action", "body": {"repositories": [8]}}},
+    {"id": "index-action-denied-for-one-model", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=publish-posts-action", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"repositories": [1, 4]}}},
+    {"id": "index-action-without-repositories", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=publish-posts-action", "body": {}}},
+    {"id": "index-action-on-all", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=publish-posts-action", "body": {"repositories": "all"}}},
+    {"id": "run-show-action", "request": {"method": "POST", "path": "/api/restify/posts/2/actions?action=publish-post-action", "body": {}}},
+    {"id": "run-show-action-through-alias", "request": {"method": "POST", "path": "/api/restify/posts/2/action?action=publish-post-action", "body": {}}},
+    {"id": "show-action-on-missing-model", "request": {"method": "POST", "path": "/api/restify/posts/999/actions?action=publish-post-action", "body": {}}},
+    {"id": "run-standalone-action", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=export-posts-action", "body": {"format": "json"}}},
+    {"id": "standalone-action-validates-payload", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=export-posts-action", "body": {"format": "xml"}}},
+    {"id": "unknown-action", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=does-not-exist", "body": {"repositories": [1]}}},
+    {"id": "missing-action-parameter", "request": {"method": "POST", "path": "/api/restify/posts/actions", "body": {"repositories": [1]}}},
+    {"id": "action-hidden-by-can-see", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=archive-posts-action", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"repositories": [5]}}},
+    {"id": "destructive-action-as-admin", "request": {"method": "POST", "path": "/api/restify/posts/actions?action=archive-posts-action", "body": {"repositories": [5]}}},
+    {"id": "destructive-action-soft-deleted", "request": {"method": "GET", "path": "/api/restify/posts/5"}}
+  ]
+}

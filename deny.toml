@@ -1,0 +1,15 @@
+# cargo-deny's configuration, used by .github/workflows/audit.yml.
+# Run it locally with `cargo deny check advisories sources`.
+
+[graph]
+all-features = true
+
+[advisories]
+# A crate with a known vulnerability fails the check. To accept one, add its RUSTSEC id here with
+# the reason, such as { id = "RUSTSEC-0000-0000", reason = "..." }.
+ignore = []
+
+[sources]
+# Every dependency comes from crates.io. A Git dependency or another registry fails the check.
+unknown-registry = "deny"
+unknown-git = "deny"

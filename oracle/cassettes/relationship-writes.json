@@ -1,0 +1,990 @@
+{
+    "version": 1,
+    "scenario": "relationship-writes",
+    "seed": "teams",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "attach-without-pivot-field",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The role field is required.",
+                    "errors": {
+                        "role": [
+                            "The role field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-with-invalid-pivot-field",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        3
+                    ],
+                    "role": "boss"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The selected role is invalid.",
+                    "errors": {
+                        "role": [
+                            "The selected role is invalid."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-missing-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        99
+                    ],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\User] 99"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-id-of-wrong-shape",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        [
+                            3
+                        ]
+                    ],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Each attached id must be an int or a string.",
+                    "errors": {
+                        "users": [
+                            "Each attached id must be an int or a string."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-nothing",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-other-user-refused-by-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": {
+                    "users": [
+                        1
+                    ],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "You cannot attach model:Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\User, to the model:Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Team, check your permissions."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-self",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": {
+                    "users": 3,
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "team_id": 2,
+                            "user_id": 3,
+                            "role": "member"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-as-admin",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        "1"
+                    ],
+                    "role": "owner"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "team_id": 2,
+                            "user_id": 1,
+                            "role": "owner"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "members-after-attach",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/2?related=users&relatablePerPage=5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Docs"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "3",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Cleo Reader",
+                                        "email": "cleo@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T11:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-to-missing-parent",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/99/attach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        1
+                    ],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Team]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-to-relationship-that-is-not-many-to-many",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/attach/notes",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "notes": [
+                        2
+                    ]
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Missing BelongsToMany or MorphToMany related for [notes]. This relationship should be in the related of the [TeamRepository] class. Or you are not authorized to use that repository (see `allowRestify` policy method)."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-to-unknown-relationship",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/attach/widgets",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "widgets": [
+                        1
+                    ]
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Missing BelongsToMany or MorphToMany related for [widgets]. This relationship should be in the related of the [TeamRepository] class. Or you are not authorized to use that repository (see `allowRestify` policy method)."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-as-guest",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/attach/users",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "users": [
+                        1
+                    ],
+                    "role": "member"
+                }
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "detach-refused-by-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/detach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "users": [
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "detach-as-admin",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/detach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "detach-model-not-attached",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/detach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "detach-missing-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/detach/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        99
+                    ]
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\User] 99"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "members-after-detach",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/2?related=users&relatablePerPage=5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Docs"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "sync-refused-by-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/sync/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "users": [
+                        2
+                    ]
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "You cannot sync key to the model:Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Team, check your permissions."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "sync-missing-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/sync/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        1,
+                        99
+                    ]
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\User] 99"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "sync-as-admin",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/sync/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": [
+                        2,
+                        1
+                    ],
+                    "role": "owner"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": []
+            },
+            "volatile": []
+        },
+        {
+            "id": "members-after-sync",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=users&relatablePerPage=5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "sync-to-nothing",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/2/sync/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "users": []
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": []
+            },
+            "volatile": []
+        },
+        {
+            "id": "members-after-sync-to-nothing",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/2?related=users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Docs"
+                        },
+                        "relationships": {
+                            "users": []
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-morph-to-many-refused-for-related-repository",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/attach/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "tags": [
+                        2
+                    ]
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Missing BelongsToMany or MorphToMany related for [tags]. This relationship should be in the related of the [TeamRepository] class. Or you are not authorized to use that repository (see `allowRestify` policy method)."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "attach-morph-to-many",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/attach/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "tags": [
+                        2,
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "taggable_type": "team",
+                            "taggable_id": 1,
+                            "tag_id": 2
+                        },
+                        {
+                            "taggable_type": "team",
+                            "taggable_id": 1,
+                            "tag_id": 3
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "sync-without-policy-method",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/sync/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "tags": [
+                        2
+                    ]
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Missing method [syncTags] in your [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Policies\\TeamPolicy] policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "detach-morph-to-many",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/detach/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "tags": [
+                        1,
+                        3
+                    ]
+                }
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-after-detach",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "tags": [
+                                {
+                                    "id": "2",
+                                    "type": "tags",
+                                    "attributes": {
+                                        "name": "laravel"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

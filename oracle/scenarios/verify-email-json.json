@@ -1,0 +1,22 @@
+{
+  "scenario": "verify-email-json",
+  "description": "Register mails a signed verification link when the user model implements MustVerifyEmail, and POST /api/verify/{id}/{hash} answers JSON when user_verify_url is empty: a good link, the same link again, a changed link, an email changed since, a deleted user.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "config": {"restify.auth.user_model": "Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\VerifiableUser", "restify.auth.user_verify_url": null},
+  "headers": {"accept": "application/json"},
+  "steps": [
+    {"id": "register-dan", "request": {"method": "POST", "path": "/api/register", "body": {"name": "Dan New", "email": "dan@example.com", "password": "secret-password", "password_confirmation": "secret-password"}}, "volatile": ["/meta/token"]},
+    {"id": "verify-changed-link", "request": {"method": "POST", "path": "/api/verify/4/97b3daf2226ef5d6b6ab7d8ecda3085bac049235?expires=1768474800&signature=0000000000000000000000000000000000000000000000000000000000000000"}},
+    {"id": "verify-without-signature", "request": {"method": "POST", "path": "/api/verify/4/97b3daf2226ef5d6b6ab7d8ecda3085bac049235"}},
+    {"id": "verify-dan", "request": {"method": "POST", "path": "{{mail:register-dan}}"}},
+    {"id": "dan-is-verified", "request": {"method": "GET", "path": "/api/restify/users/4", "headers": {"authorization": "Bearer 1|ada-token"}}},
+    {"id": "verify-dan-again", "request": {"method": "POST", "path": "{{mail:register-dan}}"}},
+    {"id": "register-eve", "request": {"method": "POST", "path": "/api/register", "body": {"name": "Eve New", "email": "eve@example.com", "password": "secret-password", "password_confirmation": "secret-password"}}, "volatile": ["/meta/token"]},
+    {"id": "eve-email-changed", "request": {"method": "PUT", "path": "/api/restify/users/5", "headers": {"authorization": "Bearer 1|ada-token"}, "body": {"name": "Eve New", "email": "eve.new@example.com"}}},
+    {"id": "verify-eve-old-email", "request": {"method": "POST", "path": "{{mail:register-eve}}"}},
+    {"id": "register-fay", "request": {"method": "POST", "path": "/api/register", "body": {"name": "Fay New", "email": "fay@example.com", "password": "secret-password", "password_confirmation": "secret-password"}}, "volatile": ["/meta/token"]},
+    {"id": "fay-deleted", "request": {"method": "DELETE", "path": "/api/restify/users/6", "headers": {"authorization": "Bearer 1|ada-token"}}},
+    {"id": "verify-deleted-fay", "request": {"method": "POST", "path": "{{mail:register-fay}}"}}
+  ]
+}

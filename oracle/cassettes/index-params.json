@@ -1,0 +1,786 @@
+{
+    "version": 1,
+    "scenario": "index-params",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "unknown-parameter-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?foo=bar&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "cache-buster-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?_=1700000000&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "undeclared-match-column-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?internal_notes=leak&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "undeclared-sort-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?sort=body&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "undeclared-related-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=secrets",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "per-page-not-a-number",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?perPage=abc",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Rust ownership explained",
+                                "excerpt": "Borrowing, moving an...",
+                                "votes": 20,
+                                "featured": 1,
+                                "rating": "4.75",
+                                "published_at": "2026-01-05T08:00:00.000000Z",
+                                "created_at": "2026-01-05T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Untitled draft",
+                                "excerpt": "",
+                                "votes": 20,
+                                "featured": 0,
+                                "rating": null,
+                                "published_at": null,
+                                "created_at": "2026-01-04T08:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Restify",
+                                "excerpt": "APIs for humans and...",
+                                "votes": 30,
+                                "featured": 0,
+                                "rating": "3.00",
+                                "published_at": "2026-01-03T12:30:00.000000Z",
+                                "created_at": "2026-01-03T12:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Laravel for Rust",
+                                "excerpt": "A new framework for...",
+                                "votes": 10,
+                                "featured": 1,
+                                "rating": "4.50",
+                                "published_at": "2026-01-02T09:00:00.000000Z",
+                                "created_at": "2026-01-02T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "page-not-a-number",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?page=abc&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-undeclared",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?group_by=title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The column [title] is not allowed for grouping. Allowed columns are: "
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "filters-not-base64",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?filters=not-base64&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 500,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Server Error"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "filters-empty-list",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?filters=W10%3D&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "featured": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Draft about sorting",
+                                "excerpt": "Ties and tiebreakers",
+                                "votes": 5,
+                                "featured": 0,
+                                "rating": "2.25",
+                                "published_at": null,
+                                "created_at": "2026-01-06T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "with-meta-false",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?withMeta=false&perPage=1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 7,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 1,
+                        "to": 1,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "featured": 0,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

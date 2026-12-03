@@ -1,0 +1,2 @@
+# The repository ignores every folder named vendor. This one holds three.js, which the site needs.
+!/vendor/

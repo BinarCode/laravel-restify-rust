@@ -1,0 +1,1622 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -16,7 +16,7 @@
+ [workspace]
+ 
+ [dependencies]
+-laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
++laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql", "minijinja"] }
+ laravel-restify = { path = "../restify", default-features = false, features = ["sanctum", "import", "mcp"] }
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+--- a/MIGRATION.md
++++ b/MIGRATION.md
+@@ -64,14 +64,14 @@
+ 
+ ### 1. Turn on SQLite's write-ahead log
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/restify_provider.rs`, `restify`
+ - **Do:** Add `journal_mode=wal` to `DATABASE_URL` in `.env`, such as `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`, and in every environment that runs the application. Creating records was about three times faster with it in the benchmark. It switches the database file itself, so the PHP application uses the log too: read the guide's section before you turn it on.
+ - **Read:** `sanctum.md`, "Many token requests on SQLite"
+ 
+ ### 2. The `viewRestify` gate
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/restify_provider.rs`, `view_restify`
+ - **Do:** PHP's `AuthorizeRestify` middleware asks the `viewRestify` gate before every Restify request, except in the `local` environment, and answers `401` "Unauthorized to view restify." when it says no. Write the same check in `view_restify`: call `next.run(request).await` for a user it lets in. If PHP's gate takes `?User`, guests reach it too, on a public repository's routes: call `request.authenticated()` before `request.user()`, which fails when no guard ran. The stub lets every request through in `local`, as PHP does, and refuses everyone in the other environments.
+ - **Read:** `authorization.md`, "Refusing some users everywhere"
+@@ -83,35 +83,35 @@
+ 
+ ### 3. Send the account emails
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/restify_provider.rs`, `restify`
+ - **Do:** PHP emails a password reset link. Rust sends it with the framework's mailer. Set the framework's `MAIL_*` settings to the ones PHP's `.env` has, and turn on the framework's `minijinja` feature in `Cargo.toml`: it renders the emails. Reset tokens are in PHP's `password_reset_tokens` table: a copy of the PHP database has it, and `restify:import --migrations` writes it for a new one. The emails have the framework's wording, not PHP's. To keep PHP's, write it in `resources/views/vendor/laravel/auth/`.
+ - **Read:** `authentication.md`, "Changing the emails"
+ 
+ ### 4. The middleware of the MCP servers
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `tests/restify_parity.rs`, `mcp_cassette!`
+ - **Do:** PHP runs middleware on its MCP servers that the import doesn't know: `UseMcpMode:wrapper` at `/mcp/restify`, `UseMcpMode:direct` at `/mcp/restify-direct`, `UseMcpMode:direct,read-only` at `/mcp/restify-read-only`, `UseMcpMode:wrapper,read-only` at `/mcp/restify-wrapper-read-only`. Rust's MCP server runs Restify's middleware only. If one of them sets the server's mode or makes it read-only, as Restify's own test application does, give that server's `mcp_cassette!` line below the same mode and read-only switch. Otherwise write it as framework middleware and add it with `Restify::middleware`.
+ - **Read:** `mcp.md`, and the framework's `middleware.md`
+ 
+ ### 5. The settings of the cassette `passwords`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `tests/restify_parity.rs`, `cassette!(.., "passwords")`
+ - **Do:** PHP recorded this cassette with these settings changed: `restify.auth.frontend_app_url` = `"http://localhost"`. Give its test an application set up the same way, with `configure().with_config(..)` or another provider, as the `mcp_app` function does for the MCP cassettes. If the application never runs that way, delete the cassette and its line.
+ - **Read:** `migrating-from-php.md`, "Record what PHP answers"
+ 
+ ### 6. The settings of the cassette `verify-email`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `tests/restify_parity.rs`, `cassette!(.., "verify-email")`
+ - **Do:** PHP recorded this cassette with these settings changed: `restify.auth.user_model` = `"Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\VerifiableUser"`. Give its test an application set up the same way, with `configure().with_config(..)` or another provider, as the `mcp_app` function does for the MCP cassettes. If the application never runs that way, delete the cassette and its line.
+ - **Read:** `migrating-from-php.md`, "Record what PHP answers"
+ 
+ ### 7. The settings of the cassette `verify-email-json`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `tests/restify_parity.rs`, `cassette!(.., "verify-email-json")`
+ - **Do:** PHP recorded this cassette with these settings changed: `restify.auth.user_model` = `"Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\VerifiableUser"`, `restify.auth.user_verify_url` = `null`. Give its test an application set up the same way, with `configure().with_config(..)` or another provider, as the `mcp_app` function does for the MCP cassettes. If the application never runs that way, delete the cassette and its line.
+ - **Read:** `migrating-from-php.md`, "Record what PHP answers"
+@@ -133,7 +133,7 @@
+ 
+ ### 9. `CommentPolicy::show`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/comment.rs`, `CommentPolicy::show`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -148,7 +148,7 @@
+ 
+ ### 10. `CommentPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/comment.rs`, `CommentPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -163,7 +163,7 @@
+ 
+ ### 11. The value PHP stores in `user_id` of `CommentRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/comment.rs`, `CommentRepository::creating`
+ - **Do:** PHP sets the column itself with `->value(..)`; clients can't. Set it in the repository's `creating` hook, as the guide's example sets the author of a post.
+ - **Read:** `writing.md`, "Setting columns the client can't"
+@@ -175,7 +175,7 @@
+ 
+ ### 12. `DocumentPolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/document.rs`, `DocumentPolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -190,7 +190,7 @@
+ 
+ ### 13. `DocumentPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/document.rs`, `DocumentPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -205,7 +205,7 @@
+ 
+ ### 14. `LabelPolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/label.rs`, `LabelPolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -220,7 +220,7 @@
+ 
+ ### 15. `LabelPolicy::store`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/label.rs`, `LabelPolicy::store`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -235,7 +235,7 @@
+ 
+ ### 16. `LabelPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/label.rs`, `LabelPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -250,28 +250,28 @@
+ 
+ ### 17. The middleware `RefuseLockedRequests` of `LabelRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/label.rs`, `label_refuse_locked_requests`
+ - **Do:** PHP runs the middleware `Binaryk\LaravelRestify\Tests\Oracle\App\Http\Middleware\RefuseLockedRequests` before every request to `/labels`. Translate its `handle` method, from the PHP application, into this function: return `Ok(next.run(request).await)` to let the request through. The stub answers `501` to every request of the repository until it is done.
+ - **Read:** `repositories.md`, "Middleware for one repository", and the framework's `middleware.md`
+ 
+ ### 18. Guests of the public repository `LabelRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/label.rs`, `LabelRepository::authorize`
+ - **Do:** `/labels` is public: guests reach its list, show and getters. Restify refuses a guest before the policy is asked. Read the methods of `Binaryk\LaravelRestify\Tests\Oracle\App\Policies\LabelPolicy` that take `?User`: for each question they let guests through, answer `Ok(())` for a guest instead of the refusal.
+ - **Read:** `repositories.md`, "Public repositories"
+ 
+ ### 19. Check the types `Notable` can point at
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/note.rs`, `Notable`
+ - **Do:** Rust reads `notes.notable_type` only when it holds one of `team`: the models with a relationship back to it. Run `SELECT DISTINCT notable_type FROM notes` on the PHP database. Add a variant for each other type, or a row of that type fails to load.
+ - **Read:** the framework's `model-relationships.md`, "Declaring polymorphic relationships"
+ 
+ ### 20. `NotePolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/note.rs`, `NotePolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -286,7 +286,7 @@
+ 
+ ### 21. `NotePolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/note.rs`, `NotePolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -301,7 +301,7 @@
+ 
+ ### 22. `PostPolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -316,7 +316,7 @@
+ 
+ ### 23. `PostPolicy::delete_bulk`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::delete_bulk`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -331,7 +331,7 @@
+ 
+ ### 24. `PostPolicy::show`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::show`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -346,7 +346,7 @@
+ 
+ ### 25. `PostPolicy::store_bulk`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::store_bulk`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -361,7 +361,7 @@
+ 
+ ### 26. `PostPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -376,7 +376,7 @@
+ 
+ ### 27. `PostPolicy::update_bulk`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostPolicy::update_bulk`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -391,35 +391,35 @@
+ 
+ ### 28. The filter `popular` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `ArticleRepository::scopes`
+ - **Do:** PHP filters with its own query. Write it in the scope. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PopularMatchFilter`, in the PHP application.
+ - **Read:** `filtering.md`, "Scopes"
+ 
+ ### 29. The sort `comments_count` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `ArticleRepository::scopes`
+ - **Do:** PHP sorts with its own query. Write it in the scope. The stub leaves the order as it is. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\CommentsCountSort`, in the PHP application.
+ - **Read:** `filtering.md`, "Scopes"
+ 
+ ### 30. The sort `users.attributes.name` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `ArticleRepository::scopes`
+ - **Do:** PHP sorts with its own query. Write it in the scope. The stub leaves the order as it is. It reads a column of the relationship `user`: select it with a subquery, as the guide's author name example does.
+ - **Read:** `filtering.md`, "Scopes"
+ 
+ ### 31. The search `user` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `ArticleRepository::scopes`
+ - **Do:** PHP searches with its own query. Write the condition in the scope. The stub matches no row. It reads a column of the relationship `user`: select it with a subquery, as the guide's author name example does.
+ - **Read:** `filtering.md`, "Scopes"
+ 
+ ### 32. The advanced filter `featureds` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_featureds_filter`
+ - **Do:** Write what PHP's `filter()` does in `article_featureds_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\FeaturedFilter`, in `tests/Oracle/App/Restify/Filters/FeaturedFilter.php`. The import wrote PHP's rules for the value in `article_featureds_rules`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -434,7 +434,7 @@
+ 
+ ### 33. The advanced filter `status` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_status_filter`
+ - **Do:** Write what PHP's `filter()` does in `article_status_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\StatusFilter`, in `tests/Oracle/App/Restify/Filters/StatusFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -453,7 +453,7 @@
+ 
+ ### 34. The advanced filter `published-after` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_published_after_filter`
+ - **Do:** Write what PHP's `filter()` does in `article_published_after_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\PublishedAfterFilter`, in `tests/Oracle/App/Restify/Filters/PublishedAfterFilter.php`.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -468,7 +468,7 @@
+ 
+ ### 35. The advanced filter `authors` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_authors_filter`
+ - **Do:** Write what PHP's `filter()` does in `article_authors_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\AuthorsFilter`, in `tests/Oracle/App/Restify/Filters/AuthorsFilter.php`. The options are what PHP's `options()` returned when the manifest was exported. If PHP reads them from the database, they may differ now.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -483,7 +483,7 @@
+ 
+ ### 36. Who sees the advanced filter `authors` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_authors_filter_can_see`
+ - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Until then nobody sees the filter, and an item naming it is ignored.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -495,7 +495,7 @@
+ 
+ ### 37. The advanced filter `votes` of `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `article_votes_filter`
+ - **Do:** Write what PHP's `filter()` does in `article_votes_filter`. It gets the query, the item's `value` and the item's other keys, such as an `operator`. The stub keeps no rows. PHP's code is the class `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Filters\VotesFilter`, in `tests/Oracle/App/Restify/Filters/VotesFilter.php`.
+ - **Read:** `filtering.md`, "Advanced filters"
+@@ -512,7 +512,7 @@
+ 
+ ### 38. The model hooks of `Post` (`booted`), for `ArticleRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `ArticleRepository::creating`
+ - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
+ - **Read:** `writing.md`, "Setting columns the client can't"
+@@ -529,7 +529,7 @@
+ 
+ ### 39. The model hooks of `Post` (`booted`), for `BulletinRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `BulletinRepository::creating`
+ - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
+ - **Read:** `writing.md`, "Setting columns the client can't"
+@@ -546,7 +546,7 @@
+ 
+ ### 40. The computed field `excerpt` of `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `post_excerpt_value`
+ - **Do:** Return what PHP shows. The stub shows `null`. If the value needs the request, such as the logged-in user, use `Field::computed_with` with an `async fn(&Model, &Request)` instead.
+ - **Read:** `fields.md`, "Computed fields"
+@@ -558,7 +558,7 @@
+ 
+ ### 41. Who sees `featured` in `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `post_featured_can_see`
+ - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
+ - **Read:** `fields.md`, "Showing a field to some users"
+@@ -570,7 +570,7 @@
+ 
+ ### 42. Who may send `featured` to create in `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `post_featured_can_store`
+ - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
+ - **Read:** `writing.md`, "Fields only some users may write"
+@@ -582,7 +582,7 @@
+ 
+ ### 43. Who may send `featured` with `PUT` in `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `post_featured_can_update`
+ - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
+ - **Read:** `writing.md`, "Fields only some users may write"
+@@ -594,7 +594,7 @@
+ 
+ ### 44. The model hooks of `Post` (`booted`), for `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostRepository::creating`
+ - **Do:** PHP runs this code around every write of a `Post`. When it needs the request or the logged-in user, write it in the repository's `creating` and `updating` hooks. Otherwise write it as the model's own hooks (the framework's `models.md`, "Hooks"), so writes outside Restify run it too. PHP's `??=` on `user_id` sets the column only when it is still empty: when the client sent a value, PHP keeps it. Do the same in `creating`: return early when the input holds the column, with `if let Sometimes::Present(_) = input.user_id { return Ok(create); }` (or `if input.user_id.is_some()` when the input's field is an `Option`), then set it. When the input has no such field, the client can't send it, so set it every time.
+ - **Read:** `writing.md`, "Setting columns the client can't"
+@@ -611,7 +611,7 @@
+ 
+ ### 45. The global search subtitle of `PostRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post.rs`, `PostRepository::subtitle`
+ - **Do:** PHP computes each result's `subTitle` in `subtitle()`. Return the same text. The stub shows `null`.
+ - **Read:** `filtering.md`, "Global search"
+@@ -626,7 +626,7 @@
+ 
+ ### 46. Who may run the action `publish-posts-action`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `PublishPostsAction::can_run`
+ - **Do:** Return what PHP's `canRun` returns. The model is each one the action runs on, or `None` for a standalone one. The stub returns `false`, so nobody runs it.
+ - **Read:** `actions.md`, "Who may see and run one"
+@@ -638,7 +638,7 @@
+ 
+ ### 47. What the action `publish-posts-action` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `PublishPostsAction::handle`
+ - **Do:** Translate PHP's `handle`. It gets the query of the `Post`s it runs on. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -655,7 +655,7 @@
+ 
+ ### 48. What the action `publish-post-action` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `PublishPostAction::handle`
+ - **Do:** Translate PHP's `handle`. It gets the `Post` in the URL. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -672,7 +672,7 @@
+ 
+ ### 49. What the action `export-posts-action` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `ExportPostsAction::handle`
+ - **Do:** Translate PHP's `handle`. It gets the repository's query. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP starts its own `Post::query()`. Use the query `handle` gets instead, as the guide's examples do: it is the repository's query, without soft-deleted rows. Call `.clone()` on it to run more than one query, such as two counts. Start a new `Post::query()` only when PHP's rows differ from the repository's, as when the repository's `query` hides some rows. Rust's `Post::query()` keeps soft-deleted rows, which PHP's leaves out: add `.filter(Post::deleted_at.is_null())`.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -692,7 +692,7 @@
+ 
+ ### 50. Who sees the action `archive-posts-action`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `ArchivePostsAction::can_see`
+ - **Do:** Return what PHP's `canSee` closure returns. The stub returns `false`, so nobody sees or runs the action.
+ - **Read:** `actions.md`, "Who may see and run one"
+@@ -704,7 +704,7 @@
+ 
+ ### 51. What the action `archive-posts-action` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `ArchivePostsAction::handle`
+ - **Do:** Translate PHP's `handle`. It gets the query of the `Post`s it runs on. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP's `delete()` only sets `deleted_at` on a `Post`. Set the column with `update!` instead of deleting the row.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -721,7 +721,7 @@
+ 
+ ### 52. What the getter `stats` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `PostStatsGetter::handle`
+ - **Do:** Translate PHP's `handle`. It gets the repository's query. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`. PHP starts its own `Post::query()`. Use the query `handle` gets instead, as the guide's examples do: it is the repository's query, without soft-deleted rows. Call `.clone()` on it to run more than one query, such as two counts. Start a new `Post::query()` only when PHP's rows differ from the repository's, as when the repository's `query` hides some rows. Rust's `Post::query()` keeps soft-deleted rows, which PHP's leaves out: add `.filter(Post::deleted_at.is_null())`.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -742,7 +742,7 @@
+ 
+ ### 53. What the getter `word-count` does
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/post_actions.rs`, `PostWordCountGetter::handle`
+ - **Do:** Translate PHP's `handle`. It gets the `Post` in the URL. Answer with `Reply`: PHP's `ok()` is `Reply::ok()`, `ok($message)` is `Reply::message(..)`, `data($value)` is `Reply::data(..)` and `response()->json($body)` is `Reply::json(..)`. The stub answers `501`.
+ - **Read:** `actions.md`, "What a handler answers"
+@@ -757,7 +757,7 @@
+ 
+ ### 54. `TagPolicy::allow_restify`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/tag.rs`, `TagPolicy::allow_restify`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -772,14 +772,14 @@
+ 
+ ### 55. Check the types `Taggable` can point at
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `Taggable`
+ - **Do:** Rust reads `taggables.taggable_type` only when it holds one of `team`: the models with a relationship back to it. Run `SELECT DISTINCT taggable_type FROM taggables` on the PHP database. Add a variant for each other type, or a row of that type fails to load.
+ - **Read:** the framework's `model-relationships.md`, "Declaring polymorphic relationships"
+ 
+ ### 56. `TeamPolicy::attach_tags`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::attach_tags`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -794,7 +794,7 @@
+ 
+ ### 57. `TeamPolicy::attach_users`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::attach_users`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Attach("users")` once for each `User` sent, which is the last argument, as in PHP.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -809,7 +809,7 @@
+ 
+ ### 58. `TeamPolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -824,7 +824,7 @@
+ 
+ ### 59. `TeamPolicy::detach_tags`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::detach_tags`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("tags")` once for each `Tag` sent, which is the last argument, as in PHP.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -839,7 +839,7 @@
+ 
+ ### 60. `TeamPolicy::detach_users`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::detach_users`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Detach("users")` once for each `User` sent, which is the last argument, as in PHP.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -854,7 +854,7 @@
+ 
+ ### 61. `TeamPolicy::sync_users`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::sync_users`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs. `authorize` asks it for `Action::Sync("users")`, with every `User` the sync keeps as the last argument, as PHP passes them.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -869,7 +869,7 @@
+ 
+ ### 62. `TeamPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/team.rs`, `TeamPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -884,7 +884,7 @@
+ 
+ ### 63. `UserPolicy::delete`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/user.rs`, `UserPolicy::delete`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -899,7 +899,7 @@
+ 
+ ### 64. `UserPolicy::update`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/user.rs`, `UserPolicy::update`
+ - **Do:** Translate the PHP method into this one. Return `true` where PHP returns `true`. A PHP method that takes `?User` lets guests in; here a guest is refused before the method runs.
+ - **Read:** `authorization.md`, "Using policies"
+@@ -914,7 +914,7 @@
+ 
+ ### 65. Who sees `email` in `UserRepository`
+ 
+-- [ ] Done
++- [x] Done
+ - **Rust:** `src/models/user.rs`, `user_email_can_see`
+ - **Do:** Replace the `Ok(false)` after the marker with what PHP's closure returns. Read the user with `request.user()`. Keep the `request.authenticated()` check above it: login and register have no guard, so `request.user()` fails there, and a guest gets `false`, which refuses.
+ - **Read:** `fields.md`, "Showing a field to some users"
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -4,10 +4,15 @@
+ use crate::models::User;
+ 
+ pub fn configure() -> ApplicationBuilder {
++    configure_with(crate::restify_provider::restify())
++}
++
++/// The application with `restify` as its Restify provider, such as one with email verification on.
++pub fn configure_with(restify: restify::Restify) -> ApplicationBuilder {
+     Application::configure()
+         .with_providers(|providers| {
+             providers.add(crate::restify_provider::sanctum());
+-            providers.add(crate::restify_provider::restify());
++            providers.add(restify);
+         })
+         .with_migrations(laravel::db::migrations!("database/migrations"))
+         .with_schema(laravel::db::schema!("database/schema"))
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -5,4 +5,4 @@
+ pub mod seeders;
+ pub mod testing;
+ 
+-pub use app::{configure, create};
++pub use app::{configure, configure_with, create};
+--- a/src/models/comment.rs
++++ b/src/models/comment.rs
+@@ -40,14 +40,12 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _comment: &Comment) -> bool {
+-        // TODO(restify-import #8): `CommentPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, comment: &Comment) -> bool {
++        user.is_admin || comment.user_id == Some(user.id)
+     }
+ 
+-    pub fn show(_user: &User, _comment: &Comment) -> bool {
+-        // TODO(restify-import #9): `CommentPolicy::show`. See MIGRATION.md.
+-        false
++    pub fn show(user: &User, comment: &Comment) -> bool {
++        user.is_admin || comment.flagged_reason.is_none()
+     }
+ 
+     pub fn store(_user: &User) -> bool {
+@@ -55,9 +53,8 @@
+         true
+     }
+ 
+-    pub fn update(_user: &User, _comment: &Comment) -> bool {
+-        // TODO(restify-import #10): `CommentPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, comment: &Comment) -> bool {
++        comment.user_id == Some(user.id)
+     }
+ }
+ 
+@@ -126,13 +123,15 @@
+         ]
+     }
+ 
++    /// A new comment belongs to the user who writes it. No input can set the author.
+     async fn creating(
+         create: CreateBuilder<Comment>,
+         _input: &NewComment,
+-        _request: &Request,
++        request: &Request,
+     ) -> laravel::Result<CreateBuilder<Comment>> {
+-        // TODO(restify-import #11): The value PHP stores in `user_id` of `CommentRepository`. See MIGRATION.md.
+-        Ok(create)
++        let user: User = request.user().await?.or_abort(401)?;
++
++        Ok(create.set(Comment::user_id, user.id))
+     }
+ 
+     async fn authorize(action: Action, request: &Request, comment: Option<&Comment>) -> laravel::Result<()> {
+--- a/src/models/document.rs
++++ b/src/models/document.rs
+@@ -39,9 +39,8 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _document: &Document) -> bool {
+-        // TODO(restify-import #12): `DocumentPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, _document: &Document) -> bool {
++        user.is_admin
+     }
+ 
+     pub fn show(_user: &User, _document: &Document) -> bool {
+@@ -59,9 +58,8 @@
+         true
+     }
+ 
+-    pub fn update(_user: &User, _document: &Document) -> bool {
+-        // TODO(restify-import #13): `DocumentPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, _document: &Document) -> bool {
++        user.is_admin
+     }
+ }
+ 
+--- a/src/models/label.rs
++++ b/src/models/label.rs
+@@ -33,9 +33,8 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _label: &Label) -> bool {
+-        // TODO(restify-import #14): `LabelPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, _label: &Label) -> bool {
++        user.is_admin
+     }
+ 
+     pub fn show(_user: &User, _label: &Label) -> bool {
+@@ -43,14 +42,12 @@
+         true
+     }
+ 
+-    pub fn store(_user: &User) -> bool {
+-        // TODO(restify-import #15): `LabelPolicy::store`. See MIGRATION.md.
+-        false
++    pub fn store(user: &User) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn update(_user: &User, _label: &Label) -> bool {
+-        // TODO(restify-import #16): `LabelPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, _label: &Label) -> bool {
++        user.is_admin
+     }
+ }
+ 
+@@ -96,9 +93,13 @@
+     }
+ 
+     async fn authorize(action: Action, request: &Request, label: Option<&Label>) -> laravel::Result<()> {
+-        // TODO(restify-import #18): Guests of the public repository `LabelRepository`. See MIGRATION.md.
++        // PHP's `allowRestify` and `show` take `?User`: guests may list and read labels, and nothing
++        // else.
+         if !request.authenticated().await? {
+-            return Err(laravel::abort(403));
++            return match action {
++                Action::AllowRestify | Action::Index | Action::Show => Ok(()),
++                _ => Err(laravel::abort(403)),
++            };
+         }
+         match (action, label) {
+             (Action::AllowRestify, _) => request.authorize(LabelPolicy::allow_restify, ()).await,
+@@ -114,7 +115,10 @@
+ 
+ /// PHP's middleware `Binaryk\LaravelRestify\Tests\Oracle\App\Http\Middleware\RefuseLockedRequests`.
+ #[middleware]
+-async fn label_refuse_locked_requests(_request: Request, _next: Next) -> laravel::Result<Response> {
+-    // TODO(restify-import #17): The middleware `RefuseLockedRequests` of `LabelRepository`. See MIGRATION.md.
+-    Err(laravel::abort(501))
++async fn label_refuse_locked_requests(request: Request, next: Next) -> laravel::Result<Response> {
++    if request.header("x-locked").is_some() {
++        return Err(laravel::abort_with(423, "The labels are locked."));
++    }
++
++    Ok(next.run(request).await)
+ }
+--- a/src/models/note.rs
++++ b/src/models/note.rs
+@@ -29,7 +29,6 @@
+ /// The models a `notable` relationship can point at.
+ #[morph]
+ pub enum Notable {
+-    // TODO(restify-import #19): Check the types `Notable` can point at. See MIGRATION.md.
+     Team(Team),
+ }
+ 
+@@ -44,9 +43,8 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _note: &Note) -> bool {
+-        // TODO(restify-import #20): `NotePolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, _note: &Note) -> bool {
++        user.is_admin
+     }
+ 
+     pub fn show(_user: &User, _note: &Note) -> bool {
+@@ -59,9 +57,8 @@
+         true
+     }
+ 
+-    pub fn update(_user: &User, _note: &Note) -> bool {
+-        // TODO(restify-import #21): `NotePolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, _note: &Note) -> bool {
++        user.is_admin
+     }
+ }
+ 
+--- a/src/models/post.rs
++++ b/src/models/post.rs
+@@ -1,12 +1,12 @@
+ //! The model `Post` and its Restify repository, generated by `restify:import`.
+ 
+ use laravel::auth::policy;
+-use laravel::db;
+-use laravel::db::Builder;
++use laravel::db::{self, Builder, IntoExpr, col};
+ use laravel::model::{BelongsTo, BelongsToMany, Column, CreateBuilder, HasMany, UpdateBuilder, join_row, model};
+ use laravel::numeric::Decimal;
+ use laravel::prelude::*;
+ use laravel::time::Timestamp;
++use laravel::time::civil::Date;
+ use laravel::validation::{Rule, Rules, Sometimes};
+ use restify::{
+     Action, Custom, EloquentTimestamp, Field, Filter, GlobalSearch, MatchKind, McpTools, Related, Repository, Schema,
+@@ -70,19 +70,16 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _post: &Post) -> bool {
+-        // TODO(restify-import #22): `PostPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, post: &Post) -> bool {
++        user.is_admin || (post.user_id == user.id && !post.featured)
+     }
+ 
+-    pub fn delete_bulk(_user: &User, _post: &Post) -> bool {
+-        // TODO(restify-import #23): `PostPolicy::delete_bulk`. See MIGRATION.md.
+-        false
++    pub fn delete_bulk(user: &User, _post: &Post) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn show(_user: &User, _post: &Post) -> bool {
+-        // TODO(restify-import #24): `PostPolicy::show`. See MIGRATION.md.
+-        false
++    pub fn show(user: &User, post: &Post) -> bool {
++        user.is_admin || post.user_id == user.id || post.published_at.is_some()
+     }
+ 
+     pub fn store(_user: &User) -> bool {
+@@ -90,19 +87,16 @@
+         true
+     }
+ 
+-    pub fn store_bulk(_user: &User) -> bool {
+-        // TODO(restify-import #25): `PostPolicy::store_bulk`. See MIGRATION.md.
+-        false
++    pub fn store_bulk(user: &User) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn update(_user: &User, _post: &Post) -> bool {
+-        // TODO(restify-import #26): `PostPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, post: &Post) -> bool {
++        user.is_admin || post.user_id == user.id
+     }
+ 
+-    pub fn update_bulk(_user: &User, _post: &Post) -> bool {
+-        // TODO(restify-import #27): `PostPolicy::update_bulk`. See MIGRATION.md.
+-        false
++    pub fn update_bulk(user: &User, _post: &Post) -> bool {
++        user.is_admin
+     }
+ }
+ 
+@@ -150,14 +144,25 @@
+ 
+     fn scopes() -> Vec<Scope<Post>> {
+         vec![
+-            // TODO(restify-import #28): The filter `popular` of `ArticleRepository`. See MIGRATION.md.
+-            Scope::matching("popular", |query, _value, _negated| query.filter(db::raw!("1 = 0"))),
+-            // TODO(restify-import #29): The sort `comments_count` of `ArticleRepository`. See MIGRATION.md.
+-            Scope::sorting("comments_count", |query, _descending| query),
+-            // TODO(restify-import #30): The sort `users.attributes.name` of `ArticleRepository`. See MIGRATION.md.
+-            Scope::sorting("users.attributes.name", |query, _descending| query),
+-            // TODO(restify-import #31): The search `user` of `ArticleRepository`. See MIGRATION.md.
+-            Scope::searching("user", |_term| db::raw!("1 = 0").into()),
++            // `?popular=true` keeps the posts with at least 20 votes; `false` and `-popular` the others.
++            Scope::matching("popular", |query, value, negated| {
++                if (value != "false") != negated {
++                    query.filter(Post::votes.ge(20))
++                } else {
++                    query.filter(Post::votes.lt(20))
++                }
++            }),
++            Scope::sorting("comments_count", |query, descending| {
++                let comments = db::table("comments")
++                    .select([col("*").count()])
++                    .filter(col("comments.post_id").eq(col("posts.id")));
++                query.order_by(if descending { comments.desc() } else { comments.asc() })
++            }),
++            Scope::sorting("users.attributes.name", |query, descending| {
++                let name = author_name();
++                query.order_by(if descending { name.desc() } else { name.asc() })
++            }),
++            Scope::searching("user", |term| author_name().into_expr().like(format!("%{term}%"))),
+             Scope::advanced(
+                 Filter::boolean("featureds", article_featureds_filter)
+                     .title("Featured Filter")
+@@ -199,13 +204,18 @@
+         Some(Post::deleted_at)
+     }
+ 
++    /// PHP's `Post::booted`: a post sent without an author belongs to the user who creates it.
+     async fn creating(
+         create: CreateBuilder<Post>,
+-        _input: &NewArticle,
+-        _request: &Request,
++        input: &NewArticle,
++        request: &Request,
+     ) -> laravel::Result<CreateBuilder<Post>> {
+-        // TODO(restify-import #38): The model hooks of `Post` (`booted`), for `ArticleRepository`. See MIGRATION.md.
+-        Ok(create)
++        if let Sometimes::Present(_) = input.user_id {
++            return Ok(create);
++        }
++        let user: User = request.user().await?.or_abort(401)?;
++
++        Ok(create.set(Post::user_id, user.id))
+     }
+ 
+     async fn authorize(action: Action, request: &Request, post: Option<&Post>) -> laravel::Result<()> {
+@@ -230,27 +240,34 @@
+ }
+ 
+ /// Applies the advanced filter `featureds`, PHP's `FeaturedFilter`.
+-fn article_featureds_filter(query: Builder<Post>, _value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
+-    // TODO(restify-import #32): The advanced filter `featureds` of `ArticleRepository`. See MIGRATION.md.
+-    query.filter(db::raw!("1 = 0"))
++fn article_featureds_filter(query: Builder<Post>, value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
++    query.filter(Post::featured.eq(truthy(value.get("featured"))))
+ }
+ 
+ /// Applies the advanced filter `status`, PHP's `StatusFilter`.
+-fn article_status_filter(query: Builder<Post>, _value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
+-    // TODO(restify-import #33): The advanced filter `status` of `ArticleRepository`. See MIGRATION.md.
+-    query.filter(db::raw!("1 = 0"))
++fn article_status_filter(query: Builder<Post>, value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
++    match value.as_str() {
++        Some("published") => query.filter(Post::published_at.is_not_null()),
++        Some("draft") => query.filter(Post::published_at.is_null()),
++        _ => query,
++    }
+ }
+ 
+ /// Applies the advanced filter `published-after`, PHP's `PublishedAfterFilter`.
+-fn article_published_after_filter(query: Builder<Post>, _value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
+-    // TODO(restify-import #34): The advanced filter `published-after` of `ArticleRepository`. See MIGRATION.md.
+-    query.filter(db::raw!("1 = 0"))
++fn article_published_after_filter(query: Builder<Post>, value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
++    match value.as_str().and_then(|day| day.parse::<Date>().ok()) {
++        Some(day) => query.filter(Post::published_at.expr().date().gt(day)),
++        None => query,
++    }
+ }
+ 
+ /// Applies the advanced filter `authors`, PHP's `AuthorsFilter`.
+-fn article_authors_filter(query: Builder<Post>, _value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
+-    // TODO(restify-import #35): The advanced filter `authors` of `ArticleRepository`. See MIGRATION.md.
+-    query.filter(db::raw!("1 = 0"))
++fn article_authors_filter(query: Builder<Post>, value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
++    let ids: Vec<i64> = match value {
++        Value::Array(ids) => ids.iter().filter_map(Value::as_i64).collect(),
++        other => other.as_i64().into_iter().collect(),
++    };
++    query.filter(Post::user_id.is_in(ids))
+ }
+ 
+ /// Whether the request sees the advanced filter `authors`.
+@@ -259,14 +276,43 @@
+     if !request.authenticated().await? {
+         return Ok(false);
+     }
+-    // TODO(restify-import #36): Who sees the advanced filter `authors` of `ArticleRepository`. See MIGRATION.md.
+-    Ok(false)
++    let user: Option<User> = request.user().await?;
++
++    Ok(user.is_some_and(|user| user.is_admin))
+ }
+ 
+ /// Applies the advanced filter `votes`, PHP's `VotesFilter`.
+-fn article_votes_filter(query: Builder<Post>, _value: &Value, _rest: &Map<String, Value>) -> Builder<Post> {
+-    // TODO(restify-import #37): The advanced filter `votes` of `ArticleRepository`. See MIGRATION.md.
+-    query.filter(db::raw!("1 = 0"))
++fn article_votes_filter(query: Builder<Post>, value: &Value, rest: &Map<String, Value>) -> Builder<Post> {
++    let votes = value
++        .as_i64()
++        .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
++        .unwrap_or_default();
++
++    match rest.get("operator").and_then(Value::as_str) {
++        Some("<=") => query.filter(Post::votes.le(votes)),
++        Some("=") => query.filter(Post::votes.eq(votes)),
++        _ => query.filter(Post::votes.ge(votes)),
++    }
++}
++
++/// The name of the post's author, as a subquery.
++fn author_name() -> db::Builder {
++    db::table("users")
++        .select([col("users.name")])
++        .filter(col("users.id").eq(col("posts.user_id")))
++        .limit(1)
++}
++
++/// Whether a JSON value is true as PHP's `(bool)` reads it.
++fn truthy(value: Option<&Value>) -> bool {
++    match value {
++        Some(Value::Bool(value)) => *value,
++        Some(Value::Number(number)) => number.as_f64().is_some_and(|number| number != 0.0),
++        Some(Value::String(text)) => !text.is_empty() && text != "0",
++        Some(Value::Array(items)) => !items.is_empty(),
++        Some(Value::Object(_)) => true,
++        Some(Value::Null) | None => false,
++    }
+ }
+ 
+ /// What a client sends to create a post. Only these fields can be written.
+@@ -316,13 +362,16 @@
+         Some(Post::deleted_at)
+     }
+ 
++    /// PHP's `Post::booted`: a new post belongs to the user who creates it. Clients can't send
++    /// `user_id` here.
+     async fn creating(
+         create: CreateBuilder<Post>,
+         _input: &NewBulletin,
+-        _request: &Request,
++        request: &Request,
+     ) -> laravel::Result<CreateBuilder<Post>> {
+-        // TODO(restify-import #39): The model hooks of `Post` (`booted`), for `BulletinRepository`. See MIGRATION.md.
+-        Ok(create)
++        let user: User = request.user().await?.or_abort(401)?;
++
++        Ok(create.set(Post::user_id, user.id))
+     }
+ 
+     async fn authorize(action: Action, request: &Request, post: Option<&Post>) -> laravel::Result<()> {
+@@ -403,6 +452,8 @@
+ 
+     fn fields() -> Vec<Field<Post>> {
+         vec![
++            // `/posts/filters` lists the matchable fields in this order, which is the order of PHP's
++            // `$match`.
+             Field::query_only(Post::id).searchable().matchable().sortable(),
+             Field::new(Post::title).searchable().matchable().sortable(),
+             Field::new(Post::user_id).matchable_as(MatchKind::Array),
+@@ -449,12 +500,15 @@
+         Some(Post::deleted_at)
+     }
+ 
++    /// PHP's `Post::booted`: a new post belongs to the user who creates it. `user_id` is read-only
++    /// here, so clients can't send it.
+     async fn creating(
+         create: CreateBuilder<Post>,
+         input: &NewPost,
+-        _request: &Request,
++        request: &Request,
+     ) -> laravel::Result<CreateBuilder<Post>> {
+-        // TODO(restify-import #44): The model hooks of `Post` (`booted`), for `PostRepository`. See MIGRATION.md.
++        let user: User = request.user().await?.or_abort(401)?;
++        let create = create.set(Post::user_id, user.id);
+         let create = create.set(Post::published_at, input.published_at.map(EloquentTimestamp::timestamp));
+         Ok(create)
+     }
+@@ -497,16 +551,14 @@
+         post.title.clone()
+     }
+ 
+-    fn subtitle(_post: &Post) -> Option<String> {
+-        // TODO(restify-import #45): The global search subtitle of `PostRepository`. See MIGRATION.md.
+-        None
++    fn subtitle(post: &Post) -> Option<String> {
++        Some(format!("{} votes", post.votes))
+     }
+ }
+ 
+ /// The value of the computed field `excerpt`.
+-fn post_excerpt_value(_post: &Post) -> Value {
+-    // TODO(restify-import #40): The computed field `excerpt` of `PostRepository`. See MIGRATION.md.
+-    Value::Null
++fn post_excerpt_value(post: &Post) -> Value {
++    Value::from(post.body.as_deref().unwrap_or_default().limit(20))
+ }
+ 
+ /// Whether the request passes the `can_see` gate of the field `featured`.
+@@ -515,8 +567,9 @@
+     if !request.authenticated().await? {
+         return Ok(false);
+     }
+-    // TODO(restify-import #41): Who sees `featured` in `PostRepository`. See MIGRATION.md.
+-    Ok(false)
++    let user: Option<User> = request.user().await?;
++
++    Ok(user.is_some_and(|user| user.is_admin))
+ }
+ 
+ /// Whether the request passes the `can_store` gate of the field `featured`.
+@@ -525,8 +578,9 @@
+     if !request.authenticated().await? {
+         return Ok(false);
+     }
+-    // TODO(restify-import #42): Who may send `featured` to create in `PostRepository`. See MIGRATION.md.
+-    Ok(false)
++    let user: Option<User> = request.user().await?;
++
++    Ok(user.is_some_and(|user| user.is_admin))
+ }
+ 
+ /// Whether the request passes the `can_update` gate of the field `featured`.
+@@ -535,6 +589,7 @@
+     if !request.authenticated().await? {
+         return Ok(false);
+     }
+-    // TODO(restify-import #43): Who may send `featured` with `PUT` in `PostRepository`. See MIGRATION.md.
+-    Ok(false)
++    let user: Option<User> = request.user().await?;
++
++    Ok(user.is_some_and(|user| user.is_admin))
+ }
+--- a/src/models/post_actions.rs
++++ b/src/models/post_actions.rs
+@@ -1,10 +1,12 @@
+ //! The actions and getters of the `post` repositories, generated by `restify:import`.
+ 
+ use laravel::db::Builder;
++use laravel::model::update;
+ use laravel::prelude::*;
+ use restify::{CustomAction, NoInput, Reply, Schema};
++use serde_json::json;
+ 
+-use crate::models::Post;
++use crate::models::{Post, PostPolicy, User};
+ 
+ /// The PHP action `Binaryk\LaravelRestify\Tests\Oracle\App\Restify\Actions\PublishPostsAction`
+ /// (`tests/Oracle/App/Restify/Actions/PublishPostsAction.php`).
+@@ -15,14 +17,21 @@
+     type Target = Builder<Post>;
+     type Input = NoInput;
+ 
+-    async fn can_run(_request: &Request, _post: Option<&Post>) -> laravel::Result<bool> {
+-        // TODO(restify-import #46): Who may run the action `publish-posts-action`. See MIGRATION.md.
+-        Ok(false)
++    async fn can_run(request: &Request, post: Option<&Post>) -> laravel::Result<bool> {
++        match post {
++            Some(post) => request.can(PostPolicy::update, post).await,
++            None => Ok(false),
++        }
+     }
+ 
+-    async fn handle(_input: NoInput, _request: &Request, _posts: Builder<Post>) -> laravel::Result<Reply> {
+-        // TODO(restify-import #47): What the action `publish-posts-action` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++    async fn handle(_input: NoInput, _request: &Request, posts: Builder<Post>) -> laravel::Result<Reply> {
++        let ids = posts.pluck(Post::id).await?;
++        update!(Post::query().filter(Post::id.is_in(ids.clone())) {
++            published_at: laravel::now(),
++        })
++        .await?;
++
++        Ok(Reply::data(json!({ "published": ids })))
+     }
+ }
+ 
+@@ -39,9 +48,13 @@
+         Ok(true)
+     }
+ 
+-    async fn handle(_input: NoInput, _request: &Request, _post: Post) -> laravel::Result<Reply> {
+-        // TODO(restify-import #48): What the action `publish-post-action` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++    async fn handle(_input: NoInput, _request: &Request, mut post: Post) -> laravel::Result<Reply> {
++        update!(post {
++            published_at: laravel::now()
++        })
++        .await?;
++
++        Ok(Reply::message("Post published."))
+     }
+ }
+ 
+@@ -67,9 +80,15 @@
+         Ok(true)
+     }
+ 
+-    async fn handle(_input: ExportPostsInput, _request: &Request, _posts: Builder<Post>) -> laravel::Result<Reply> {
+-        // TODO(restify-import #49): What the action `export-posts-action` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++    async fn handle(input: ExportPostsInput, _request: &Request, _posts: Builder<Post>) -> laravel::Result<Reply> {
++        // PHP's `Post::query()` leaves out soft-deleted posts; Rust's doesn't.
++        let titles = Post::query()
++            .filter(Post::deleted_at.is_null())
++            .oldest(Post::id)
++            .pluck(Post::title)
++            .await?;
++
++        Ok(Reply::data(json!({ "format": input.format, "titles": titles })))
+     }
+ }
+ 
+@@ -83,18 +102,26 @@
+     type Target = Builder<Post>;
+     type Input = NoInput;
+ 
+-    async fn can_see(_request: &Request) -> laravel::Result<bool> {
+-        // TODO(restify-import #50): Who sees the action `archive-posts-action`. See MIGRATION.md.
+-        Ok(false)
++    async fn can_see(request: &Request) -> laravel::Result<bool> {
++        // Login and register have no guard, so `request.user()` fails there. A guest isn't an admin.
++        if !request.authenticated().await? {
++            return Ok(false);
++        }
++        let user: Option<User> = request.user().await?;
++
++        Ok(user.is_some_and(|user| user.is_admin))
+     }
+ 
+     async fn can_run(_request: &Request, _post: Option<&Post>) -> laravel::Result<bool> {
+         Ok(true)
+     }
+ 
+-    async fn handle(_input: NoInput, _request: &Request, _posts: Builder<Post>) -> laravel::Result<Reply> {
+-        // TODO(restify-import #51): What the action `archive-posts-action` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++    async fn handle(_input: NoInput, _request: &Request, posts: Builder<Post>) -> laravel::Result<Reply> {
++        // PHP's `delete()` soft-deletes: set the column instead of deleting the rows.
++        let ids = posts.pluck(Post::id).await?;
++        update!(Post::query().filter(Post::id.is_in(ids)) { deleted_at: laravel::now() }).await?;
++
++        Ok(Reply::ok())
+     }
+ }
+ 
+@@ -116,8 +143,15 @@
+     }
+ 
+     async fn handle(_input: NoInput, _request: &Request, _posts: Builder<Post>) -> laravel::Result<Reply> {
+-        // TODO(restify-import #52): What the getter `stats` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++        // PHP's `Post::query()` leaves out soft-deleted posts; Rust's doesn't.
++        let posts = Post::query().filter(Post::deleted_at.is_null());
++        let total = posts.clone().count().await?;
++        let published = posts.clone().filter(Post::published_at.is_not_null()).count().await?;
++        let votes: Option<i64> = posts.sum(Post::votes).await?;
++
++        Ok(Reply::json(json!({
++            "data": { "total": total, "published": published, "votes": votes.unwrap_or(0) },
++        })))
+     }
+ }
+ 
+@@ -138,8 +172,15 @@
+         Ok(true)
+     }
+ 
+-    async fn handle(_input: NoInput, _request: &Request, _post: Post) -> laravel::Result<Reply> {
+-        // TODO(restify-import #53): What the getter `word-count` does. See MIGRATION.md.
+-        Err(laravel::abort(501))
++    async fn handle(_input: NoInput, _request: &Request, post: Post) -> laravel::Result<Reply> {
++        // PHP's `str_word_count`: a word is a run of letters, `'` and `-`.
++        let words = post
++            .body
++            .unwrap_or_default()
++            .split(|c: char| !(c.is_ascii_alphabetic() || c == '\'' || c == '-'))
++            .filter(|word| !word.is_empty())
++            .count();
++
++        Ok(Reply::data(json!({ "words": words })))
+     }
+ }
+--- a/src/models/tag.rs
++++ b/src/models/tag.rs
+@@ -30,9 +30,8 @@
+ 
+ #[policy]
+ impl TagPolicy {
+-    pub fn allow_restify(_user: &User) -> bool {
+-        // TODO(restify-import #54): `TagPolicy::allow_restify`. See MIGRATION.md.
+-        false
++    pub fn allow_restify(user: &User) -> bool {
++        user.is_admin
+     }
+ 
+     pub fn delete(_user: &User, _tag: &Tag) -> bool {
+--- a/src/models/team.rs
++++ b/src/models/team.rs
+@@ -38,7 +38,6 @@
+ /// The models a `taggable` relationship can point at.
+ #[morph]
+ pub enum Taggable {
+-    // TODO(restify-import #55): Check the types `Taggable` can point at. See MIGRATION.md.
+     Team(Team),
+ }
+ 
+@@ -59,29 +58,25 @@
+         true
+     }
+ 
+-    pub fn attach_tags(_user: &User, _team: &Team, _tag: &Tag) -> bool {
+-        // TODO(restify-import #56): `TeamPolicy::attach_tags`. See MIGRATION.md.
+-        false
++    pub fn attach_tags(user: &User, _team: &Team, _tag: &Tag) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn attach_users(_user: &User, _team: &Team, _member: &User) -> bool {
+-        // TODO(restify-import #57): `TeamPolicy::attach_users`. See MIGRATION.md.
+-        false
++    /// PHP's `attachUsers`: an admin adds anyone, and a user adds themselves.
++    pub fn attach_users(user: &User, _team: &Team, member: &User) -> bool {
++        user.is_admin || user.id == member.id
+     }
+ 
+-    pub fn delete(_user: &User, _team: &Team) -> bool {
+-        // TODO(restify-import #58): `TeamPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, _team: &Team) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn detach_tags(_user: &User, _team: &Team, _tag: &Tag) -> bool {
+-        // TODO(restify-import #59): `TeamPolicy::detach_tags`. See MIGRATION.md.
+-        false
++    pub fn detach_tags(user: &User, _team: &Team, _tag: &Tag) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn detach_users(_user: &User, _team: &Team, _member: &User) -> bool {
+-        // TODO(restify-import #60): `TeamPolicy::detach_users`. See MIGRATION.md.
+-        false
++    pub fn detach_users(user: &User, _team: &Team, _member: &User) -> bool {
++        user.is_admin
+     }
+ 
+     pub fn show(_user: &User, _team: &Team) -> bool {
+@@ -94,14 +89,12 @@
+         true
+     }
+ 
+-    pub fn sync_users(_user: &User, _team: &Team, _members: &[User]) -> bool {
+-        // TODO(restify-import #61): `TeamPolicy::sync_users`. See MIGRATION.md.
+-        false
++    pub fn sync_users(user: &User, _team: &Team, _members: &[User]) -> bool {
++        user.is_admin
+     }
+ 
+-    pub fn update(_user: &User, _team: &Team) -> bool {
+-        // TODO(restify-import #62): `TeamPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, _team: &Team) -> bool {
++        user.is_admin
+     }
+ }
+ 
+--- a/src/models/user.rs
++++ b/src/models/user.rs
+@@ -61,9 +61,8 @@
+         true
+     }
+ 
+-    pub fn delete(_user: &User, _other: &User) -> bool {
+-        // TODO(restify-import #63): `UserPolicy::delete`. See MIGRATION.md.
+-        false
++    pub fn delete(user: &User, other: &User) -> bool {
++        user.is_admin && user.id != other.id
+     }
+ 
+     pub fn show(_user: &User, _other: &User) -> bool {
+@@ -76,9 +75,8 @@
+         false
+     }
+ 
+-    pub fn update(_user: &User, _other: &User) -> bool {
+-        // TODO(restify-import #64): `UserPolicy::update`. See MIGRATION.md.
+-        false
++    pub fn update(user: &User, other: &User) -> bool {
++        user.is_admin || user.id == other.id
+     }
+ }
+ 
+@@ -155,6 +153,7 @@
+     if !request.authenticated().await? {
+         return Ok(false);
+     }
+-    // TODO(restify-import #65): Who sees `email` in `UserRepository`. See MIGRATION.md.
+-    Ok(false)
++    let user: Option<User> = request.user().await?;
++
++    Ok(user.is_some_and(|user| user.is_admin))
+ }
+--- a/src/restify_provider.rs
++++ b/src/restify_provider.rs
+@@ -27,7 +27,6 @@
+ 
+ /// Restify, serving every repository of the PHP application at the same URLs.
+ pub fn restify() -> Restify {
+-    // TODO(restify-import #1): Turn on SQLite's write-ahead log. See MIGRATION.md.
+     // TODO(restify-import #3): Send the account emails. See MIGRATION.md.
+     Restify::new()
+         .authenticate(Authenticate::via::<Sanctum<User>>())
+@@ -51,13 +50,20 @@
+         .global_search::<UserRepository>()
+ }
+ 
+-/// PHP's `viewRestify` gate, asked before every Restify request outside the `local` environment. It
+-/// refuses everyone else until its task is done.
++/// PHP's `viewRestify` gate, asked before every Restify request outside the `local` environment:
++/// everyone may use Restify, guests included, except Mallory. A guest only gets this far on a
++/// public repository's routes, which skip the authentication.
+ #[middleware]
+ pub async fn view_restify(request: Request, next: Next) -> laravel::Result<Response> {
+     if laravel::config().app.env.is_local() {
+         return Ok(next.run(request).await);
+     }
+-    // TODO(restify-import #2): The `viewRestify` gate. See MIGRATION.md.
+-    Err(laravel::abort_with(401, "Unauthorized to view restify."))
++    if request.authenticated().await? {
++        let user: Option<User> = request.user().await?;
++        if user.is_some_and(|user| user.email == "mallory@example.com") {
++            return Err(laravel::abort_with(401, "Unauthorized to view restify."));
++        }
++    }
++
++    Ok(next.run(request).await)
+ }
+--- a/src/testing.rs
++++ b/src/testing.rs
+@@ -9,11 +9,16 @@
+ /// As `laravel new` writes it, with one line added: tests run on SQLite unless `TEST_DATABASE_URL`
+ /// names another database, such as PostgreSQL, so `bin/check-import` can pick it.
+ pub fn configure() -> ApplicationBuilder {
++    configure_with(crate::restify_provider::restify())
++}
++
++/// [`configure`] with `restify` as the Restify provider.
++pub fn configure_with(restify: restify::Restify) -> ApplicationBuilder {
+     let database =
+         std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| "sqlite://storage/testing.sqlite?mode=rwc".to_owned());
+     let connection = database.split(':').next().unwrap_or("sqlite").to_owned();
+ 
+-    crate::configure()
++    crate::configure_with(restify)
+         .for_testing(env!("CARGO_MANIFEST_DIR"))
+         .with_envs([
+             ("APP_ENV", "testing"),
+--- a/tests/restify_parity.rs
++++ b/tests/restify_parity.rs
+@@ -186,10 +186,33 @@
+ 
+ cassette!(actions, "actions");
+ cassette!(advanced_filters, "advanced-filters");
+-cassette!(auth, "auth");
++cassette!(
++    auth,
++    "auth",
++    [
++        (
++            "login",
++            "/body/meta/authorizedToShow",
++            "After a login, PHP shows the user's fields as that user; Rust as a guest."
++        ),
++        (
++            "login",
++            "/body/meta/authorizedToUpdate",
++            "After a login, PHP shows the user's fields as that user; Rust as a guest."
++        ),
++    ]
++);
+ cassette!(bulk, "bulk");
+ cassette!(envelope, "envelope");
+-cassette!(errors, "errors");
++cassette!(
++    errors,
++    "errors",
++    [(
++        "method-not-allowed-on-index",
++        "/body/message",
++        "A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`.",
++    )]
++);
+ cassette!(field_gates, "field-gates");
+ cassette!(fields_visibility, "fields-visibility");
+ cassette!(files, "files");
+@@ -201,12 +224,77 @@
+ cassette!(index_pagination, "index-pagination");
+ cassette!(index_params, "index-params");
+ cassette!(index_search, "index-search");
+-cassette!(index_sort, "index-sort");
+-// TODO(restify-import #5): The settings of the cassette `passwords`. See MIGRATION.md.
+-cassette!(passwords, "passwords");
++/// Whether the tests run on PostgreSQL. PHP recorded the cassettes on SQLite, and a few answers
++/// depend on the database.
++fn postgres() -> bool {
++    std::env::var("TEST_DATABASE_URL").is_ok_and(|url| url.starts_with("postgres"))
++}
++
++/// Where `NULL` goes in a sort is the database's choice, in PHP and in Rust alike.
++#[laravel::test(app = app)]
++async fn index_sort(app: Application) -> laravel::Result<()> {
++    let except: &[(&str, &str, &str)] = if postgres() {
++        &[
++            (
++                "nullable-column",
++                "/body/data",
++                "PostgreSQL sorts NULL last when ascending; SQLite first.",
++            ),
++            (
++                "nullable-column-descending",
++                "/body/data",
++                "PostgreSQL sorts NULL first when descending; SQLite last.",
++            ),
++        ]
++    } else {
++        &[]
++    };
++    replay_cassette(&app, "index-sort", except).await
++}
++/// PHP recorded the reset links with the frontend at `http://localhost`.
++fn frontend_app() -> Application {
++    configure()
++        .with_config(|config, _| {
++            config.section_mut::<RestifyConfig>().frontend_app_url = Some("http://localhost".to_owned());
++        })
++        .create()
++}
++
++#[laravel::test(app = frontend_app)]
++async fn passwords(app: Application) -> laravel::Result<()> {
++    let guest = "After a login, PHP shows the user's fields as that user; Rust as a guest.";
++    let except = ["login-with-short-password", "login-with-new-password"].map(|step| {
++        [
++            (step, "/body/meta/authorizedToShow", guest),
++            (step, "/body/meta/authorizedToUpdate", guest),
++        ]
++    });
++    replay_cassette(&app, "passwords", except.as_flattened()).await
++}
+ cassette!(policies, "policies");
+ cassette!(profile, "profile");
+-cassette!(query_scopes, "query-scopes");
++/// Grouping by one column while selecting every column works on SQLite. PostgreSQL refuses it, for
++/// PHP too.
++#[laravel::test(app = app)]
++async fn query_scopes(app: Application) -> laravel::Result<()> {
++    let except: &[(&str, &str, &str)] = if postgres() {
++        &[
++            (
++                "group-by-declared-column",
++                "/status",
++                "PostgreSQL refuses columns that are neither grouped nor aggregated.",
++            ),
++            (
++                "group-by-declared-column",
++                "/body",
++                "PostgreSQL refuses columns that are neither grouped nor aggregated.",
++            ),
++        ]
++    } else {
++        &[]
++    };
++    replay_cassette(&app, "query-scopes", except).await
++}
+ cassette!(related_columns, "related-columns");
+ cassette!(related_many, "related-many");
+ cassette!(related_nested, "related-nested");
+@@ -219,34 +307,65 @@
+ cassette!(sanctum, "sanctum");
+ cassette!(soft_deletes, "soft-deletes");
+ cassette!(validation, "validation");
+-// TODO(restify-import #6): The settings of the cassette `verify-email`. See MIGRATION.md.
+-cassette!(verify_email, "verify-email");
+-// TODO(restify-import #7): The settings of the cassette `verify-email-json`. See MIGRATION.md.
+-cassette!(verify_email_json, "verify-email-json");
++/// PHP recorded the verify cassettes with a user model that implements `MustVerifyEmail`, so
++/// registering emails a verification link. Here, email verification is on.
++fn verifying() -> laravel::foundation::ApplicationBuilder {
++    let restify = app::restify_provider::restify().email_verification::<app::models::UserRepository>();
++    // PHP signed the links with its `APP_KEY`, so Rust signs them with the same key.
++    let app = app::testing::configure_with(restify)
++        .with_env("APP_DEBUG", "false")
++        .with_env("APP_KEY", "base64:la8jDWcqBHfGO6PR+OA9FAZqdi0XQKuhnzqc5tUATZs=");
++    if oracle().join("database/schema").is_dir() {
++        return app.with_env("APP_BASE_PATH", oracle().to_string_lossy());
++    }
++    app
++}
++
++fn verifying_app() -> Application {
++    verifying().create()
++}
++
++/// With an empty `user_verify_url`, the verify endpoint answers JSON instead of redirecting.
++fn verifying_json_app() -> Application {
++    verifying()
++        .with_config(|config, _| {
++            config.section_mut::<RestifyConfig>().user_verify_url = Some(String::new());
++        })
++        .create()
++}
++
++#[laravel::test(app = verifying_app)]
++async fn verify_email(app: Application) -> laravel::Result<()> {
++    replay_cassette(&app, "verify-email", &[]).await
++}
++
++#[laravel::test(app = verifying_json_app)]
++async fn verify_email_json(app: Application) -> laravel::Result<()> {
++    replay_cassette(&app, "verify-email-json", &[]).await
++}
+ cassette!(wire_formats, "wire-formats");
+ cassette!(writes, "writes");
+ 
+-// TODO(restify-import #4): The middleware of the MCP servers. See MIGRATION.md.
+ mcp_cassette!(
+     mcp_direct_at_mcp_restify_direct,
+     "mcp-direct",
+     "/mcp/restify-direct",
+-    McpMode::Wrapper,
++    McpMode::Direct,
+     false,
+ );
+ mcp_cassette!(
+     mcp_read_only_at_mcp_restify_read_only,
+     "mcp-read-only",
+     "/mcp/restify-read-only",
+-    McpMode::Wrapper,
+-    false,
++    McpMode::Direct,
++    true,
+ );
+ mcp_cassette!(
+     mcp_read_only_at_mcp_restify_wrapper_read_only,
+     "mcp-read-only",
+     "/mcp/restify-wrapper-read-only",
+     McpMode::Wrapper,
+-    false,
++    true,
+ );
+ mcp_cassette!(
+     mcp_wrapper_at_mcp_restify,

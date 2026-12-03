@@ -1,0 +1,1559 @@
+{
+    "version": 1,
+    "scenario": "routing",
+    "seed": "routing",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "prefix-index",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins?perPage=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 4,
+                        "path": "http://localhost/api/v1/bulletins",
+                        "per_page": 2,
+                        "to": 2,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/v1/bulletins?page=1",
+                        "next": "http://localhost/api/v1/bulletins?page=2",
+                        "path": "http://localhost/api/v1/bulletins",
+                        "prev": null,
+                        "filters": "/api/restify/bulletins/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "body": "Case sensitivity"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "body": "Pages, sizes and links"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-show",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers."
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-show-missing",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins/999",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-store",
+            "request": {
+                "method": "POST",
+                "path": "/api/v1/bulletins",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Prefixed",
+                    "body": "Served under /api/v1"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/bulletins/9"
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "title": "Prefixed",
+                            "body": "Served under /api/v1"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-store-invalid",
+            "request": {
+                "method": "POST",
+                "path": "/api/v1/bulletins",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "No title"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The title field is required.",
+                    "errors": {
+                        "title": [
+                            "The title field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-patch",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/v1/bulletins/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Prefixed again"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "title": "Prefixed again",
+                            "body": "Served under /api/v1"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-put",
+            "request": {
+                "method": "PUT",
+                "path": "/api/v1/bulletins/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Put under the prefix"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "title": "Put under the prefix",
+                            "body": "Served under /api/v1"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-post-update",
+            "request": {
+                "method": "POST",
+                "path": "/api/v1/bulletins/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Posted under the prefix"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "title": "Posted under the prefix",
+                            "body": "Served under /api/v1"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-actions",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins/actions",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-getters",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins/getters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-bulk-delete",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/v1/bulletins/bulk/delete",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    9
+                ]
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": []
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-delete-missing",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/v1/bulletins/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-delete",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/v1/bulletins/6",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-bob-update-refused",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/v1/bulletins/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "title": "Not mine"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-index",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-index-with-query",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins?perPage=1&sort=-id",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins?perPage=1&sort=-id. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-show",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins/1. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-show-missing",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins/999",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins/999. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-store",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/bulletins",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Through the default path"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-delete",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/bulletins/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins/1. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-getters",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins/getters",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to use the route /api/restify/bulletins/getters. Check prefix."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "default-path-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/bulletins",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "prefix-has-no-other-repositories",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The route api/v1/posts could not be found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-stay-on-the-default-path",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-index-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/labels",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/labels?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/labels",
+                        "prev": null,
+                        "filters": "/api/restify/labels/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "api"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "laravel"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "rust"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-index-guest-with-meta",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels?withMeta=true",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/labels",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/labels?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/labels",
+                        "prev": null,
+                        "filters": "/api/restify/labels/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "api"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "laravel"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "rust"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-show-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "rust"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-show-missing-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/999",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Label]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-getters-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/getters",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-show-getters-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/1/getters",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-missing-getter-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/getters/missing",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Getter not found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-show-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "rust"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-index-admin-with-meta",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels?withMeta=true",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/labels",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/labels?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/labels",
+                        "prev": null,
+                        "filters": "/api/restify/labels/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "api"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "laravel"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "rust"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": false,
+                                "authorizedToUpdate": false,
+                                "authorizedToDelete": false
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-actions-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/actions",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-store-guest",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "name": "guest"
+                }
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-patch-guest",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "name": "guest"
+                }
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-delete-guest",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-bulk-store-guest",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels/bulk",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": [
+                    {
+                        "name": "guest"
+                    }
+                ]
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-store-bob-refused",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "name": "bob"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to store."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-store-admin",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "routing"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/labels/4"
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "routing"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-patch-admin",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/labels/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "routes"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "routes"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "public-delete-admin",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/labels/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "middleware-index-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "x-locked": "yes"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 423,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The labels are locked."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "middleware-show-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token",
+                    "x-locked": "yes"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 423,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The labels are locked."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "middleware-store-admin-invalid",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token",
+                    "x-locked": "yes"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 423,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The labels are locked."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "middleware-store-guest",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "x-locked": "yes"
+                },
+                "body": {
+                    "name": "guest"
+                }
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "middleware-not-on-other-repositories",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token",
+                    "x-locked": "yes"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "rust"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "gate-refuses-mallory",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 5|mallory-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view restify."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "gate-refuses-mallory-under-prefix",
+            "request": {
+                "method": "GET",
+                "path": "/api/v1/bulletins",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 5|mallory-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view restify."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "gate-mallory-on-public-route",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/labels/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 5|mallory-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "tags",
+                        "attributes": {
+                            "name": "rust"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "gate-refuses-mallory-on-public-store",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/labels",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 5|mallory-token"
+                },
+                "body": {
+                    "name": "mallory"
+                }
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view restify."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "gate-mallory-profile",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/profile",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 5|mallory-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view restify."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

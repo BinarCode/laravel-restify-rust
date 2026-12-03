@@ -1,0 +1,457 @@
+{
+    "version": 1,
+    "scenario": "wire-formats",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "whole-second-timestamp-decimal-and-uncast-bool",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "null-date-and-null-decimal",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 2,
+                            "title": "Untitled draft",
+                            "body": null,
+                            "excerpt": "",
+                            "votes": 20,
+                            "featured": 0,
+                            "rating": null,
+                            "published_at": null,
+                            "created_at": "2026-01-04T08:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "cast-bool-and-nullable-timestamp",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Ada Admin",
+                            "email": "ada@example.com",
+                            "is_admin": true,
+                            "email_verified_at": "2026-01-01T09:05:00.000000Z",
+                            "created_at": "2026-01-01T09:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "null-email-verified-at",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Bob Writer",
+                            "email": "bob@example.com",
+                            "is_admin": false,
+                            "email_verified_at": null,
+                            "created_at": "2026-01-01T10:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-uses-the-frozen-clock",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Now",
+                    "rating": 2.5,
+                    "published_at": "2026-01-15 10:00:00",
+                    "featured": true
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/posts/9"
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "excerpt": "",
+                            "votes": null,
+                            "featured": true,
+                            "rating": "2.50",
+                            "published_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "stored-values",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "body": null,
+                            "excerpt": "",
+                            "votes": 0,
+                            "featured": 1,
+                            "rating": "2.50",
+                            "published_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-decimal-as-string",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "String rating",
+                    "rating": "3.10"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/posts/10"
+                },
+                "body": {
+                    "data": {
+                        "id": "10",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "String rating",
+                            "excerpt": "",
+                            "votes": null,
+                            "featured": null,
+                            "rating": "3.10",
+                            "published_at": null,
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "timestamp-with-fraction-and-offset",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "published_at": "2026-02-01T12:34:56.789+02:00"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "excerpt": "",
+                            "votes": 0,
+                            "featured": 1,
+                            "rating": "2.50",
+                            "published_at": "2026-02-01T12:34:56.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "fraction-and-offset-read-back",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "body": null,
+                            "excerpt": "",
+                            "votes": 0,
+                            "featured": 1,
+                            "rating": "2.50",
+                            "published_at": "2026-02-01T12:34:56.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "integer-rating",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "rating": 4
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "excerpt": "",
+                            "votes": 0,
+                            "featured": 1,
+                            "rating": "4.00",
+                            "published_at": "2026-02-01T12:34:56.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "bool-as-integer",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/9",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "featured": 0
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "9",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Now",
+                            "excerpt": "",
+                            "votes": 0,
+                            "featured": 0,
+                            "rating": "4.00",
+                            "published_at": "2026-02-01T12:34:56.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

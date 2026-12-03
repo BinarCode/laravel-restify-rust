@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorization · Restify for Laravel for Rust</title>
+<meta name="description" content="API tokens, and who may do what.">
+<link rel="canonical" href="https://restify-rust.example/docs/authorization.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="authorization.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Authorization</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html" aria-current="page">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Authorization</h1>
+      <p class="lede">API tokens, and who may do what.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#authenticating-api-tokens">Authenticating API tokens</a></li>
+        <li><a href="#refusing-some-users-everywhere">Refusing some users everywhere</a></li>
+        <li><a href="#deciding-who-may-do-what">Deciding who may do what</a></li>
+        <li><a href="#using-policies">Using policies</a></li>
+        <li><a href="#what-a-refusal-looks-like">What a refusal looks like</a></li>
+        <li><a href="#rows-a-list-leaves-out">Rows a list leaves out</a></li>
+        <li><a href="#what-the-user-may-do-with-a-record">What the user may do with a record</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Two things protect a Restify API. A middleware decides who the request comes from, and each repository's <code class="whole">authorize</code> method decides what that user may do. The MCP tools go through both, exactly as the endpoints do.</p>
+<p>A repository refuses every request with <code class="whole">403</code> until it has an <code class="whole">authorize</code> method that allows <code class="whole">Action::AllowRestify</code> and the action itself.</p>
+<h2 id="authenticating-api-tokens">Authenticating API tokens <a class="anchor" href="#authenticating-api-tokens" aria-label="Link to Authenticating API tokens">#</a></h2>
+<p>Restify runs the middleware you give it before every endpoint and every MCP request. The framework's way to authenticate an API is a request guard, described in its <code class="whole">authentication.md</code> guide under "Stateless authentication". Restify ships one, <code>restify::auth::Sanctum&lt;User&gt;</code>, which accepts the Laravel Sanctum tokens a PHP application already uses. The example app uses it in <code class="whole">src/lib.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::auth::Authenticate;
+<span class="t-k">use</span> restify::Restify;
+<span class="t-k">use</span> restify::auth::Sanctum;
+
+providers.add(Sanctum::&lt;User&gt;::new());
+providers.add(
+    Restify::new()
+        .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+        .repository::&lt;PostRepository&gt;(),
+);</code></pre>
+<p>Every endpoint and the MCP server now answer <code class="whole">401</code> without a valid token. <a href="sanctum.html">Sanctum tokens</a> explains the guard, and <a href="authentication.html">Authentication</a> the endpoints that log users in and give them tokens. Any other request guard works the same way.</p>
+<p>Give the authentication to <code class="whole">authenticate</code>, not to <code class="whole">middleware</code>. Both run before every endpoint, in the order you add them, but only <code class="whole">authenticate</code> is skipped by a <a href="repositories.html#public-repositories">public repository</a>.</p>
+<h2 id="refusing-some-users-everywhere">Refusing some users everywhere <a class="anchor" href="#refusing-some-users-everywhere" aria-label="Link to Refusing some users everywhere">#</a></h2>
+<p>Restify for PHP checks a <code class="whole">viewRestify</code> gate on every request, after the authentication, and answers <code class="whole">401</code> "Unauthorized to view restify." when it refuses. Here, that gate is a middleware you add after <code class="whole">authenticate</code>. The example app refuses one user:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[middleware]</span>
+<span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> view_restify(request: Request, next: Next) -&gt; laravel::Result&lt;Response&gt; {
+    <span class="t-k">if</span> request.authenticated().<span class="t-k">await</span>? {
+        <span class="t-k">let</span> user: Option&lt;User&gt; = request.user().<span class="t-k">await</span>?;
+
+        <span class="t-k">if</span> user.is_some_and(|user| user.email == <span class="t-s">"mallory@example.com"</span>) {
+            <span class="t-k">return</span> Err(laravel::abort_with(401, <span class="t-s">"Unauthorized to view restify."</span>));
+        }
+    }
+
+    Ok(next.run(request).<span class="t-k">await</span>)
+}</code></pre>
+<pre><code tabindex="0" class="language-rust">Restify::new()
+    .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+    .middleware(view_restify)</code></pre>
+<p>The gate also runs on a public repository's routes, where every client is a guest, so it checks <code class="whole">request.authenticated()</code> before it reads the user. PHP's default gate lets nobody in outside the <code class="whole">local</code> environment, so a PHP application always defines its own; translate that one.</p>
+<h2 id="deciding-who-may-do-what">Deciding who may do what <a class="anchor" href="#deciding-who-may-do-what" aria-label="Link to Deciding who may do what">#</a></h2>
+<p><code class="whole">authorize</code> runs for every request, with the action and, when there is one, the model. This is the example app's <code class="whole">PostRepository</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">match</span> (action, post) {
+        (Action::AllowRestify | Action::Index | Action::Store, _) =&gt; Ok(()),
+        (Action::Show, Some(post)) =&gt; request.authorize(PostPolicy::show, post).<span class="t-k">await</span>,
+        (Action::Update, Some(post)) =&gt; request.authorize(PostPolicy::update, post).<span class="t-k">await</span>,
+        (Action::Delete, Some(post)) =&gt; request.authorize(PostPolicy::delete, post).<span class="t-k">await</span>,
+        (Action::StoreBulk | Action::UpdateBulk | Action::DeleteBulk, _) =&gt; {
+            request.authorize(PostPolicy::bulk, ()).<span class="t-k">await</span>
+        }
+        _ =&gt; Err(laravel::abort(403)),
+    }
+}</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Action</th><th scope="col">Request</th><th scope="col"><code class="whole">model</code> is</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Action::AllowRestify</code></td><td>Every request to the repository, first</td><td><code class="whole">None</code></td></tr>
+<tr><td><code class="whole">Action::Index</code></td><td><code class="whole">GET /posts</code>, <code class="whole">posts-index-tool</code></td><td><code class="whole">None</code></td></tr>
+<tr><td><code class="whole">Action::Show</code></td><td><code class="whole">GET /posts/{id}</code>, <code class="whole">posts-show-tool</code></td><td>The model</td></tr>
+<tr><td><code class="whole">Action::Store</code></td><td><code class="whole">POST /posts</code>, <code class="whole">posts-store-tool</code></td><td><code class="whole">None</code></td></tr>
+<tr><td><code class="whole">Action::Update</code></td><td><code class="whole">PUT</code> or <code class="whole">PATCH /posts/{id}</code>, <code class="whole">posts-update-tool</code></td><td>The model, before the change</td></tr>
+<tr><td><code class="whole">Action::Delete</code></td><td><code class="whole">DELETE /posts/{id}</code>, <code class="whole">posts-delete-tool</code></td><td>The model</td></tr>
+<tr><td><code class="whole">Action::StoreBulk</code></td><td><code class="whole">POST /posts/bulk</code></td><td><code class="whole">None</code></td></tr>
+<tr><td><code class="whole">Action::UpdateBulk</code></td><td><code class="whole">POST /posts/bulk/update</code></td><td>Each model, before the change</td></tr>
+<tr><td><code class="whole">Action::DeleteBulk</code></td><td><code class="whole">DELETE /posts/bulk/delete</code></td><td>Each model</td></tr>
+<tr><td><code class="whole">Action::Attach("users")</code></td><td><code>POST /teams/{id}/attach/users</code></td><td>The team, once for each user</td></tr>
+<tr><td><code class="whole">Action::Detach("users")</code></td><td><code>POST /teams/{id}/detach/users</code></td><td>The team, once for each user</td></tr>
+<tr><td><code class="whole">Action::Sync("users")</code></td><td><code>POST /teams/{id}/sync/users</code></td><td>The team, once</td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">Action::AllowRestify</code> is whether the request may use the repository at all. Restify asks it before anything else, also before it looks for a model, so a request that fails it learns nothing of what the repository holds. A repository that doesn't allow it answers <code class="whole">403</code> to everything. The example app's tags are for admins alone:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// Only an admin may use the repository at all, and an admin may do everything.</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, _tag: Option&lt;&amp;Tag&gt;) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">match</span> action {
+        Action::AllowRestify <span class="t-k">if</span> !is_admin(request).<span class="t-k">await</span>? =&gt; Err(laravel::abort(403)),
+        Action::AllowRestify | Action::Index | Action::Show | Action::Store | Action::Update | Action::Delete =&gt; {
+            Ok(())
+        }
+        _ =&gt; Err(laravel::abort(403)),
+    }
+}</code></pre>
+<p><code class="whole">Attach</code>, <code class="whole">Detach</code> and <code class="whole">Sync</code> name a relationship declared with <code class="whole">Related::many</code>. During those requests, <code>restify::relating::&lt;User&gt;(request)</code> gives the users the change is about. See <a href="relationships.html#who-may-attach-detach-and-sync">Relationships</a>.</p>
+<p>The nested routes, such as <code class="whole">GET /posts/{id}/comments</code>, ask the parent's repository for <code class="whole">Action::Show</code> on the post, and also <code class="whole">Action::Update</code> for a create, an update or a delete. Then the comments repository is asked as for its own routes. See <a href="relationships.html#nested-routes">Relationships</a>.</p>
+<p>Later versions add actions, so end the <code class="whole">match</code> with <code>_ =&gt; Err(laravel::abort(403))</code>: what a repository doesn't name stays refused.</p>
+<p>Actions and getters are asked for <code class="whole">Action::AllowRestify</code> and nothing more of this method. Each one has its own <code class="whole">can_run</code>, which also refuses everything by default. See <a href="actions.html#who-may-see-and-run-one">Actions and getters</a>.</p>
+<p>Return <code class="whole">Ok(())</code> to allow the action, and an error to refuse it: <code class="whole">Err(laravel::abort(403))</code>.</p>
+<p>For show, update and delete, Restify finds the model first. A model that doesn't exist answers <code class="whole">404</code> before <code class="whole">authorize</code> runs for that action.</p>
+<p>To read the logged-in user, call <code class="whole">request.user()</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;</code></pre>
+<h2 id="using-policies">Using policies <a class="anchor" href="#using-policies" aria-label="Link to Using policies">#</a></h2>
+<p>Keep the rules themselves in a policy, next to the model, and call it from <code class="whole">authorize</code> with <code class="whole">request.authorize</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::auth::policy;
+
+<span class="t-k">pub</span> <span class="t-k">struct</span> PostPolicy;
+
+<span class="t-a">#[policy]</span>
+<span class="t-k">impl</span> PostPolicy {
+    <span class="t-c">/// An admin sees every post, an author sees their own, and everyone sees a published one.</span>
+    <span class="t-k">pub</span> <span class="t-k">fn</span> show(user: &amp;User, post: &amp;Post) -&gt; bool {
+        user.is_admin || user.id == post.user_id || post.published_at.is_some()
+    }
+
+    <span class="t-k">pub</span> <span class="t-k">fn</span> update(user: &amp;User, post: &amp;Post) -&gt; bool {
+        user.is_admin || user.id == post.user_id
+    }
+
+    <span class="t-k">pub</span> <span class="t-k">fn</span> delete(user: &amp;User, post: &amp;Post) -&gt; bool {
+        user.is_admin || (user.id == post.user_id &amp;&amp; !post.featured)
+    }
+
+    <span class="t-c">/// Only an admin may create, change or delete many posts in one request.</span>
+    <span class="t-k">pub</span> <span class="t-k">fn</span> bulk(user: &amp;User) -&gt; bool {
+        user.is_admin
+    }
+}</code></pre>
+<p>A policy method without a model, such as <code class="whole">bulk</code>, is asked with <code class="whole">()</code>: <code>request.authorize(PostPolicy::bulk, ())</code>.</p>
+<p><code class="whole">request.authorize</code> answers <code class="whole">403</code> when the policy says no, and for a guest. The framework's <code class="whole">authorization.md</code> guide covers policy responses, guests and administrators.</p>
+<h2 id="what-a-refusal-looks-like">What a refusal looks like <a class="anchor" href="#what-a-refusal-looks-like" aria-label="Link to What a refusal looks like">#</a></h2>
+<p>A refusal is an error with the status <code class="whole">403</code>. Restify answers it with the message Restify for PHP gives for the question it asked, whatever message the repository's error had, because PHP's policies only say yes or no:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">Message</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Action::AllowRestify</code></td><td><code>Unauthorized to view repository posts. Check "allowRestify" policy.</code></td></tr>
+<tr><td><code class="whole">Action::Store</code></td><td><code class="whole">Unauthorized to store.</code></td></tr>
+<tr><td><code class="whole">Action::StoreBulk</code></td><td><code>Unauthorized to store bulk.</code></td></tr>
+<tr><td>Any other</td><td><code>This action is unauthorized.</code></td></tr>
+</tbody>
+</table></div>
+<p>An endpoint answers with the status and the message:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"message"</span>: <span class="t-s">"This action is unauthorized."</span> }</code></pre>
+<p>An MCP tool answers with a result the agent can read, not a protocol error. Its text is the message:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">true</span>, <span class="t-p">"content"</span>: [{ <span class="t-p">"type"</span>: <span class="t-s">"text"</span>, <span class="t-p">"text"</span>: <span class="t-s">"This action is unauthorized."</span> }] }</code></pre>
+<p>An error with another status, such as <code class="whole">laravel::abort(404)</code> to hide a record, keeps its own status and message.</p>
+<h2 id="rows-a-list-leaves-out">Rows a list leaves out <a class="anchor" href="#rows-a-list-leaves-out" aria-label="Link to Rows a list leaves out">#</a></h2>
+<p>A list asks <code class="whole">Action::Show</code> about each row of the page and leaves out the rows it refuses, as Restify for PHP does. It does this after the page is counted, so <code class="whole">meta.total</code> and <code class="whole">meta.to</code> still count those rows and a page may hold fewer rows than <code class="whole">per_page</code>. To keep rows out of the count as well, leave them out in <code class="whole">Repository::query</code>. See <a href="repositories.html">Repositories</a>.</p>
+<h2 id="what-the-user-may-do-with-a-record">What the user may do with a record <a class="anchor" href="#what-the-user-may-do-with-a-record" aria-label="Link to What the user may do with a record">#</a></h2>
+<p>A shown record has a <code class="whole">meta</code> object that says what the request's user may do with it. Each flag is the answer of <code class="whole">authorize</code>: <code class="whole">true</code> when it allows the action, <code class="whole">false</code> when it refuses with <code class="whole">403</code>.</p>
+<pre><code tabindex="0" class="language-json"><span class="t-p">"meta"</span>: {
+    <span class="t-p">"authorizedToShow"</span>: <span class="t-k">true</span>,
+    <span class="t-p">"authorizedToStore"</span>: <span class="t-k">true</span>,
+    <span class="t-p">"authorizedToUpdate"</span>: <span class="t-k">false</span>,
+    <span class="t-p">"authorizedToDelete"</span>: <span class="t-k">false</span>
+}</code></pre>
+<p>A listed record has it only with <code class="whole">?withMeta=true</code>. Both defaults are settings: <code>RESTIFY_SERIALIZE_SHOW_META</code> (on) and <code>RESTIFY_SERIALIZE_INDEX_META</code> (off). The answer to a create or an update follows the list's setting, as in Restify for PHP.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="actions.html" rel="prev"><small>Previous</small><b>Actions and getters</b></a>
+      <a class="next" href="authentication.html" rel="next"><small>Next</small><b>Authentication</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

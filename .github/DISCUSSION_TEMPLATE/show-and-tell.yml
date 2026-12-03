@@ -1,0 +1,13 @@
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you built
+      description: An application, an API, an MCP server for your agents, or a migration from Restify for PHP. Links are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: learned
+    attributes:
+      label: What went well, and what didn't
+      description: Optional. It helps decide what to improve next.

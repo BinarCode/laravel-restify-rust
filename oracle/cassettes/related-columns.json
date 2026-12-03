@@ -1,0 +1,297 @@
+{
+    "version": 1,
+    "scenario": "related-columns",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "belongs-to-field-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=user[name]",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "has-many-field-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=comments[body|user_id]",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "comments": [
+                                {
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Great read"
+                                    }
+                                },
+                                {
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Thanks!"
+                                    }
+                                },
+                                {
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Buy cheap watches"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "plain-relation-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=tags[name]",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "tags": [
+                                {
+                                    "id": 1,
+                                    "name": "rust",
+                                    "created_at": "2026-01-01T09:00:00.000000Z",
+                                    "updated_at": "2026-01-01T09:00:00.000000Z",
+                                    "pivot": {
+                                        "post_id": 1,
+                                        "tag_id": 1,
+                                        "position": 2
+                                    }
+                                },
+                                {
+                                    "id": 2,
+                                    "name": "laravel",
+                                    "created_at": "2026-01-01T09:00:00.000000Z",
+                                    "updated_at": "2026-01-01T09:00:00.000000Z",
+                                    "pivot": {
+                                        "post_id": 1,
+                                        "tag_id": 2,
+                                        "position": 1
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "nested-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/1?include=posts[id|title].comments[body]",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Ada Admin",
+                            "email": "ada@example.com",
+                            "is_admin": true,
+                            "email_verified_at": "2026-01-01T09:05:00.000000Z",
+                            "created_at": "2026-01-01T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "posts": [
+                                {
+                                    "id": "1",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "title": "Laravel for Rust"
+                                    },
+                                    "relationships": {
+                                        "comments": [
+                                            {
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "body": "Great read"
+                                                }
+                                            },
+                                            {
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "body": "Thanks!"
+                                                }
+                                            },
+                                            {
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "body": "Buy cheap watches"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "title": "Restify"
+                                    },
+                                    "relationships": {
+                                        "comments": [
+                                            {
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "body": "Looking forward to it"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "id": "6",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "title": "Pagination in practice"
+                                    },
+                                    "relationships": {
+                                        "comments": []
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

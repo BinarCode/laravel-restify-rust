@@ -1,0 +1,161 @@
+{
+  "scenario": "filters-listing",
+  "description": "GET /{repository}/filters: the advanced filters a request may use, with ?include= and ?only= for the matches, sortables and searchables.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json",
+    "authorization": "Bearer 1|ada-token"
+  },
+  "steps": [
+    {
+      "id": "articles-as-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters"
+      }
+    },
+    {
+      "id": "articles-as-bob-without-the-admin-filter",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters",
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "articles-include-matches",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include=matches"
+      }
+    },
+    {
+      "id": "articles-include-all",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include=matches,sortables,searchables"
+      }
+    },
+    {
+      "id": "articles-include-twice-the-same",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include=sortables,sortables"
+      }
+    },
+    {
+      "id": "articles-include-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include="
+      }
+    },
+    {
+      "id": "articles-include-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include=widgets"
+      }
+    },
+    {
+      "id": "articles-only-sortables",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?only=sortables"
+      }
+    },
+    {
+      "id": "articles-only-searchables-and-matches",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?only=searchables,matches"
+      }
+    },
+    {
+      "id": "articles-only-unknown",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?only=widgets"
+      }
+    },
+    {
+      "id": "articles-only-empty",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?only="
+      }
+    },
+    {
+      "id": "articles-only-wins-over-include",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters?include=matches&only=sortables"
+      }
+    },
+    {
+      "id": "posts-without-advanced-filters",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/posts/filters"
+      }
+    },
+    {
+      "id": "posts-include-all",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/posts/filters?include=matches,sortables,searchables"
+      }
+    },
+    {
+      "id": "users-include-all",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/users/filters?include=matches,sortables,searchables"
+      }
+    },
+    {
+      "id": "tags-default-match-and-sort",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/tags/filters?include=matches,sortables,searchables"
+      }
+    },
+    {
+      "id": "comments-include-all",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/comments/filters?include=matches,sortables,searchables"
+      }
+    },
+    {
+      "id": "tags-refused-to-bob",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/tags/filters",
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "unknown-repository",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/widgets/filters"
+      }
+    },
+    {
+      "id": "unauthenticated",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/articles/filters",
+        "headers": {
+          "authorization": null
+        }
+      }
+    }
+  ]
+}

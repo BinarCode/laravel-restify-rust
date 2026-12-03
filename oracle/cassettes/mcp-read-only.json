@@ -1,0 +1,1233 @@
+{
+    "version": 1,
+    "scenario": "mcp-read-only",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "list-tools",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/list"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "tools": [
+                            {
+                                "name": "global-search",
+                                "title": "Global Search Tool",
+                                "description": "Search across all repositories in the Laravel Restify application. Returns matching records from all searchable repositories with repository context, titles, and direct API links.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "search": {
+                                            "description": "Search query to find records across all repositories. Searchable fields by repository: comments (body), posts (id, title, body), tags (name), users (name, email)",
+                                            "type": "string"
+                                        },
+                                        "limit": {
+                                            "description": "Maximum number of results to return (default: uses each repository's globalSearchResults setting)",
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "search"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Global Search Tool",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "users-profile-tool",
+                                "title": "Profile Tool",
+                                "description": "Get the current authenticated user profile including User and relationship information.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include in the response. Available options: posts (e.g., include=employee,roles.permissions)",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Profile Tool",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "users-index-tool",
+                                "title": "Users Index",
+                                "description": "This repository manages the [User] model, which corresponds to the [users] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: name, email, password.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "page": {
+                                            "description": "Page number for pagination",
+                                            "type": "number"
+                                        },
+                                        "perPage": {
+                                            "description": "Number of users per page",
+                                            "type": "number"
+                                        },
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- posts (fields: created_at, excerpt, featured, published_at, rating, title, user_id, votes)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=posts (include all fields)\n- include=posts[created_at,excerpt] (selective fields with comma syntax)\n- include=posts[created_at|excerpt] (selective fields with pipe syntax)\n- include=posts.posts (nested relationship - all fields)\n- include=posts[name].posts[title] (nested with field selection at each level)\n- include=posts[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=posts.posts[title],posts.comments[body] (multiple nested from same parent)\n",
+                                            "type": "string"
+                                        },
+                                        "search": {
+                                            "description": "Full-text search across: name, email (search=term).",
+                                            "type": "string"
+                                        },
+                                        "sort": {
+                                            "description": "Sort users by one of: name. Prefix with '-' for descending (sort=field or sort=-field).",
+                                            "type": "string"
+                                        },
+                                        "email": {
+                                            "description": "Exact match on email (email=value). Prefix with '-' to negate (-email=value).",
+                                            "type": "string"
+                                        },
+                                        "is_admin": {
+                                            "description": "Boolean match on is_admin (is_admin=true or is_admin=false). Prefix with '-' to negate (-is_admin=true).",
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Users Index",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "posts-index-tool",
+                                "title": "Posts Index",
+                                "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "page": {
+                                            "description": "Page number for pagination",
+                                            "type": "number"
+                                        },
+                                        "perPage": {
+                                            "description": "Number of posts per page",
+                                            "type": "number"
+                                        },
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, is_admin, name)\n- comments (fields: body)\n- tags (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,comments (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],comments[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)",
+                                            "type": "string"
+                                        },
+                                        "search": {
+                                            "description": "Full-text search across: id, title, body (search=term).",
+                                            "type": "string"
+                                        },
+                                        "sort": {
+                                            "description": "Sort posts by one of: id, title, votes, published_at, created_at. Prefix with '-' for descending (sort=field or sort=-field).",
+                                            "type": "string"
+                                        },
+                                        "id": {
+                                            "description": "Exact match on id (id=value). Prefix with '-' to negate (-id=value).",
+                                            "type": "integer"
+                                        },
+                                        "title": {
+                                            "description": "Exact match on title (title=value). Prefix with '-' to negate (-title=value).",
+                                            "type": "string"
+                                        },
+                                        "user_id": {
+                                            "description": "Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).",
+                                            "type": "string"
+                                        },
+                                        "votes": {
+                                            "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                                            "type": "integer"
+                                        },
+                                        "featured": {
+                                            "description": "Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).",
+                                            "type": "boolean"
+                                        },
+                                        "rating": {
+                                            "description": "Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).",
+                                            "type": "string"
+                                        },
+                                        "published_at": {
+                                            "description": "Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).",
+                                            "type": "string"
+                                        },
+                                        "body": {
+                                            "description": "Exact match on body (body=value). Prefix with '-' to negate (-body=value).",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Posts Index",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "posts-show-tool",
+                                "title": "Posts Show",
+                                "description": "Retrieve a single Post record by ID from the posts repository with optional relationship loading.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "id": {
+                                            "description": "The ID of the Post to retrieve",
+                                            "type": "string"
+                                        },
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, email_verified_at, is_admin, name)\n- comments (fields: body)\n- tags (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,comments (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],comments[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "id"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Posts Show",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "posts-stats-getter-tool",
+                                "title": "Post Stats Getter",
+                                "description": "Execute Post Stats Getter getter to retrieve data from the posts repository.",
+                                "inputSchema": {
+                                    "type": "object",
+                                    "properties": {}
+                                },
+                                "annotations": {
+                                    "title": "Post Stats Getter",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "posts-word-count-getter-tool",
+                                "title": "Post Word Count Getter",
+                                "description": "Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "id": {
+                                            "title": "id",
+                                            "description": "The ID of the resource (Post) to perform the getter on.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "id"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Post Word Count Getter",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "comments-index-tool",
+                                "title": "Comments Index",
+                                "description": "This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "page": {
+                                            "description": "Page number for pagination",
+                                            "type": "number"
+                                        },
+                                        "perPage": {
+                                            "description": "Number of comments per page",
+                                            "type": "number"
+                                        },
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, is_admin, name)\n- post (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,post (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],post[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],post[id] (mixing deep nested and simple relationships)",
+                                            "type": "string"
+                                        },
+                                        "search": {
+                                            "description": "Full-text search across: body (search=term).",
+                                            "type": "string"
+                                        },
+                                        "sort": {
+                                            "description": "Sort comments by one of: comments.id. Prefix with '-' for descending (sort=field or sort=-field).",
+                                            "type": "string"
+                                        },
+                                        "post_id": {
+                                            "description": "Exact match on post_id (post_id=value). Prefix with '-' to negate (-post_id=value).",
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Comments Index",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "comments-show-tool",
+                                "title": "Comments Show",
+                                "description": "Retrieve a single Comment record by ID from the comments repository with optional relationship loading.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "id": {
+                                            "description": "The ID of the Comment to retrieve",
+                                            "type": "string"
+                                        },
+                                        "include": {
+                                            "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, email_verified_at, is_admin, name)\n- post (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,post (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],post[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],post[id] (mixing deep nested and simple relationships)",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "id"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Comments Show",
+                                    "readOnlyHint": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-still-works",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "posts-index-tool",
+                        "arguments": {
+                            "perPage": 1
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":7,\"path\":\"http://localhost/mcp/restify-read-only\",\"per_page\":1,\"to\":1,\"total\":7},\"links\":{\"first\":\"http://localhost/mcp/restify-read-only?page=1\",\"next\":\"http://localhost/mcp/restify-read-only?page=2\",\"path\":\"http://localhost/mcp/restify-read-only\",\"prev\":null,\"filters\":\"/api/restify/posts/filters\"},\"data\":[{\"id\":\"8\",\"type\":\"posts\",\"attributes\":{\"user_id\":2,\"title\":\"lowercase rust notes\",\"excerpt\":\"Case sensitivity\",\"votes\":10,\"featured\":0,\"rating\":\"1.00\",\"published_at\":\"2026-01-12T07:15:00.000000Z\",\"created_at\":\"2026-01-12T07:00:00.000000Z\"}}]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "meta": {
+                                "current_page": 1,
+                                "from": 1,
+                                "last_page": 7,
+                                "path": "http://localhost/mcp/restify-read-only",
+                                "per_page": 1,
+                                "to": 1,
+                                "total": 7
+                            },
+                            "links": {
+                                "first": "http://localhost/mcp/restify-read-only?page=1",
+                                "next": "http://localhost/mcp/restify-read-only?page=2",
+                                "path": "http://localhost/mcp/restify-read-only",
+                                "prev": null,
+                                "filters": "/api/restify/posts/filters"
+                            },
+                            "data": [
+                                {
+                                    "id": "8",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 2,
+                                        "title": "lowercase rust notes",
+                                        "excerpt": "Case sensitivity",
+                                        "votes": 10,
+                                        "featured": 0,
+                                        "rating": "1.00",
+                                        "published_at": "2026-01-12T07:15:00.000000Z",
+                                        "created_at": "2026-01-12T07:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-is-not-served",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "posts-store-tool",
+                        "arguments": {
+                            "title": "Refused"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "error": {
+                        "code": -32602,
+                        "message": "Tool [posts-store-tool] not found."
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "action-is-not-served",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "posts-export-posts-action-action-tool",
+                        "arguments": {
+                            "format": "csv"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "error": {
+                        "code": -32602,
+                        "message": "Tool [posts-export-posts-action-action-tool] not found."
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-list-tools",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/list"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "tools": [
+                            {
+                                "name": "global-search",
+                                "title": "Global Search Tool",
+                                "description": "Search across all repositories in the Laravel Restify application. Returns matching records from all searchable repositories with repository context, titles, and direct API links.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "search": {
+                                            "description": "Search query to find records across all repositories. Searchable fields by repository: comments (body), posts (id, title, body), tags (name), users (name, email)",
+                                            "type": "string"
+                                        },
+                                        "limit": {
+                                            "description": "Maximum number of results to return (default: uses each repository's globalSearchResults setting)",
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "search"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Global Search Tool",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "discover-repositories",
+                                "title": "Discover Repositories Tool",
+                                "description": "Discover available Restify repositories and their operations. Returns a list of all repositories with their available CRUD operations, actions, and getters. Use this as the first step to explore what data and operations are available in the application.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "search": {
+                                            "description": "Optional search term to filter repositories by name, label, or description. Case-insensitive partial matching.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Discover Repositories Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the discovery succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "total": {
+                                            "description": "Number of repositories returned.",
+                                            "type": "integer"
+                                        },
+                                        "repositories": {
+                                            "description": "The MCP-enabled repositories with their operation metadata.",
+                                            "type": "array"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "get-repository-operations",
+                                "title": "Get Repository Operations Tool",
+                                "description": "Get detailed list of operations available for a specific repository. Returns all CRUD operations (index, show, store, update, delete), custom actions, and getters that are available for the specified repository. Use this after discovering repositories to see what operations you can perform.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\"). Use discover-repositories to see available repositories.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Get Repository Operations Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the lookup succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "repository": {
+                                            "description": "The repository URI key.",
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "description": "Human-readable repository label.",
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "description": "Repository description.",
+                                            "type": "string"
+                                        },
+                                        "operations": {
+                                            "description": "Available CRUD operations for the repository.",
+                                            "type": "array"
+                                        },
+                                        "actions": {
+                                            "description": "Available custom actions for the repository.",
+                                            "type": "array"
+                                        },
+                                        "getters": {
+                                            "description": "Available custom getters for the repository.",
+                                            "type": "array"
+                                        },
+                                        "summary": {
+                                            "description": "Counts of operations, actions, and getters.",
+                                            "type": "object"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "get-operation-details",
+                                "title": "Get Operation Details Tool",
+                                "description": "Get detailed schema and documentation for a specific repository operation. Returns the complete JSON schema defining all parameters, validation rules, field types, and usage examples. Use this before executing an operation to understand what parameters are required and how to use them.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\")",
+                                            "type": "string"
+                                        },
+                                        "operation_type": {
+                                            "description": "The type of operation: \"index\" (list records), \"show\" (get single record), \"store\" (create), \"update\" (modify), \"delete\" (remove), \"profile\" (get authenticated user), \"action\" (custom action), or \"getter\" (custom getter)",
+                                            "type": "string"
+                                        },
+                                        "operation_name": {
+                                            "description": "Required only for \"action\" and \"getter\" operation types. The URI key of the specific action or getter to get details for.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository",
+                                        "operation_type"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Get Operation Details Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the lookup succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "operation": {
+                                            "description": "The resolved tool name for the operation.",
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "description": "The operation type (index, show, store, update, delete, profile, action, getter).",
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "description": "Human-readable operation title.",
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "description": "Operation description.",
+                                            "type": "string"
+                                        },
+                                        "annotations": {
+                                            "description": "Safety hints for the operation.",
+                                            "type": "object"
+                                        },
+                                        "schema": {
+                                            "description": "JSON schema describing the operation parameters.",
+                                            "type": "object"
+                                        },
+                                        "examples": {
+                                            "description": "Example parameter payloads for the operation.",
+                                            "type": "array"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "execute-operation",
+                                "title": "Execute Operation Tool",
+                                "description": "Execute a repository operation with the provided parameters. This is the final step after discovering repositories, listing operations, and getting operation details. Pass the required parameters according to the operation schema to perform CRUD operations, execute actions, or call getters.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\")",
+                                            "type": "string"
+                                        },
+                                        "operation_type": {
+                                            "description": "The type of operation to execute: \"index\", \"show\", \"store\", \"update\", \"delete\", \"profile\", \"action\", or \"getter\"",
+                                            "type": "string"
+                                        },
+                                        "operation_name": {
+                                            "description": "Required only for \"action\" and \"getter\" operation types. The URI key of the specific action or getter to execute.",
+                                            "type": "string"
+                                        },
+                                        "parameters": {
+                                            "description": "The parameters to pass to the operation. The required parameters depend on the operation type. Use get-operation-details to see the schema for the specific operation.",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository",
+                                        "operation_type"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Execute Operation Tool",
+                                    "openWorldHint": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-discover",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "discover-repositories"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"total\":3,\"repositories\":[{\"name\":\"users\",\"label\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"model\":\"User\",\"operations\":[\"profile\",\"index\"],\"actions_count\":0,\"getters_count\":0},{\"name\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"model\":\"Post\",\"operations\":[\"index\",\"show\"],\"actions_count\":0,\"getters_count\":2},{\"name\":\"comments\",\"label\":\"Comments Index\",\"description\":\"This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.\",\"model\":\"Comment\",\"operations\":[\"index\",\"show\"],\"actions_count\":0,\"getters_count\":0}],\"next_steps\":[\"To see detailed operations for a repository, use the \\\"get-repository-operations\\\" tool with the repository name\",\"Example: get-repository-operations with repository=\\\"users\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "total": 3,
+                            "repositories": [
+                                {
+                                    "name": "users",
+                                    "label": "Profile Tool",
+                                    "description": "Get the current authenticated user profile including User and relationship information.",
+                                    "model": "User",
+                                    "operations": [
+                                        "profile",
+                                        "index"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                },
+                                {
+                                    "name": "posts",
+                                    "label": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "model": "Post",
+                                    "operations": [
+                                        "index",
+                                        "show"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 2
+                                },
+                                {
+                                    "name": "comments",
+                                    "label": "Comments Index",
+                                    "description": "This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.",
+                                    "model": "Comment",
+                                    "operations": [
+                                        "index",
+                                        "show"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                }
+                            ],
+                            "next_steps": [
+                                "To see detailed operations for a repository, use the \"get-repository-operations\" tool with the repository name",
+                                "Example: get-repository-operations with repository=\"users\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-operations",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "posts"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"repository\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"operations\":[{\"type\":\"index\",\"name\":\"posts-index-tool\",\"title\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"show\",\"name\":\"posts-show-tool\",\"title\":\"Posts Show\",\"description\":\"Retrieve a single Post record by ID from the posts repository with optional relationship loading.\",\"annotations\":{\"readOnlyHint\":true}}],\"actions\":[],\"getters\":[{\"type\":\"getter\",\"name\":\"stats\",\"tool_name\":\"posts-stats-getter-tool\",\"title\":\"Post Stats Getter\",\"description\":\"Execute Post Stats Getter getter to retrieve data from the posts repository.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"getter\",\"name\":\"word-count\",\"tool_name\":\"posts-word-count-getter-tool\",\"title\":\"Post Word Count Getter\",\"description\":\"Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.\",\"annotations\":{\"readOnlyHint\":true}}],\"summary\":{\"crud_operations_count\":2,\"actions_count\":0,\"getters_count\":2},\"next_steps\":[\"To see detailed schema for a CRUD operation, use \\\"get-operation-details\\\" tool\",\"Example: get-operation-details with repository=\\\"posts\\\", operation_type=\\\"index\\\"\",\"For getter details, use \\\"get-operation-details\\\" with operation_type=\\\"getter\\\" and operation_name\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "repository": "posts",
+                            "label": "Posts Index",
+                            "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                            "operations": [
+                                {
+                                    "type": "index",
+                                    "name": "posts-index-tool",
+                                    "title": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "show",
+                                    "name": "posts-show-tool",
+                                    "title": "Posts Show",
+                                    "description": "Retrieve a single Post record by ID from the posts repository with optional relationship loading.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                }
+                            ],
+                            "actions": [],
+                            "getters": [
+                                {
+                                    "type": "getter",
+                                    "name": "stats",
+                                    "tool_name": "posts-stats-getter-tool",
+                                    "title": "Post Stats Getter",
+                                    "description": "Execute Post Stats Getter getter to retrieve data from the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "getter",
+                                    "name": "word-count",
+                                    "tool_name": "posts-word-count-getter-tool",
+                                    "title": "Post Word Count Getter",
+                                    "description": "Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                }
+                            ],
+                            "summary": {
+                                "crud_operations_count": 2,
+                                "actions_count": 0,
+                                "getters_count": 2
+                            },
+                            "next_steps": [
+                                "To see detailed schema for a CRUD operation, use \"get-operation-details\" tool",
+                                "Example: get-operation-details with repository=\"posts\", operation_type=\"index\"",
+                                "For getter details, use \"get-operation-details\" with operation_type=\"getter\" and operation_name"
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-details-of-a-write",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "store"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"An error occurred while retrieving operation details\",\n    \"code\": \"OPERATION_DETAILS_ERROR\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-details-of-a-read",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-index-tool\",\"type\":\"index\",\"title\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"annotations\":{\"readOnlyHint\":true},\"schema\":{\"properties\":{\"page\":{\"description\":\"Page number for pagination\",\"type\":\"number\"},\"perPage\":{\"description\":\"Number of posts per page\",\"type\":\"number\"},\"include\":{\"description\":\"Comma-separated list of relationships to include with optional field selection.\\n\\nAvailable relationships:\\n- user (fields: created_at, email, is_admin, name)\\n- comments (fields: body)\\n- tags (fields: id)\\n\\nField Selection:\\nYou can specify which fields to include for each relationship using square brackets.\\nSyntax: relationship[field1|field2]\\n\\nNested Relationships:\\nYou can include deeply nested relationships using dot notation with field selection at each level.\\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\\nNote: Field selection works at every nesting level independently.\\n\\nExamples:\\n- include=user,comments (include all fields)\\n- include=user[created_at,email] (selective fields with comma syntax)\\n- include=user[created_at|email] (selective fields with pipe syntax)\\n- include=user.posts (nested relationship - all fields)\\n- include=user[name].posts[title] (nested with field selection at each level)\\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\\n- include=user[name],comments[id] (multiple relationships with field selection)\\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)\",\"type\":\"string\"},\"search\":{\"description\":\"Full-text search across: id, title, body (search=term).\",\"type\":\"string\"},\"sort\":{\"description\":\"Sort posts by one of: id, title, votes, published_at, created_at. Prefix with '-' for descending (sort=field or sort=-field).\",\"type\":\"string\"},\"id\":{\"description\":\"Exact match on id (id=value). Prefix with '-' to negate (-id=value).\",\"type\":\"integer\"},\"title\":{\"description\":\"Exact match on title (title=value). Prefix with '-' to negate (-title=value).\",\"type\":\"string\"},\"user_id\":{\"description\":\"Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).\",\"type\":\"string\"},\"votes\":{\"description\":\"Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).\",\"type\":\"integer\"},\"featured\":{\"description\":\"Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).\",\"type\":\"boolean\"},\"rating\":{\"description\":\"Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).\",\"type\":\"string\"},\"published_at\":{\"description\":\"Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).\",\"type\":\"string\"},\"body\":{\"description\":\"Exact match on body (body=value). Prefix with '-' to negate (-body=value).\",\"type\":\"string\"}},\"type\":\"object\"},\"examples\":[{\"description\":\"Basic pagination\",\"parameters\":{\"page\":1,\"perPage\":15}},{\"description\":\"Search with pagination\",\"parameters\":{\"search\":\"example search term\",\"page\":1,\"perPage\":15}},{\"description\":\"With relationships\",\"parameters\":{\"page\":1,\"perPage\":15,\"include\":\"posts,comments\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"index\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-index-tool",
+                            "type": "index",
+                            "title": "Posts Index",
+                            "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                            "annotations": {
+                                "readOnlyHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "page": {
+                                        "description": "Page number for pagination",
+                                        "type": "number"
+                                    },
+                                    "perPage": {
+                                        "description": "Number of posts per page",
+                                        "type": "number"
+                                    },
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, is_admin, name)\n- comments (fields: body)\n- tags (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,comments (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],comments[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)",
+                                        "type": "string"
+                                    },
+                                    "search": {
+                                        "description": "Full-text search across: id, title, body (search=term).",
+                                        "type": "string"
+                                    },
+                                    "sort": {
+                                        "description": "Sort posts by one of: id, title, votes, published_at, created_at. Prefix with '-' for descending (sort=field or sort=-field).",
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "description": "Exact match on id (id=value). Prefix with '-' to negate (-id=value).",
+                                        "type": "integer"
+                                    },
+                                    "title": {
+                                        "description": "Exact match on title (title=value). Prefix with '-' to negate (-title=value).",
+                                        "type": "string"
+                                    },
+                                    "user_id": {
+                                        "description": "Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).",
+                                        "type": "string"
+                                    },
+                                    "votes": {
+                                        "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                                        "type": "integer"
+                                    },
+                                    "featured": {
+                                        "description": "Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).",
+                                        "type": "boolean"
+                                    },
+                                    "rating": {
+                                        "description": "Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).",
+                                        "type": "string"
+                                    },
+                                    "published_at": {
+                                        "description": "Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).",
+                                        "type": "string"
+                                    },
+                                    "body": {
+                                        "description": "Exact match on body (body=value). Prefix with '-' to negate (-body=value).",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "examples": [
+                                {
+                                    "description": "Basic pagination",
+                                    "parameters": {
+                                        "page": 1,
+                                        "perPage": 15
+                                    }
+                                },
+                                {
+                                    "description": "Search with pagination",
+                                    "parameters": {
+                                        "search": "example search term",
+                                        "page": 1,
+                                        "perPage": 15
+                                    }
+                                },
+                                {
+                                    "description": "With relationships",
+                                    "parameters": {
+                                        "page": 1,
+                                        "perPage": 15,
+                                        "include": "posts,comments"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"index\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-execute-a-write",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "store",
+                            "parameters": {
+                                "title": "Refused"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Not authorized to perform this operation\",\n    \"code\": \"AUTHORIZATION_ERROR\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "wrapper-execute-a-read",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify-wrapper-read-only",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "getter",
+                            "operation_name": "stats"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"getter\":\"stats\",\"result\":{\"data\":{\"total\":7,\"published\":5,\"votes\":95}}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "getter": "stats",
+                            "result": {
+                                "data": {
+                                    "total": 7,
+                                    "published": 5,
+                                    "votes": 95
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

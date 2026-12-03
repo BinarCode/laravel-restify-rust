@@ -1,0 +1,540 @@
+{
+    "version": 1,
+    "scenario": "policies",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "tags-index-allowed-for-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/tags",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/tags?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/tags",
+                        "prev": null,
+                        "filters": "/api/restify/tags/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "api"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "laravel"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "rust"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-index-denied-by-allow-restify",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view repository tags. Check \"allowRestify\" policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-show-denied-by-allow-restify",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view repository tags. Check \"allowRestify\" policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "tags-store-denied-by-allow-restify",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "name": "php"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to view repository tags. Check \"allowRestify\" policy."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-show-draft-denied-to-reader",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-index-drops-drafts-for-reader",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": "http://localhost/api/restify/posts?page=2",
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Pagination in practice",
+                                "excerpt": "Pages, sizes and lin...",
+                                "votes": 0,
+                                "rating": "3.50",
+                                "published_at": "2026-01-10T18:45:30.000000Z",
+                                "created_at": "2026-01-10T18:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-update-denied-to-non-author",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "votes": 1
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-put-denied-to-non-author",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "title": "Mine now"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-delete-featured-denied-to-author",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "posts-delete-denied-to-non-author",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "users-store-denied-by-store-policy",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "Eve",
+                    "email": "eve@example.com"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthorized to store."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-index-drops-flagged-for-author",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/comments",
+                        "per_page": 15,
+                        "to": 5,
+                        "total": 5
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/comments?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "5",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 4,
+                                "body": "Nice explanation",
+                                "created_at": "2026-01-05T09:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 2,
+                                "body": "Looking forward to it",
+                                "created_at": "2026-01-03T13:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Thanks!",
+                                "created_at": "2026-01-02T11:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Great read",
+                                "created_at": "2026-01-02T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-show-flagged-denied-to-author",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-show-flagged-allowed-for-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 1,
+                            "body": "Buy cheap watches",
+                            "created_at": "2026-01-02T12:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-update-denied-to-non-author",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/comments/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": {
+                    "body": "Edited"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "users-delete-self-denied-to-admin",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/users/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

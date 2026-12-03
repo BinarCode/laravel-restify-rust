@@ -1,0 +1,18 @@
+{
+  "scenario": "sanctum",
+  "description": "Sanctum personal access tokens: id|token, a token without its id, expired, unknown and malformed headers.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "id-and-token", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer 1|ada-token"}}},
+    {"id": "token-without-id", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer ada-token"}}},
+    {"id": "token-of-another-id", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer 2|ada-token"}}},
+    {"id": "expired-token", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer 3|bob-expired-token"}}},
+    {"id": "unknown-token", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer 9|nope"}}},
+    {"id": "lowercase-scheme", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "bearer 1|ada-token"}}},
+    {"id": "basic-scheme", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Basic YWRhQGV4YW1wbGUuY29tOnBhc3N3b3Jk"}}},
+    {"id": "no-header", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": null}}},
+    {"id": "empty-bearer", "request": {"method": "GET", "path": "/api/restify/users/1", "headers": {"authorization": "Bearer "}}}
+  ]
+}

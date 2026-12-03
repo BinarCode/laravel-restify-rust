@@ -1,0 +1,398 @@
+[
+  {
+    "table": "users",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Ada Admin",
+        "email": "ada@example.com",
+        "email_verified_at": "2026-01-01 09:05:00",
+        "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi",
+        "is_admin": true,
+        "remember_token": null,
+        "created_at": "2026-01-01 09:00:00",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "id": 2,
+        "name": "Bob Writer",
+        "email": "bob@example.com",
+        "email_verified_at": null,
+        "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi",
+        "is_admin": false,
+        "remember_token": null,
+        "created_at": "2026-01-01 10:00:00",
+        "updated_at": "2026-01-01 10:00:00"
+      },
+      {
+        "id": 3,
+        "name": "Cleo Reader",
+        "email": "cleo@example.com",
+        "email_verified_at": null,
+        "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi",
+        "is_admin": false,
+        "remember_token": null,
+        "created_at": "2026-01-01 11:00:00",
+        "updated_at": "2026-01-01 11:00:00"
+      }
+    ]
+  },
+  {
+    "table": "personal_access_tokens",
+    "rows": [
+      {
+        "id": 1,
+        "tokenable_type": "user",
+        "tokenable_id": 1,
+        "name": "seed",
+        "token": "54a976f1f7ea57f6add41516b340083a827ac641daefa7ce4e5f13cc1f9351d8",
+        "abilities": "[\"*\"]",
+        "last_used_at": null,
+        "expires_at": null,
+        "created_at": "2026-01-01 09:00:00",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "id": 2,
+        "tokenable_type": "user",
+        "tokenable_id": 2,
+        "name": "seed",
+        "token": "97dd3707015dcf069cf73022ed7173b1165db6eff24b441cb57fd069a8c4e525",
+        "abilities": "[\"*\"]",
+        "last_used_at": null,
+        "expires_at": null,
+        "created_at": "2026-01-01 10:00:00",
+        "updated_at": "2026-01-01 10:00:00"
+      },
+      {
+        "id": 3,
+        "tokenable_type": "user",
+        "tokenable_id": 2,
+        "name": "seed",
+        "token": "343f1bffd2e48f4d9770ef131ba471a025ead5e94518eca615c308e548c86a25",
+        "abilities": "[\"*\"]",
+        "last_used_at": null,
+        "expires_at": "2026-01-10 00:00:00",
+        "created_at": "2026-01-01 10:00:00",
+        "updated_at": "2026-01-01 10:00:00"
+      },
+      {
+        "id": 4,
+        "tokenable_type": "user",
+        "tokenable_id": 3,
+        "name": "seed",
+        "token": "3aaa28a3e11885d632b433671cfbf13ab5adc9bb105ed9d16dfdd6dfcb30fb46",
+        "abilities": "[\"*\"]",
+        "last_used_at": null,
+        "expires_at": null,
+        "created_at": "2026-01-01 11:00:00",
+        "updated_at": "2026-01-01 11:00:00"
+      }
+    ]
+  },
+  {
+    "table": "posts",
+    "rows": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "title": "Laravel for Rust",
+        "body": "A new framework for Rust developers.",
+        "votes": 10,
+        "featured": true,
+        "rating": 4.5,
+        "internal_notes": null,
+        "published_at": "2026-01-02 09:00:00",
+        "created_at": "2026-01-02 09:00:00",
+        "updated_at": "2026-01-02 09:00:00",
+        "deleted_at": null
+      },
+      {
+        "id": 2,
+        "user_id": 1,
+        "title": "Restify",
+        "body": "APIs for humans and agents",
+        "votes": 30,
+        "featured": false,
+        "rating": 3,
+        "internal_notes": null,
+        "published_at": "2026-01-03 12:30:00",
+        "created_at": "2026-01-03 12:00:00",
+        "updated_at": "2026-01-03 12:30:00",
+        "deleted_at": null
+      },
+      {
+        "id": 3,
+        "user_id": 2,
+        "title": "Untitled draft",
+        "body": null,
+        "votes": 20,
+        "featured": false,
+        "rating": null,
+        "internal_notes": "do not leak",
+        "published_at": null,
+        "created_at": "2026-01-04 08:00:00",
+        "updated_at": "2026-01-04 08:00:00",
+        "deleted_at": null
+      },
+      {
+        "id": 4,
+        "user_id": 2,
+        "title": "Rust ownership explained",
+        "body": "Borrowing, moving and lifetimes.",
+        "votes": 20,
+        "featured": true,
+        "rating": 4.75,
+        "internal_notes": null,
+        "published_at": "2026-01-05 08:00:00",
+        "created_at": "2026-01-05 07:00:00",
+        "updated_at": "2026-01-05 08:00:00",
+        "deleted_at": null
+      },
+      {
+        "id": 5,
+        "user_id": 2,
+        "title": "Draft about sorting",
+        "body": "Ties and tiebreakers",
+        "votes": 5,
+        "featured": false,
+        "rating": 2.25,
+        "internal_notes": null,
+        "published_at": null,
+        "created_at": "2026-01-06 09:00:00",
+        "updated_at": "2026-01-06 09:00:00",
+        "deleted_at": null
+      },
+      {
+        "id": 6,
+        "user_id": 1,
+        "title": "Pagination in practice",
+        "body": "Pages, sizes and links",
+        "votes": 0,
+        "featured": false,
+        "rating": 3.5,
+        "internal_notes": null,
+        "published_at": "2026-01-10 18:45:30",
+        "created_at": "2026-01-10 18:00:00",
+        "updated_at": "2026-01-10 18:45:30",
+        "deleted_at": null
+      },
+      {
+        "id": 7,
+        "user_id": 1,
+        "title": "Deleted post",
+        "body": "Nobody should see this",
+        "votes": 99,
+        "featured": false,
+        "rating": 1,
+        "internal_notes": null,
+        "published_at": "2026-01-11 09:00:00",
+        "created_at": "2026-01-11 09:00:00",
+        "updated_at": "2026-01-11 10:00:00",
+        "deleted_at": "2026-01-11 10:00:00"
+      },
+      {
+        "id": 8,
+        "user_id": 2,
+        "title": "lowercase rust notes",
+        "body": "Case sensitivity",
+        "votes": 10,
+        "featured": false,
+        "rating": 1,
+        "internal_notes": null,
+        "published_at": "2026-01-12 07:15:00",
+        "created_at": "2026-01-12 07:00:00",
+        "updated_at": "2026-01-12 07:15:00",
+        "deleted_at": null
+      }
+    ]
+  },
+  {
+    "table": "comments",
+    "rows": [
+      {
+        "id": 1,
+        "post_id": 1,
+        "user_id": 2,
+        "body": "Great read",
+        "flagged_reason": null,
+        "created_at": "2026-01-02 10:00:00",
+        "updated_at": "2026-01-02 10:00:00"
+      },
+      {
+        "id": 2,
+        "post_id": 1,
+        "user_id": 1,
+        "body": "Thanks!",
+        "flagged_reason": null,
+        "created_at": "2026-01-02 11:00:00",
+        "updated_at": "2026-01-02 11:00:00"
+      },
+      {
+        "id": 3,
+        "post_id": 1,
+        "user_id": 3,
+        "body": "Buy cheap watches",
+        "flagged_reason": "spam",
+        "created_at": "2026-01-02 12:00:00",
+        "updated_at": "2026-01-02 12:00:00"
+      },
+      {
+        "id": 4,
+        "post_id": 2,
+        "user_id": 2,
+        "body": "Looking forward to it",
+        "flagged_reason": null,
+        "created_at": "2026-01-03 13:00:00",
+        "updated_at": "2026-01-03 13:00:00"
+      },
+      {
+        "id": 5,
+        "post_id": 4,
+        "user_id": 1,
+        "body": "Nice explanation",
+        "flagged_reason": null,
+        "created_at": "2026-01-05 09:00:00",
+        "updated_at": "2026-01-05 09:00:00"
+      }
+    ]
+  },
+  {
+    "table": "tags",
+    "rows": [
+      {
+        "id": 1,
+        "name": "rust",
+        "created_at": "2026-01-01 09:00:00",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "id": 2,
+        "name": "laravel",
+        "created_at": "2026-01-01 09:00:00",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "id": 3,
+        "name": "api",
+        "created_at": "2026-01-01 09:00:00",
+        "updated_at": "2026-01-01 09:00:00"
+      }
+    ]
+  },
+  {
+    "table": "post_tag",
+    "rows": [
+      {
+        "id": 1,
+        "post_id": 1,
+        "tag_id": 2,
+        "position": 1
+      },
+      {
+        "id": 2,
+        "post_id": 1,
+        "tag_id": 1,
+        "position": 2
+      },
+      {
+        "id": 3,
+        "post_id": 2,
+        "tag_id": 3,
+        "position": 1
+      },
+      {
+        "id": 4,
+        "post_id": 4,
+        "tag_id": 1,
+        "position": 1
+      }
+    ]
+  },
+  {
+    "table": "teams",
+    "rows": [
+      {
+        "id": 1,
+        "name": "Core",
+        "created_at": "2026-01-04 09:00:00",
+        "updated_at": "2026-01-04 09:00:00"
+      },
+      {
+        "id": 2,
+        "name": "Docs",
+        "created_at": "2026-01-04 09:00:00",
+        "updated_at": "2026-01-04 09:00:00"
+      }
+    ]
+  },
+  {
+    "table": "team_user",
+    "rows": [
+      {
+        "id": 1,
+        "team_id": 1,
+        "user_id": 1,
+        "role": "owner"
+      },
+      {
+        "id": 2,
+        "team_id": 1,
+        "user_id": 2,
+        "role": "member"
+      },
+      {
+        "id": 3,
+        "team_id": 1,
+        "user_id": 3,
+        "role": "member"
+      },
+      {
+        "id": 4,
+        "team_id": 2,
+        "user_id": 2,
+        "role": "owner"
+      }
+    ]
+  },
+  {
+    "table": "taggables",
+    "rows": [
+      {
+        "id": 1,
+        "tag_id": 1,
+        "taggable_type": "team",
+        "taggable_id": 1
+      }
+    ]
+  },
+  {
+    "table": "notes",
+    "rows": [
+      {
+        "id": 1,
+        "notable_type": "team",
+        "notable_id": 1,
+        "body": "Kickoff on Monday",
+        "created_at": "2026-01-04 09:00:00",
+        "updated_at": "2026-01-04 09:00:00"
+      },
+      {
+        "id": 2,
+        "notable_type": "team",
+        "notable_id": 2,
+        "body": "Write the guide",
+        "created_at": "2026-01-04 09:00:00",
+        "updated_at": "2026-01-04 09:00:00"
+      },
+      {
+        "id": 3,
+        "notable_type": "post",
+        "notable_id": 1,
+        "body": "A note on a post",
+        "created_at": "2026-01-04 09:00:00",
+        "updated_at": "2026-01-04 09:00:00"
+      }
+    ]
+  }
+]

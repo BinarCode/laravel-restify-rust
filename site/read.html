@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restify for Laravel for Rust, in words: one repository, three interfaces</title>
+<meta name="description" content="A Rust crate for Laravel for Rust. One repository definition per model gives JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents, under the same authorization rules. By BinarCode, on crates.io, built to answer as Restify for PHP does.">
+<link rel="canonical" href="https://restify-rust.example/read.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="describedby" href="llms.txt" type="text/markdown">
+<link rel="alternate" href="llms-full.txt" type="text/markdown" title="The complete guides as Markdown">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Restify for Laravel for Rust">
+<meta property="og:title" content="Restify for Laravel for Rust">
+<meta property="og:description" content="One repository definition. JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents, under the same authorization rules.">
+<meta property="og:url" content="https://restify-rust.example/read.html">
+<meta property="og:image" content="https://restify-rust.example/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dark slab of light carrying a repository definition in Rust, and the words: One definition. Three interfaces.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Restify for Laravel for Rust">
+<meta name="twitter:description" content="One repository definition. JSON:API endpoints, an OpenAPI 3.1 document and MCP tools, under the same authorization rules.">
+<meta name="twitter:image" content="https://restify-rust.example/og.png">
+
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/read.js"></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://restify-rust.example/read.html#page",
+  "url": "https://restify-rust.example/read.html",
+  "name": "Restify for Laravel for Rust, in words",
+  "inLanguage": "en",
+  "about": { "@id": "https://restify-rust.example/#crate" },
+  "isPartOf": { "@id": "https://restify-rust.example/#page" }
+}
+</script>
+<script type="application/ld+json" id="faq-data">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Restify for Laravel for Rust?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A Rust crate, laravel-restify, for Laravel for Rust applications. You write one repository per model, and it serves JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents from it, with the same authorization and validation for all of them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I install it today?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. cargo add laravel-restify adds version 0.1 from crates.io. It needs a Laravel for Rust application on laravel-rust 0.1 with a database driver feature, and Rust 1.99 or later."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I move my Restify for PHP application to it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, with one command and a list of tasks. restify:export describes the PHP application, and restify:import writes the Rust code from it. What is code in PHP, such as the body of a policy method, becomes a numbered task. For the PHP package’s own test application that is 60 tasks. With them done, its 41 recordings replay on SQLite, PostgreSQL, MySQL and MariaDB, apart from a short list of documented differences. The recordings cover lists, filters and advanced filters, global search, grouping, sorting, pagination, relationships, attach, detach and sync, nested routes, writes, validation, bulk requests, actions, getters, per-repository prefixes and middleware, public repositories, Sanctum tokens, soft deletes, and file and image uploads. The MCP tools match PHP’s too."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I write routes or handlers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Registering a repository with the Restify provider adds its endpoints and its MCP tools."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can an AI agent get around my rules?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. An MCP tool runs the same code as the matching endpoint, so the middleware, authorize, the validation rules and the fields apply to agents exactly as they do to other clients. A refused call comes back as a result the agent can read, with the status the endpoint would answer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if I forget to write authorize?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every request is refused with 403. A repository is closed until its authorize method allows an action."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How fast is it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "What was measured is what Restify adds, against the same endpoints written by hand on the same framework. Showing or creating one record, there was no measurable difference. Under load, the whole server peaked at 31 to 45 MiB of memory, the same as the endpoints written by hand, in a quarter of the code. There are no measurements against Restify for PHP or other frameworks. The method and every measurement are in the benchmark’s write-up."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who makes it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "BinarCode, who also make Restify for Laravel in PHP. It is MIT licensed."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+
+<header class="corner">
+  <a class="mark" href="./">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="./?film">The film</a>
+    <a href="read.html" aria-current="page">Read</a>
+    <a href="docs/">Docs</a>
+  </nav>
+</header>
+
+<main id="content">
+
+<section class="exhibit" id="top" data-doc="definition">
+  <div class="stage opening">
+    <img class="hero-art" src="scenes/set.svg" alt="" width="320" height="200">
+    <div class="hero">
+      <h1><span class="name">Restify for Laravel for Rust</span> One definition. Three interfaces.</h1>
+      <p class="lede">Write one repository for a model. Restify serves its JSON:API endpoints, describes them in an OpenAPI 3.1 document, and gives AI agents the same operations as MCP tools. One <code>authorize</code> method decides for all three.</p>
+      <p class="standing">A crate for <a href="https://laravel.com/rust">Laravel for Rust</a>, on crates.io as <code>laravel-restify</code>. It is built to answer as Restify for PHP does, so an existing application can move without its clients noticing. <a href="#status">Where it stands</a>.</p>
+      <p class="go"><a class="lit js-only" href="#doc-definition" data-doc-link="definition">Change the definition</a> <a href="./?film">Watch the film</a> <a href="docs/">Read the guides</a></p>
+    </div>
+
+    <div class="bench js-only">
+      <nav class="steps" aria-label="The four documents">
+        <a href="#doc-definition" data-doc-link="definition">Definition</a>
+        <a href="#doc-http" data-doc-link="http">HTTP</a>
+        <a href="#doc-openapi" data-doc-link="openapi">OpenAPI</a>
+        <a href="#doc-mcp" data-doc-link="mcp">MCP</a>
+      </nav>
+
+      <div class="docs">
+        <article class="doc" id="doc-definition" data-doc="definition">
+          <h2>The definition</h2>
+          <p class="caption">A repository lists what a post shows and what clients may search, filter and sort by. Its <code>authorize</code> method says who may do what. Change it below and read what it produces.</p>
+          <pre><code tabindex="0"></code></pre>
+          <p class="note" aria-live="polite"></p>
+        </article>
+        <article class="doc" id="doc-http" data-doc="http">
+          <h2>It answers requests</h2>
+          <p class="caption">JSON:API endpoints for the model, with no routes or handlers to write. Pick a request below. The answer is what the definition allows, and nothing else.</p>
+          <pre><code tabindex="0"></code></pre>
+          <p class="note" aria-live="polite"></p>
+        </article>
+        <article class="doc" id="doc-openapi" data-doc="openapi">
+          <h2>It describes itself</h2>
+          <p class="caption">An OpenAPI 3.1 document for API clients and SDK generators, built from the same fields and input structs. There is no second description to keep in sync.</p>
+          <pre><code tabindex="0"></code></pre>
+          <p class="note" aria-live="polite"></p>
+        </article>
+        <article class="doc" id="doc-mcp" data-doc="mcp">
+          <h2>It gives agents tools</h2>
+          <p class="caption">Each repository becomes MCP tools. A tool runs the same code as its endpoint, so the same <code>authorize</code>, validation and fields apply to an AI agent.</p>
+          <pre><code tabindex="0"></code></pre>
+          <p class="note" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <form class="controls" aria-label="Change the definition and the request">
+        <table class="matrix">
+          <caption>fields()</caption>
+          <thead>
+            <tr><td></td><th scope="col">listed</th><th scope="col">search&shy;able</th><th scope="col">match&shy;able</th><th scope="col">sort&shy;able</th><th scope="col">hide from index</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">title</th><td><label><input type="checkbox" name="title.listed"><span class="box"></span><span class="sr-only">title: listed</span></label></td><td><label><input type="checkbox" name="title.searchable"><span class="box"></span><span class="sr-only">title: searchable</span></label></td><td><label><input type="checkbox" name="title.matchable"><span class="box"></span><span class="sr-only">title: matchable</span></label></td><td><label><input type="checkbox" name="title.sortable"><span class="box"></span><span class="sr-only">title: sortable</span></label></td><td><label><input type="checkbox" name="title.hide_from_index"><span class="box"></span><span class="sr-only">title: hidden from lists</span></label></td></tr>
+            <tr><th scope="row">body</th><td><label><input type="checkbox" name="body.listed"><span class="box"></span><span class="sr-only">body: listed</span></label></td><td><label><input type="checkbox" name="body.searchable"><span class="box"></span><span class="sr-only">body: searchable</span></label></td><td><label><input type="checkbox" name="body.matchable"><span class="box"></span><span class="sr-only">body: matchable</span></label></td><td><label><input type="checkbox" name="body.sortable"><span class="box"></span><span class="sr-only">body: sortable</span></label></td><td><label><input type="checkbox" name="body.hide_from_index"><span class="box"></span><span class="sr-only">body: hidden from lists</span></label></td></tr>
+            <tr><th scope="row">votes</th><td><label><input type="checkbox" name="votes.listed"><span class="box"></span><span class="sr-only">votes: listed</span></label></td><td class="na"></td><td><label><input type="checkbox" name="votes.matchable"><span class="box"></span><span class="sr-only">votes: matchable</span></label></td><td><label><input type="checkbox" name="votes.sortable"><span class="box"></span><span class="sr-only">votes: sortable</span></label></td><td><label><input type="checkbox" name="votes.hide_from_index"><span class="box"></span><span class="sr-only">votes: hidden from lists</span></label></td></tr>
+            <tr><th scope="row">created_at</th><td><label><input type="checkbox" name="created_at.listed"><span class="box"></span><span class="sr-only">created_at: listed</span></label></td><td class="na"></td><td><label><input type="checkbox" name="created_at.matchable"><span class="box"></span><span class="sr-only">created_at: matchable</span></label></td><td><label><input type="checkbox" name="created_at.sortable"><span class="box"></span><span class="sr-only">created_at: sortable</span></label></td><td><label><input type="checkbox" name="created_at.hide_from_index"><span class="box"></span><span class="sr-only">created_at: hidden from lists</span></label></td></tr>
+          </tbody>
+        </table>
+        <fieldset class="choice">
+          <legend>authorize()</legend>
+          <label><input type="radio" name="authorize" value="none"><span>Not written</span></label>
+          <label><input type="radio" name="authorize" value="read"><span>Reads</span></label>
+          <label><input type="radio" name="authorize" value="write"><span>Reads and writes</span></label>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>Request</legend>
+          <label><input type="radio" name="request" value="index"><span>List</span></label>
+          <label><input type="radio" name="request" value="show"><span>Show</span></label>
+          <label><input type="radio" name="request" value="store"><span>Create</span></label>
+          <label><input type="radio" name="request" value="delete"><span>Delete</span></label>
+        </fieldset>
+        <p class="aside"><button type="reset">Back to the README’s definition</button></p>
+        <p class="aside">This page applies the rules the guides state. It does not run the crate.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="build">
+  <header class="scene"><span class="no">01</span><p class="kicker">Start</p><img src="scenes/build.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Build a new backend</h2>
+    <p>Three commands, then one file per model. You write no controllers and no routes.</p>
+    <h3>Create the app and add Restify</h3>
+    <p>Create a Laravel for Rust application:</p>
+    <pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> new my-api <span class="t-c">--rust</span></code></pre>
+    <p>Add the crate. The package is named <code>laravel-restify</code>, and your code imports it as <code>restify</code>:</p>
+    <pre><code tabindex="0" class="language-shell" data-source="docs/installation.md" data-has="cargo add laravel-restify"><span class="t-m">cargo</span> add laravel-restify</code></pre>
+    <p>Register the provider in <code>src/app.rs</code>, even before it serves a repository. Restify’s commands come with it, so until then the next command is unknown:</p>
+    <pre><code tabindex="0" class="language-rust" data-source="docs/installation.md" data-has="providers.add(restify::Restify::new());">Application::configure()
+    .with_providers(|providers| {
+        providers.add(restify::Restify::new());
+    })</code></pre>
+    <h3>Brief your AI coding agent</h3>
+    <pre><code tabindex="0" class="language-shell" data-source="docs/installation.md" data-has="laravel restify:install"><span class="t-m">laravel</span> restify:install</code></pre>
+    <p>The command writes two skills into <code>.agents/skills</code> and lists them in <code>AGENTS.md</code>. An agent working in the application then knows how a repository is written, and where the guides for your installed version are.</p>
+    <h3>Write one file per model</h3>
+    <p>The file says what clients may send, what a response shows, what is related, and who may do what. This is the comments repository of the example application, <code>src/models/comment.rs</code>: the input that creates a comment, with its validation rules, then the repository’s fields, relationships and <code>authorize</code>.</p>
+    <pre class="tall"><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::input(fills = Comment)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewComment {
+    <span class="t-a">#[validate(required, exists(Post::id))]</span>
+    <span class="t-k">pub</span> post_id: i64,
+    <span class="t-a">#[validate(required, min_length(2))]</span>
+    <span class="t-k">pub</span> body: String,
+}
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> CommentRepository {
+    <span class="t-k">type</span> Model = Comment;
+    <span class="t-k">type</span> Store = NewComment;
+    <span class="t-k">type</span> Update = EditComment;
+
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Comment&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(Comment::post_id).matchable(),
+            Field::new(Comment::body).searchable(),
+            Field::new(Comment::created_at),
+        ]
+    }
+
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::INDEX.show(true));
+
+    <span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;Comment&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Related::through::&lt;UserRepository&gt;(Comment::user, |comment| &amp;comment.user),
+            Related::raw(Comment::post),
+        ]
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, comment: Option&lt;&amp;Comment&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> (action, comment) {
+            (Action::AllowRestify | Action::Index | Action::Store, _) =&gt; Ok(()),
+            (Action::Show, Some(comment)) =&gt; request.authorize(CommentPolicy::show, comment).<span class="t-k">await</span>,
+            (Action::Update, Some(comment)) =&gt; request.authorize(CommentPolicy::update, comment).<span class="t-k">await</span>,
+            (Action::Delete, Some(comment)) =&gt; request.authorize(CommentPolicy::delete, comment).<span class="t-k">await</span>,
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}</code></pre>
+    <h3>What that file serves</h3>
+    <p>Register the repository with <code>Restify::new().repository::&lt;CommentRepository&gt;()</code>, and the application answers:</p>
+    <table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>GET /api/restify/comments</code></td><td>Lists a page: <code>?search=</code>, <code>?post_id=</code>, <code>?related=user,post</code>, <code>?page=</code>, <code>?perPage=</code></td></tr>
+        <tr><td><code>GET /api/restify/comments/{id}</code></td><td>Shows one</td></tr>
+        <tr><td><code>POST /api/restify/comments</code></td><td>Creates one</td></tr>
+        <tr><td><code>PUT /api/restify/comments/{id}</code></td><td>Changes one, checking every field’s rules</td></tr>
+        <tr><td><code>PATCH /api/restify/comments/{id}</code></td><td>Changes the fields it sends</td></tr>
+        <tr><td><code>DELETE /api/restify/comments/{id}</code></td><td>Deletes one</td></tr>
+        <tr><td><code>laravel restify:openapi</code></td><td>Prints the OpenAPI 3.1 document of every endpoint, for API clients and SDK generators</td></tr>
+        <tr><td><code>comments-index-tool</code>, <code>comments-show-tool</code></td><td>MCP tools: an AI agent lists comments and reads one, under the same <code>authorize</code></td></tr>
+      </tbody>
+    </table>
+    <p>Declare them, and the same file also serves <a href="docs/bulk.html">bulk requests</a>, <a href="docs/actions.html">actions and getters</a>, <a href="docs/relationships.html#nested-routes">nested routes</a> and <a href="docs/files.html">file uploads</a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="example">
+  <header class="scene"><span class="no">02</span><p class="kicker">The whole example</p><img src="scenes/slab.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>One file per model</h2>
+    <p>A repository is the API of one model. It names the model, the input that creates and updates it, the fields a response shows, which of them clients may search, filter and sort by, and who may do what. You write no routes and no handlers. Registering the repository is enough.</p>
+    <p>This is the example from the crate’s README: the model, its two input structs, the repository and its registration.</p>
+    <pre class="tall"><code tabindex="0" class="language-rust" data-source="README.md" data-has="impl Repository for PostRepository"><span class="t-k">use</span> laravel::model::model;
+<span class="t-k">use</span> laravel::prelude::*;
+<span class="t-k">use</span> laravel::time::Timestamp;
+<span class="t-k">use</span> laravel::validation::Sometimes;
+<span class="t-k">use</span> restify::{Action, Field, McpTools, Repository, Restify, Schema};
+
+<span class="t-a">#[model]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Post {
+    <span class="t-k">pub</span> id: i64,
+    <span class="t-k">pub</span> title: String,
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+    <span class="t-a">#[default]</span>
+    <span class="t-k">pub</span> votes: i64,
+    <span class="t-k">pub</span> created_at: Timestamp,
+    <span class="t-k">pub</span> updated_at: Timestamp,
+}
+
+<span class="t-c">/// What a client sends to create a post. Only these fields can be written.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: String,
+    <span class="t-c">/// The post's text.</span>
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+}
+
+<span class="t-c">/// What a client sends to change a post. A field left out keeps its value.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> EditPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: Sometimes&lt;String&gt;,
+    <span class="t-c">/// The post's text. Send `null` to clear it.</span>
+    <span class="t-k">pub</span> body: Sometimes&lt;Option&lt;String&gt;&gt;,
+}
+
+<span class="t-k">pub</span> <span class="t-k">struct</span> PostRepository;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-k">type</span> Model = Post;
+    <span class="t-k">type</span> Store = NewPost;
+    <span class="t-k">type</span> Update = EditPost;
+
+    <span class="t-c">/// AI agents may list posts and read one, through the MCP server.</span>
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::INDEX.show(true));
+
+    <span class="t-c">/// What a post shows, and the columns clients may search, filter and sort by.</span>
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(Post::title).searchable().sortable(),
+            Field::new(Post::body).searchable().hide_from_index(),
+            Field::new(Post::votes).matchable().sortable(),
+            Field::new(Post::created_at),
+        ]
+    }
+
+    <span class="t-c">/// Anyone may read posts. Nobody may write them.</span>
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, _request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> action {
+            Action::AllowRestify | Action::Index | Action::Show =&gt; Ok(()),
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}
+
+<span class="t-k">pub</span> <span class="t-k">fn</span> configure() -&gt; laravel::foundation::ApplicationBuilder {
+    Application::configure().with_providers(|providers| {
+        providers.add(Restify::new().repository::&lt;PostRepository&gt;());
+    })
+}</code></pre>
+    <p>That application serves:</p>
+    <table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Does</th></tr></thead>
+      <tbody><!-- contract:endpoints -->
+        <tr><td><code>GET /api/restify/posts</code></td><td>Lists a page: <code>?search=</code>, <code>?votes=10</code>, <code>?-votes=10</code>, <code>?sort=-votes</code>, <code>?page=</code>, <code>?perPage=</code></td></tr>
+        <tr><td><code>GET /api/restify/posts/{id}</code></td><td>Shows one</td></tr>
+        <tr><td><code>POST /api/restify/posts</code></td><td>Creates one</td></tr>
+        <tr><td><code>PUT</code> or <code>PATCH /api/restify/posts/{id}</code></td><td>Changes one</td></tr>
+        <tr><td><code>DELETE /api/restify/posts/{id}</code></td><td>Deletes one</td></tr>
+        <tr><td><code>POST /mcp/restify</code></td><td>An MCP server with <code>posts-index</code>, <code>posts-show</code>, <code>posts-store</code>, <code>posts-update</code> and <code>posts-delete</code> tools</td></tr>
+      <!-- /contract:endpoints --></tbody>
+    </table>
+    <p>A field is one of the model’s typed columns, such as <code>Post::votes</code>. A column that doesn’t exist doesn’t compile. Each value is read with the column’s own type before it reaches the database.</p>
+  </div>
+</section>
+
+<section class="chapter" id="rules">
+  <header class="scene"><span class="no">03</span><p class="kicker">Rules</p><img src="scenes/line.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Closed until you open it</h2>
+    <p>A repository refuses every request with <code>403</code> until its <code>authorize</code> method allows it. A response shows nothing of the model that no field lists. Clients can write only the fields of the input structs. An API that nobody decided to open stays closed.</p>
+    <p>Every request, from an application or from an agent, is checked in the same order. The first check that fails answers.</p>
+    <ol class="order">
+      <li><span class="code-status">401</span> <strong>Who is asking.</strong> The middleware you give the provider runs before every endpoint and every MCP request.</li>
+      <li><span class="code-status">403</span> <strong>May they use this repository at all.</strong> <code>authorize</code> is asked for <code>Action::AllowRestify</code> before anything is looked up, so a refused request learns nothing of what the repository holds.</li>
+      <li><span class="code-status">404</span> <strong>Does the record exist.</strong> Show, update and delete find the model first.</li>
+      <li><span class="code-status">403</span> <strong>May they do this.</strong> <code>authorize</code> is asked for the action itself, with the model.</li>
+      <li><span class="code-status">422</span> <strong>Is the input valid.</strong> Input is checked against the input struct’s rules.</li>
+    </ol>
+    <p>A list is closed in a quieter way. It searches, filters and sorts only by the fields marked for it, and answers as if any other parameter weren’t there, as Restify for PHP does. The column never reaches the query.</p>
+    <h3>The same request, asked both ways</h3>
+    <p>These go to the example application’s <code>PostRepository</code>: posts behind an API token, where only a post’s author or an admin may change it. An endpoint answers with a status. A tool answers with a result the agent can read, carrying the same status.</p>
+    <ul class="scenarios"><!-- contract:scenarios -->
+        <li class="scenario">
+          <h4>List posts</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts?search=rust&amp;sort=-votes
+<span class="t-c">Authorization: Bearer &lt;token&gt;</span></code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">200</span> { <span class="t-p">"meta"</span>: { <span class="t-p">"current_page"</span>: 1, .. }, <span class="t-p">"links"</span>: { .. }, <span class="t-p">"data"</span>: [ .. ] }</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">posts-index</span>  { <span class="t-p">"search"</span>: <span class="t-s">"rust"</span>, <span class="t-p">"sort"</span>: <span class="t-s">"-votes"</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">false</span>, <span class="t-p">"structuredContent"</span>: { <span class="t-p">"meta"</span>: { .. }, <span class="t-p">"links"</span>: { .. }, <span class="t-p">"data"</span>: [ .. ] } }</code></pre>
+          </div>
+        </li>
+        <li class="scenario">
+          <h4>Ask without a token</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">401</span> { <span class="t-p">"message"</span>: <span class="t-s">"Unauthenticated."</span> }</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">POST</span> /mcp/restify   <span class="t-c">(no Authorization header)</span></code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">401</span>. The middleware runs before every MCP request, so no tool runs.</code></pre>
+          </div>
+        </li>
+        <li class="scenario">
+          <h4>Show a post that doesn't exist</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts/999</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">404</span> { <span class="t-p">"message"</span>: <span class="t-s">"No query results for model [Post]."</span> }</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">posts-show</span>  { <span class="t-p">"id"</span>: <span class="t-s">"999"</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">true</span>, <span class="t-p">"content"</span>: [{ <span class="t-p">"type"</span>: <span class="t-s">"text"</span>, <span class="t-p">"text"</span>: <span class="t-s">"An internal server error occurred."</span> }] }</code></pre>
+          </div>
+        </li>
+        <li class="scenario">
+          <h4>Delete someone else's post</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">DELETE</span> /api/restify/posts/1</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"message"</span>: <span class="t-s">"This action is unauthorized."</span> }</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">posts-delete</span>  { <span class="t-p">"id"</span>: <span class="t-s">"1"</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">true</span>, <span class="t-p">"content"</span>: [{ <span class="t-p">"type"</span>: <span class="t-s">"text"</span>, <span class="t-p">"text"</span>: <span class="t-s">"This action is unauthorized."</span> }] }</code></pre>
+          </div>
+        </li>
+        <li class="scenario">
+          <h4>Create a post without a title</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">POST</span> /api/restify/posts   { <span class="t-p">"body"</span>: <span class="t-s">"Text"</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">422</span> { <span class="t-p">"message"</span>: <span class="t-s">"The title field is required."</span>, <span class="t-p">"errors"</span>: { <span class="t-p">"title"</span>: [<span class="t-s">"The title field is required."</span>] } }</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">posts-store</span>  { <span class="t-p">"body"</span>: <span class="t-s">"Text"</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">true</span>, <span class="t-p">"content"</span>: [{ <span class="t-p">"type"</span>: <span class="t-s">"text"</span>, <span class="t-p">"text"</span>: <span class="t-s">"The title field is required."</span> }] }</code></pre>
+          </div>
+        </li>
+        <li class="scenario">
+          <h4>Filter by a column the repository doesn't mark</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts?internal_notes=secret</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">200</span> { <span class="t-p">"meta"</span>: { .. }, <span class="t-p">"links"</span>: { .. }, <span class="t-p">"data"</span>: [ .. ] }   the whole list, as if the parameter weren't there</code></pre>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request">tools/list</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">posts-index takes search, sort, page, perPage and the columns marked matchable. internal_notes is not among them.</code></pre>
+          </div>
+          <p>The column never reaches the query. Restify for PHP does the same, so a client may send extra parameters, such as a cache-buster.</p>
+        </li>
+        <li class="scenario">
+          <h4>Send a field the input doesn't declare</h4>
+          <div class="side">
+            <p class="who">Endpoint</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">POST</span> /api/restify/posts   { <span class="t-p">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-p">"is_admin"</span>: <span class="t-k">true</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json"><span class="t-m">201</span> { <span class="t-p">"data"</span>: { <span class="t-p">"id"</span>: <span class="t-s">".."</span>, <span class="t-p">"type"</span>: <span class="t-s">"posts"</span>, <span class="t-p">"attributes"</span>: { <span class="t-p">"title"</span>: <span class="t-s">"Hello"</span>, .. } } }</code></pre>
+            <p>The endpoint ignores is_admin: it changes nothing unless Store has an is_admin field.</p>
+          </div>
+          <div class="side">
+            <p class="who">MCP tool</p>
+            <pre class="ask"><code tabindex="0" class="language-request"><span class="t-m">posts-store</span>  { <span class="t-p">"title"</span>: <span class="t-s">"Hello"</span>, <span class="t-p">"is_admin"</span>: <span class="t-k">true</span> }</code></pre>
+            <pre class="answer"><code tabindex="0" class="language-json">{ <span class="t-p">"isError"</span>: <span class="t-k">true</span>, <span class="t-p">"content"</span>: [{ <span class="t-p">"type"</span>: <span class="t-s">"text"</span>, <span class="t-p">"text"</span>: <span class="t-s">".."</span> }] }</code></pre>
+            <p>The tool's schema refuses fields the struct doesn't declare, so an agent that invents a field gets an error it can read, not a silent success.</p>
+          </div>
+        </li>
+      <!-- /contract:scenarios --></ul>
+  </div>
+</section>
+
+<section class="chapter" id="php">
+  <header class="scene"><span class="no">04</span><p class="kicker">From PHP</p><img src="scenes/traces.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Recorded in PHP, replayed in Rust</h2>
+    <dl class="figures">
+      <div><dt>41</dt><dd>recordings of the real PHP package</dd></div>
+      <div><dt>697</dt><dd>requests, replayed in full</dd></div>
+      <div><dt>4</dt><dd>databases: SQLite, PostgreSQL, MySQL and MariaDB</dd></div>
+    </dl>
+    <p>BinarCode also make <a href="https://github.com/BinarCode/laravel-restify">Restify for Laravel</a>, the PHP package. The Rust crate has one goal: the same URLs, query parameters, JSON and statuses, so that a team can move an application from PHP to Rust and its frontends, mobile apps and agents keep working unchanged.</p>
+    <p>The proof is a recording. A blog application on the real PHP package receives a list of requests, and each answer is saved. The Rust application loads the same rows, receives the same requests, and every answer is compared with what PHP said. Any difference fails the test.</p>
+    <table>
+      <thead><tr><th scope="col">Compared</th><th scope="col">How</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Status</th><td>Must be equal.</td></tr>
+        <tr><th scope="row">Body</th><td>As parsed JSON. The order of keys doesn’t matter. The order of items does, and so does the kind of number: <code>1</code> is not <code>1.0</code>.</td></tr>
+        <tr><th scope="row">URLs</th><td>By path and query, in the body’s links and in the <code>Location</code> header.</td></tr>
+        <tr><th scope="row">Exceptions</th><td>Each one is written down with its reason, and the check fails when a listed exception no longer differs.</td></tr>
+      </tbody>
+    </table>
+    <h3>Where it stands today</h3>
+    <p>41 recordings, 697 requests in all, replay in full against the Rust version, on SQLite, PostgreSQL, MySQL and MariaDB. They cover lists, search, filters and advanced filters, the filters listing, sorting, grouping, global search, pagination, fields, relationships and nested relationship routes, attaching, detaching and syncing related models, writes, validation, bulk requests, actions, getters, policies, per-repository prefixes, public repositories and middleware, Sanctum tokens, register and login, the profile, soft deletes, and file and image uploads.</p>
+    <p>A short list of differences is written down where the tests run, each with its reason:</p>
+    <ul class="plain">
+      <li>Error messages that name a PHP model class: the <code>404</code> text, and the <code>403</code> text of a refused attach or sync. Rust names the model as it knows it.</li>
+      <li>The text of a <code>405</code>, and an <code>OPTIONS</code> answer, whose empty body comes without a content type.</li>
+      <li>When a PHP policy lacks a method, PHP’s <code>403</code> says so. A Rust repository answers every question in <code>authorize</code>, so it gives a plain refusal.</li>
+      <li>A raw relationship on a list doesn’t load the relationship nested inside it, as PHP does.</li>
+      <li>In the login answer, the <code>authorizedTo…</code> flags are those of a guest in Rust and of the logged-in user in PHP. After register, <code>is_admin</code> is <code>null</code> in PHP and <code>false</code> in Rust.</li>
+      <li>A file field that gets a web address as text instead of a file: PHP saves the address, and Rust refuses it.</li>
+    </ul>
+    <p>The move is also a faster application. A small project tracker was migrated this way and measured against its PHP original on 3 December 2026: the same data in SQLite on the same disk, a token on every request, 10 connections. PHP ran on nginx and php-fpm with opcache and production settings.</p>
+    <table>
+      <thead><tr><th scope="col">Request</th><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Rust is</th></tr></thead>
+      <tbody>
+        <tr><td>Show one record</td><td>1,720 a second</td><td>17,564 a second</td><td>10.2 times faster</td></tr>
+        <tr><td>List of 15</td><td>801 a second</td><td>3,593 a second</td><td>4.5 times faster</td></tr>
+        <tr><td>List of 100 with related data</td><td>155 a second</td><td>1,425 a second</td><td>9.2 times faster</td></tr>
+        <tr><td>Create a record</td><td>1,837 a second</td><td>3,384 a second</td><td>1.8 times faster</td></tr>
+        <tr><td>Memory under load</td><td>384 MiB</td><td>125 MiB</td><td>a third</td></tr>
+      </tbody>
+    </table>
+    <p>Two answers depend on the database rather than the language: where PostgreSQL puts <code>NULL</code> when sorting, and PostgreSQL refusing to group rows while selecting every column. PHP on PostgreSQL answers as Rust does there.</p>
+    <p>The MCP tools are recorded too: the same names, the same answers, and a repository turns them on as in PHP. One thing they don’t do: take a file. PHP’s tool can download one from a web address; Rust’s tools leave file fields out. A small Composer package exports a PHP application and records its answers (<code>restify:export</code>, <code>restify:record</code>), and <code>restify:import</code> turns the export into a Rust application, with a task for each part that is code in PHP.</p>
+  </div>
+</section>
+
+<section class="chapter" id="cost">
+  <header class="scene"><span class="no">05</span><p class="kicker">Measured</p><img src="scenes/beams.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Measured against code written by hand</h2>
+    <dl class="figures">
+      <div><dt>31–45 <small>MiB</small></dt><dd>the whole server’s peak memory under load, in every test</dd></div>
+      <div><dt>¼</dt><dd>of the code of the same endpoints written by hand</dd></div>
+      <div><dt>33 <small>lines</small></dt><dd>the Restify repository, which also serves update, delete, bulk requests and the MCP tools</dd></div>
+    </dl>
+    <p>Restify sits on top of Laravel for Rust, which is built on Axum, Tokio and SQLx. To see what Restify itself adds, a benchmark serves the same posts twice: once with endpoints written by hand, once with a Restify repository. Both give the same JSON and run the same database queries.</p>
+    <ul>
+      <li><strong>Memory.</strong> Under load, the whole server peaked at 31 to 45 MiB in every test. The same as with the endpoints written by hand.</li>
+      <li><strong>Showing or creating one record.</strong> No measurable difference from the handler written by hand: any difference was smaller than the run-to-run noise.</li>
+      <li><strong>Database queries.</strong> The same on both sides: two for a page, one for a show, one for a create.</li>
+      <li><strong>Code.</strong> In the benchmark’s source, the list, show and create written by hand take 135 lines. The Restify repository takes 33 lines, and also serves update, delete, bulk requests and the MCP tools. Both use the same 11-line input struct.</li>
+      <li><strong>Only what you use.</strong> The MCP server and the OpenAPI document are Cargo features. An application that doesn’t need one turns it off, and its code leaves the build.</li>
+    </ul>
+    <p>Measured on 2 December 2026 in Docker Desktop on a Mac, with the load tool and the database on the same machine. The numbers mean something only as a comparison between the two sides, not as production figures. No difference smaller than the run-to-run noise is claimed. There are no measurements against Restify for PHP or against any other framework.</p>
+    <p>The method and every measurement are in the benchmark’s write-up, <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md"><code>bench/README.md</code></a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="more">
+  <header class="scene"><span class="no">06</span><p class="kicker">Beyond the five</p><img src="scenes/related.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Relationships, actions and bulk requests</h2>
+    <h3>Relationships</h3>
+    <p>With <code>?related=</code>, a client gets a post’s author and comments in the same response. Restify loads each relationship with one query for the whole page, so a list of 15 posts with their authors runs two queries, not sixteen. Only the relationships the repository lists can be loaded. Any other name is ignored.</p>
+    <pre><code tabindex="0" class="language-rust" data-source="docs/relationships.md" data-has="use restify::{Related, Repository};"><span class="t-k">use</span> restify::{Related, Repository};
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Related::through::&lt;UserRepository&gt;(Post::user, |post| &amp;post.user),
+            Related::through::&lt;CommentRepository&gt;(Post::comments, |post| &amp;post.comments),
+            Related::raw(Post::tags),
+        ]
+    }
+}</code></pre>
+    <h3>Actions and getters</h3>
+    <p>Some operations are none of list, show, create, update and delete: “publish this post”, “count the posts”. An action may write and answers <code>POST</code>. A getter only reads and answers <code>GET</code>. Each is an endpoint and an MCP tool, with its own <code>authorize</code> that refuses everything by default.</p>
+    <table>
+      <thead><tr><td></td><th scope="col">Endpoint</th><th scope="col">MCP tool</th></tr></thead>
+      <tbody><!-- contract:custom -->
+        <tr><th scope="row">Action on one post</th><td><code>POST /api/restify/posts/{id}/actions/publish</code></td><td><code>posts-action-publish</code></td></tr>
+        <tr><th scope="row">Getter on all posts</th><td><code>GET /api/restify/posts/getters/stats</code></td><td><code>posts-getter-stats</code></td></tr>
+      <!-- /contract:custom --></tbody>
+    </table>
+    <h3>Bulk requests, all or nothing</h3>
+    <p>A repository that opts in can create, update or delete many models in one request. Each item goes through the same <code>authorize</code>, validation and hooks as a single request, and all of them run in one database transaction: if one fails, none is saved. An error names the item by its place in the array, from <code>0</code>:</p>
+    <pre><code tabindex="0" class="language-json" data-source="docs/bulk.md" data-has="A post needs a title.">{
+    <span class="t-p">"message"</span>: <span class="t-s">"A post needs a title."</span>,
+    <span class="t-p">"errors"</span>: { <span class="t-p">"1.title"</span>: [<span class="t-s">"A post needs a title."</span>] }
+}</code></pre>
+  </div>
+</section>
+
+<section class="chapter" id="agents">
+  <header class="scene"><span class="no">07</span><p class="kicker">Coding agents</p><img src="scenes/agent.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Written for the agents that will write with it</h2>
+    <p>Many of the people building with Restify will be AI coding agents. So the guides ship inside the crate and always match the installed version, and one command writes a skill that tells an agent the rules and where the guides are:</p>
+    <pre><code tabindex="0" class="language-shell" data-source="docs/installation.md" data-has="laravel restify:install"><span class="t-m">laravel</span> restify:install</code></pre>
+    <p><code>laravel restify:list --json</code> shows an agent everything an application serves, with the MCP tool names. To give a running agent the tools, point its MCP client at the application. For Claude Code:</p>
+    <pre><code tabindex="0" class="language-shell" data-source="docs/mcp.md" data-has="claude mcp add"><span class="t-m">claude</span> mcp add <span class="t-c">--transport</span> http shop https://example.com/mcp/restify <span class="t-c">--header</span> <span class="t-s">"Authorization: Bearer &lt;token&gt;"</span></code></pre>
+    <p>Mistakes say how to fix them. A compiler error such as “<code>NewPost</code> doesn’t describe itself to AI agents” points to the missing line:</p>
+    <pre><code tabindex="0" class="language-rust" data-source="docs/troubleshooting.md" data-has="#[validate(authenticated)]"><span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost { /* .. */ }</code></pre>
+  </div>
+</section>
+
+<section class="chapter" id="status">
+  <header class="scene"><span class="no">08</span><p class="kicker">Status</p><img src="scenes/set.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>What is true today</h2>
+    <p class="state">Version 0.1. Open source, on crates.io.</p>
+    <ul class="plain">
+      <li><strong>On crates.io.</strong> Version 0.1 of <a href="https://crates.io/crates/laravel-restify"><code>laravel-restify</code></a> runs on <code>laravel-rust</code> 0.1.</li>
+      <li><strong>Open source.</strong> The source, the example application, the recordings and the benchmark are in <a href="https://github.com/BinarCode/laravel-restify-rust">its repository on GitHub</a>, under the MIT licence. The Composer package that exports and records a PHP application, <code>binarcode/laravel-restify-rust-migrate</code>, is on <a href="https://packagist.org/packages/binarcode/laravel-restify-rust-migrate">Packagist</a>.</li>
+      <li><strong>It answers as Restify for PHP does, where that is recorded.</strong> 41 recordings of the PHP package replay against it, with a short list of documented differences. <a href="#php">What they cover, and what differs</a>.</li>
+      <li><strong>The MCP server is built on the official SDK.</strong> <code>rmcp</code>, the official Rust SDK for MCP, speaks the protocol. The tools run the same code as the endpoints.</li>
+      <li><strong>Tested as a client would use it.</strong> The example application’s tests go through HTTP, on SQLite and on PostgreSQL.</li>
+    </ul>
+    <h3>Install it</h3>
+    <p>It needs a Laravel for Rust application with a database driver feature, such as <code>database-postgres</code>, and Rust 1.99 or later. One command adds the crate:</p>
+    <pre><code tabindex="0" class="language-shell" data-source="docs/installation.md" data-has="cargo add laravel-restify"><span class="t-m">cargo</span> add laravel-restify</code></pre>
+    <p>Then one line registers a repository:</p>
+    <pre><code tabindex="0" class="language-rust" data-source="docs/installation.md" data-has="use restify::Restify;"><span class="t-k">use</span> restify::Restify;
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(Restify::new().repository::&lt;PostRepository&gt;());
+    })</code></pre>
+  </div>
+</section>
+
+<section class="chapter" id="guides">
+  <header class="scene"><span class="no">09</span><p class="kicker">Guides</p><img src="scenes/guides.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>The crate’s own guides</h2>
+    <p>These are the guides that ship inside the crate, copied here as they are today.</p>
+    <ul class="guides"><!-- guides -->
+      <li><a href="docs/installation.html"><b>Installation</b> <span>add Restify to an application and serve a first model.</span></a></li>
+      <li><a href="docs/repositories.html"><b>Repositories</b> <span>everything a repository can declare.</span></a></li>
+      <li><a href="docs/fields.html"><b>Fields</b> <span>what a resource shows, in which view and to whom, and how each type is written.</span></a></li>
+      <li><a href="docs/filtering.html"><b>Filtering</b> <span>search, filters, sorting and pagination of a list.</span></a></li>
+      <li><a href="docs/relationships.html"><b>Relationships</b> <span>loading a model's related models with <code class="whole">?related=</code>.</span></a></li>
+      <li><a href="docs/writing.html"><b>Writing</b> <span>the input that creates and updates a model, validation, and hooks.</span></a></li>
+      <li><a href="docs/files.html"><b>Files and images</b> <span>file uploads, where they are saved, how they are shown, and deleting them.</span></a></li>
+      <li><a href="docs/actions.html"><b>Actions and getters</b> <span>operations beyond list, show, create, update and delete, such as publishing a post.</span></a></li>
+      <li><a href="docs/authorization.html"><b>Authorization</b> <span>API tokens, and who may do what.</span></a></li>
+      <li><a href="docs/sanctum.html"><b>Sanctum tokens</b> <span>keep the Laravel Sanctum tokens of a PHP application working after it moves to Rust, and create new ones.</span></a></li>
+      <li><a href="docs/authentication.html"><b>Authentication</b> <span>the register, login, logout, password reset, email verification and profile endpoints of Restify for PHP.</span></a></li>
+      <li><a href="docs/soft-deletes.html"><b>Soft deletes</b> <span>hide deleted rows, and mark rows deleted instead of removing them.</span></a></li>
+      <li><a href="docs/bulk.html"><b>Bulk operations</b> <span>creating, updating and deleting many models in one request, all or nothing.</span></a></li>
+      <li><a href="docs/mcp.html"><b>MCP</b> <span>the tools AI agents get, and how to connect an agent.</span></a></li>
+      <li><a href="docs/openapi.html"><b>OpenAPI</b> <span>the OpenAPI 3.1 document of the endpoints, for API clients and SDK generators.</span></a></li>
+      <li><a href="docs/reference.html"><b>Reference</b> <span>every endpoint, parameter, response shape and status code.</span></a></li>
+      <li><a href="docs/testing.html"><b>Testing</b> <span>testing endpoints, tools and commands.</span></a></li>
+      <li><a href="docs/production.html"><b>Before you go to production</b> <span>the settings to check before the first deploy.</span></a></li>
+      <li><a href="docs/troubleshooting.html"><b>Troubleshooting</b> <span>compiler errors and unexpected responses, with their fixes.</span></a></li>
+      <li><a href="docs/migrating-from-php.html"><b>Migrating from Restify for PHP</b> <span>move a PHP Restify API to Rust, and prove it answers the same.</span></a></li>
+    <!-- /guides --></ul>
+    <p class="go"><a class="lit" href="docs/">Open the guides</a></p>
+    <p class="aside">For AI tools: <a href="llms.txt">llms.txt</a> is a short index, <a href="llms-full.txt">llms-full.txt</a> is every guide in one Markdown file, and each guide is also there as Markdown, such as <a href="docs/installation.md">docs/installation.md</a>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="faq">
+  <header class="scene"><span class="no">10</span><p class="kicker">Questions</p><img src="scenes/questions.svg" alt="" width="320" height="200" loading="lazy"></header>
+  <div class="body">
+    <h2>Short answers</h2>
+    <details class="qa" open>
+      <summary>What is Restify for Laravel for Rust?</summary>
+      <div><p>A Rust crate, <code>laravel-restify</code>, for Laravel for Rust applications. You write one repository per model, and it serves JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents from it, with the same authorization and validation for all of them.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Can I install it today?</summary>
+      <div><p>Yes. <code>cargo add laravel-restify</code> adds version 0.1 from crates.io. It needs a Laravel for Rust application on <code>laravel-rust</code> 0.1 with a database driver feature, and Rust 1.99 or later.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Can I move my Restify for PHP application to it?</summary>
+      <div><p>Yes, with one command and a list of tasks. <code>restify:export</code> describes the PHP application, and <code>restify:import</code> writes the Rust code from it. What is code in PHP, such as the body of a policy method, becomes a numbered task. For the PHP package’s own test application that is 60 tasks. With them done, its 41 recordings replay on SQLite, PostgreSQL, MySQL and MariaDB, apart from a short list of documented differences. The recordings cover lists, filters and advanced filters, global search, grouping, sorting, pagination, relationships, attach, detach and sync, nested routes, writes, validation, bulk requests, actions, getters, per-repository prefixes and middleware, public repositories, Sanctum tokens, soft deletes, and file and image uploads. The MCP tools match PHP’s too.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Do I write routes or handlers?</summary>
+      <div><p>No. Registering a repository with the <code>Restify</code> provider adds its endpoints and its MCP tools.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Can an AI agent get around my rules?</summary>
+      <div><p>No. An MCP tool runs the same code as the matching endpoint, so the middleware, <code>authorize</code>, the validation rules and the fields apply to agents exactly as they do to other clients. A refused call comes back as a result the agent can read, with the status the endpoint would answer.</p></div>
+    </details>
+    <details class="qa">
+      <summary>What happens if I forget to write <code>authorize</code>?</summary>
+      <div><p>Every request is refused with <code>403</code>. A repository is closed until its <code>authorize</code> method allows an action.</p></div>
+    </details>
+    <details class="qa">
+      <summary>How fast is it?</summary>
+      <div><p>What was measured is what Restify adds, against the same endpoints written by hand on the same framework. Showing or creating one record, there was no measurable difference. Under load, the whole server peaked at 31 to 45 MiB of memory, the same as the endpoints written by hand, in a quarter of the code. There are no measurements against Restify for PHP or other frameworks. The method and every measurement are in the benchmark’s write-up.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Who makes it?</summary>
+      <div><p>BinarCode, who also make Restify for Laravel in PHP. It is MIT licensed.</p></div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<nav class="progress" aria-label="Chapters" data-spy>
+  <a href="#top">The definition</a>
+  <a href="#build">Start</a>
+  <a href="#example">The whole example</a>
+  <a href="#rules">Rules</a>
+  <a href="#php">From PHP</a>
+  <a href="#cost">Measured</a>
+  <a href="#more">Beyond the five</a>
+  <a href="#agents">Coding agents</a>
+  <a href="#status">Status</a>
+  <a href="#guides">Guides</a>
+  <a href="#faq">Questions</a>
+</nav>
+
+<footer class="foot">
+  <a class="mark" href="./">Restify <span>for Laravel for Rust</span></a>
+  <p>Restify for Laravel for Rust is made by <a href="https://github.com/BinarCode">BinarCode</a>, who also make <a href="https://github.com/BinarCode/laravel-restify">Restify for Laravel</a> in PHP. MIT licence. <a href="https://github.com/BinarCode/laravel-restify-rust">Source on GitHub</a>. <a href="https://laravel.com/rust">Laravel for Rust</a> is a separate project by Laravel.</p>
+  <nav aria-label="More"><a href="./?film">Watch the film</a> <a href="read.html">Read</a> <a href="docs/">The guides</a> <a href="llms.txt">llms.txt</a> <a href="llms-full.txt">llms-full.txt</a></nav>
+</footer>
+
+</body>
+</html>

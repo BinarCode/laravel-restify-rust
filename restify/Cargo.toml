@@ -1,0 +1,69 @@
+[package]
+name = "laravel-restify"
+description = "JSON:API endpoints and MCP tools from your Laravel for Rust models."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["laravel", "json-api", "mcp", "openapi", "rest"]
+categories = ["web-programming::http-server"]
+# The guides and the skills ship on purpose: `restify:install` writes the skills into applications,
+# and they point at `docs/` inside the installed crate.
+include = ["/src", "/docs", "/skills", "/README.md", "/LICENSE"]
+
+[package.metadata.docs.rs]
+# `laravel-rust`'s `database` feature doesn't compile without a driver (RESEARCH.md, "Gaps and
+# risks we hit"), so the documentation build turns SQLite on, as the crate's own tests do.
+all-features = true
+features = ["laravel-rust/database-sqlite"]
+
+[lib]
+name = "restify"
+
+[features]
+# The pitch is "API + MCP from one definition", so both are on unless an application opts out.
+default = ["mcp", "openapi"]
+# The MCP server and its tools, at `/mcp/restify`. Brings the `rmcp` crate.
+mcp = ["dep:rmcp", "dep:tracing"]
+# The OpenAPI document: `Restify::openapi`, its endpoint and the `restify:openapi` command.
+openapi = []
+# `restify::testing`: replays recordings of Restify for PHP's answers against an application.
+testing = []
+# `restify:import`: turns a PHP Restify application's manifest into this crate's code.
+import = []
+# `restify::auth::Sanctum`: accepts the personal access tokens of Laravel Sanctum (PHP).
+sanctum = ["dep:crc", "dep:hex", "dep:sha1", "dep:sha2", "dep:subtle"]
+
+[dependencies]
+# The Sanctum guard's primitives: the token's SHA-256 in hex, compared in constant time, and the
+# CRC32 that ends a new token's secret.
+crc = { version = "3", optional = true }
+hex = { version = "0.4", optional = true }
+# The `{hash}` of an email verification link: the SHA-1 of the email, as in Laravel.
+sha1 = { version = "0.11", optional = true }
+sha2 = { version = "0.11", optional = true }
+subtle = { version = "2.6", optional = true }
+# Decodes the advanced filters of `?filters=`.
+base64 = "0.22"
+laravel-rust = { version = "=0.1.6", default-features = false, features = ["database"] }
+# The framework's core, which `laravel-rust` is built on, for the error a middleware returned. See
+# `model::returned_error`. Always the same version as `laravel-rust`.
+laravel-core = { package = "laravel-rust-core", version = "=0.1.6" }
+# The official MCP SDK: the protocol, its versions and the Streamable HTTP transport.
+rmcp = { version = "3.12", default-features = false, features = ["server", "transport-streamable-http-server"], optional = true }
+serde = { version = "1", features = ["derive"] }
+# `ServiceExt::oneshot`, which runs a repository's middleware outside its routes. Axum, which the
+# framework is built on, already depends on it.
+tower = { version = "0.5", default-features = false, features = ["util"] }
+serde_json = "1"
+# Only the MCP server logs, so it comes with the `mcp` feature.
+tracing = { version = "0.1", optional = true }
+url = "2"
+laravel-restify-macros.workspace = true
+
+[dev-dependencies]
+# The framework's `database` feature only compiles together with a driver, so the crate's own
+# builds and tests bring SQLite.
+laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite"] }

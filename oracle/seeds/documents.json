@@ -1,0 +1,26 @@
+[
+  {
+    "table": "users",
+    "rows": [
+      { "id": 1, "name": "Ada Admin", "email": "ada@example.com", "email_verified_at": "2026-01-01 09:05:00", "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": true, "remember_token": null, "created_at": "2026-01-01 09:00:00", "updated_at": "2026-01-01 09:00:00" },
+      { "id": 2, "name": "Bob Writer", "email": "bob@example.com", "email_verified_at": null, "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": false, "remember_token": null, "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00" },
+      { "id": 3, "name": "Cleo Reader", "email": "cleo@example.com", "email_verified_at": null, "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": false, "remember_token": null, "created_at": "2026-01-01 11:00:00", "updated_at": "2026-01-01 11:00:00" }
+    ]
+  },
+  {
+    "table": "personal_access_tokens",
+    "rows": [
+      { "id": 1, "tokenable_type": "user", "tokenable_id": 1, "name": "seed", "token": "54a976f1f7ea57f6add41516b340083a827ac641daefa7ce4e5f13cc1f9351d8", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 09:00:00", "updated_at": "2026-01-01 09:00:00" },
+      { "id": 2, "tokenable_type": "user", "tokenable_id": 2, "name": "seed", "token": "97dd3707015dcf069cf73022ed7173b1165db6eff24b441cb57fd069a8c4e525", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00" },
+      { "id": 3, "tokenable_type": "user", "tokenable_id": 2, "name": "seed", "token": "343f1bffd2e48f4d9770ef131ba471a025ead5e94518eca615c308e548c86a25", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": "2026-01-10 00:00:00", "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00" },
+      { "id": 4, "tokenable_type": "user", "tokenable_id": 3, "name": "seed", "token": "3aaa28a3e11885d632b433671cfbf13ab5adc9bb105ed9d16dfdd6dfcb30fb46", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 11:00:00", "updated_at": "2026-01-01 11:00:00" }
+    ]
+  },
+  {
+    "table": "documents",
+    "rows": [
+      { "id": 1, "title": "Handbook", "attachment": "documents/handbook.pdf", "attachment_name": "handbook.pdf", "attachment_size": 1234, "cover": null, "source": null, "appendix": null, "created_at": "2026-01-02 09:00:00", "updated_at": "2026-01-02 09:00:00" },
+      { "id": 2, "title": "Logo sheet", "attachment": null, "attachment_name": null, "attachment_size": null, "cover": "covers/missing.png", "source": "https://example.com/files/logos.pdf", "appendix": null, "created_at": "2026-01-03 09:00:00", "updated_at": "2026-01-03 09:00:00" }
+    ]
+  }
+]

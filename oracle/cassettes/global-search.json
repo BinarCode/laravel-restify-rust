@@ -1,0 +1,826 @@
+{
+    "version": 1,
+    "scenario": "global-search",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "search-as-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=rust",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Rust ownership explained",
+                            "subTitle": "20 votes",
+                            "repositoryId": 4,
+                            "link": "/api/restify/posts/4"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Laravel for Rust",
+                            "subTitle": "10 votes",
+                            "repositoryId": 1,
+                            "link": "/api/restify/posts/1"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "search-as-bob",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=rust",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Rust ownership explained",
+                            "subTitle": "20 votes",
+                            "repositoryId": 4,
+                            "link": "/api/restify/posts/4"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Laravel for Rust",
+                            "subTitle": "10 votes",
+                            "repositoryId": 1,
+                            "link": "/api/restify/posts/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "search-as-cleo",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=e",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "5",
+                            "subTitle": null,
+                            "repositoryId": 5,
+                            "link": "/api/restify/comments/5"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/comments/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Pagination in practice",
+                            "subTitle": "0 votes",
+                            "repositoryId": 6,
+                            "link": "/api/restify/posts/6"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/users/3"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/users/2"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/users/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "without-term",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "5",
+                            "subTitle": null,
+                            "repositoryId": 5,
+                            "link": "/api/restify/comments/5"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "4",
+                            "subTitle": null,
+                            "repositoryId": 4,
+                            "link": "/api/restify/comments/4"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/comments/3"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/comments/2"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/comments/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Pagination in practice",
+                            "subTitle": "0 votes",
+                            "repositoryId": 6,
+                            "link": "/api/restify/posts/6"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Draft about sorting",
+                            "subTitle": "5 votes",
+                            "repositoryId": 5,
+                            "link": "/api/restify/posts/5"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/tags/3"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/tags/2"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/users/3"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/users/2"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/users/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "empty-term",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "5",
+                            "subTitle": null,
+                            "repositoryId": 5,
+                            "link": "/api/restify/comments/5"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "4",
+                            "subTitle": null,
+                            "repositoryId": 4,
+                            "link": "/api/restify/comments/4"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/comments/3"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/comments/2"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/comments/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Pagination in practice",
+                            "subTitle": "0 votes",
+                            "repositoryId": 6,
+                            "link": "/api/restify/posts/6"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Draft about sorting",
+                            "subTitle": "5 votes",
+                            "repositoryId": 5,
+                            "link": "/api/restify/posts/5"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/tags/3"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/tags/2"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/users/3"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/users/2"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/users/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "nothing-found",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=zzz",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "numeric-term-matches-the-key",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Restify",
+                            "subTitle": "30 votes",
+                            "repositoryId": 2,
+                            "link": "/api/restify/posts/2"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "with-match-and-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=r&sort=title&votes=10",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "4",
+                            "subTitle": null,
+                            "repositoryId": 4,
+                            "link": "/api/restify/comments/4"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/comments/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Laravel for Rust",
+                            "subTitle": "10 votes",
+                            "repositoryId": 1,
+                            "link": "/api/restify/posts/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/tags/2"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/users/3"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/users/2"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "percent-matches-everything",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=%25",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "5",
+                            "subTitle": null,
+                            "repositoryId": 5,
+                            "link": "/api/restify/comments/5"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "4",
+                            "subTitle": null,
+                            "repositoryId": 4,
+                            "link": "/api/restify/comments/4"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/comments/3"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/comments/2"
+                        },
+                        {
+                            "repositoryName": "comments",
+                            "repositoryTitle": "Comments",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/comments/1"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Pagination in practice",
+                            "subTitle": "0 votes",
+                            "repositoryId": 6,
+                            "link": "/api/restify/posts/6"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Draft about sorting",
+                            "subTitle": "5 votes",
+                            "repositoryId": 5,
+                            "link": "/api/restify/posts/5"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/tags/3"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/tags/2"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "3",
+                            "subTitle": null,
+                            "repositoryId": 3,
+                            "link": "/api/restify/users/3"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "2",
+                            "subTitle": null,
+                            "repositoryId": 2,
+                            "link": "/api/restify/users/2"
+                        },
+                        {
+                            "repositoryName": "users",
+                            "repositoryTitle": "Users",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/users/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "advanced-filters-of-other-repositories",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=rust&filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ%3D%3D",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "lowercase rust notes",
+                            "subTitle": "10 votes",
+                            "repositoryId": 8,
+                            "link": "/api/restify/posts/8"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Rust ownership explained",
+                            "subTitle": "20 votes",
+                            "repositoryId": 4,
+                            "link": "/api/restify/posts/4"
+                        },
+                        {
+                            "repositoryName": "posts",
+                            "repositoryTitle": "Posts",
+                            "title": "Laravel for Rust",
+                            "subTitle": "10 votes",
+                            "repositoryId": 1,
+                            "link": "/api/restify/posts/1"
+                        },
+                        {
+                            "repositoryName": "tags",
+                            "repositoryTitle": "Tags",
+                            "title": "1",
+                            "subTitle": null,
+                            "repositoryId": 1,
+                            "link": "/api/restify/tags/1"
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unauthenticated",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/search?search=rust",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

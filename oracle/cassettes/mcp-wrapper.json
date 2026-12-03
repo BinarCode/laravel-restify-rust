@@ -1,0 +1,3338 @@
+{
+    "version": 1,
+    "scenario": "mcp-wrapper",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "list-tools",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/list"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "tools": [
+                            {
+                                "name": "global-search",
+                                "title": "Global Search Tool",
+                                "description": "Search across all repositories in the Laravel Restify application. Returns matching records from all searchable repositories with repository context, titles, and direct API links.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "search": {
+                                            "description": "Search query to find records across all repositories. Searchable fields by repository: comments (body), posts (id, title, body), tags (name), users (name, email)",
+                                            "type": "string"
+                                        },
+                                        "limit": {
+                                            "description": "Maximum number of results to return (default: uses each repository's globalSearchResults setting)",
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "search"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Global Search Tool",
+                                    "readOnlyHint": true
+                                }
+                            },
+                            {
+                                "name": "discover-repositories",
+                                "title": "Discover Repositories Tool",
+                                "description": "Discover available Restify repositories and their operations. Returns a list of all repositories with their available CRUD operations, actions, and getters. Use this as the first step to explore what data and operations are available in the application.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "search": {
+                                            "description": "Optional search term to filter repositories by name, label, or description. Case-insensitive partial matching.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "annotations": {
+                                    "title": "Discover Repositories Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the discovery succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "total": {
+                                            "description": "Number of repositories returned.",
+                                            "type": "integer"
+                                        },
+                                        "repositories": {
+                                            "description": "The MCP-enabled repositories with their operation metadata.",
+                                            "type": "array"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "get-repository-operations",
+                                "title": "Get Repository Operations Tool",
+                                "description": "Get detailed list of operations available for a specific repository. Returns all CRUD operations (index, show, store, update, delete), custom actions, and getters that are available for the specified repository. Use this after discovering repositories to see what operations you can perform.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\"). Use discover-repositories to see available repositories.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Get Repository Operations Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the lookup succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "repository": {
+                                            "description": "The repository URI key.",
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "description": "Human-readable repository label.",
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "description": "Repository description.",
+                                            "type": "string"
+                                        },
+                                        "operations": {
+                                            "description": "Available CRUD operations for the repository.",
+                                            "type": "array"
+                                        },
+                                        "actions": {
+                                            "description": "Available custom actions for the repository.",
+                                            "type": "array"
+                                        },
+                                        "getters": {
+                                            "description": "Available custom getters for the repository.",
+                                            "type": "array"
+                                        },
+                                        "summary": {
+                                            "description": "Counts of operations, actions, and getters.",
+                                            "type": "object"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "get-operation-details",
+                                "title": "Get Operation Details Tool",
+                                "description": "Get detailed schema and documentation for a specific repository operation. Returns the complete JSON schema defining all parameters, validation rules, field types, and usage examples. Use this before executing an operation to understand what parameters are required and how to use them.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\")",
+                                            "type": "string"
+                                        },
+                                        "operation_type": {
+                                            "description": "The type of operation: \"index\" (list records), \"show\" (get single record), \"store\" (create), \"update\" (modify), \"delete\" (remove), \"profile\" (get authenticated user), \"action\" (custom action), or \"getter\" (custom getter)",
+                                            "type": "string"
+                                        },
+                                        "operation_name": {
+                                            "description": "Required only for \"action\" and \"getter\" operation types. The URI key of the specific action or getter to get details for.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository",
+                                        "operation_type"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Get Operation Details Tool",
+                                    "readOnlyHint": true
+                                },
+                                "outputSchema": {
+                                    "properties": {
+                                        "success": {
+                                            "description": "Whether the lookup succeeded.",
+                                            "type": "boolean"
+                                        },
+                                        "operation": {
+                                            "description": "The resolved tool name for the operation.",
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "description": "The operation type (index, show, store, update, delete, profile, action, getter).",
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "description": "Human-readable operation title.",
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "description": "Operation description.",
+                                            "type": "string"
+                                        },
+                                        "annotations": {
+                                            "description": "Safety hints for the operation.",
+                                            "type": "object"
+                                        },
+                                        "schema": {
+                                            "description": "JSON schema describing the operation parameters.",
+                                            "type": "object"
+                                        },
+                                        "examples": {
+                                            "description": "Example parameter payloads for the operation.",
+                                            "type": "array"
+                                        },
+                                        "next_steps": {
+                                            "description": "Suggested follow-up tool calls.",
+                                            "type": "array"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            {
+                                "name": "execute-operation",
+                                "title": "Execute Operation Tool",
+                                "description": "Execute a repository operation with the provided parameters. This is the final step after discovering repositories, listing operations, and getting operation details. Pass the required parameters according to the operation schema to perform CRUD operations, execute actions, or call getters.",
+                                "inputSchema": {
+                                    "properties": {
+                                        "repository": {
+                                            "description": "The repository URI key (e.g., \"users\", \"posts\")",
+                                            "type": "string"
+                                        },
+                                        "operation_type": {
+                                            "description": "The type of operation to execute: \"index\", \"show\", \"store\", \"update\", \"delete\", \"profile\", \"action\", or \"getter\"",
+                                            "type": "string"
+                                        },
+                                        "operation_name": {
+                                            "description": "Required only for \"action\" and \"getter\" operation types. The URI key of the specific action or getter to execute.",
+                                            "type": "string"
+                                        },
+                                        "parameters": {
+                                            "description": "The parameters to pass to the operation. The required parameters depend on the operation type. Use get-operation-details to see the schema for the specific operation.",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "required": [
+                                        "repository",
+                                        "operation_type"
+                                    ]
+                                },
+                                "annotations": {
+                                    "title": "Execute Operation Tool",
+                                    "openWorldHint": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "discover",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "discover-repositories"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"total\":3,\"repositories\":[{\"name\":\"users\",\"label\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"model\":\"User\",\"operations\":[\"profile\",\"index\"],\"actions_count\":0,\"getters_count\":0},{\"name\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"model\":\"Post\",\"operations\":[\"index\",\"show\",\"store\",\"update\",\"delete\"],\"actions_count\":4,\"getters_count\":2},{\"name\":\"comments\",\"label\":\"Comments Index\",\"description\":\"This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.\",\"model\":\"Comment\",\"operations\":[\"index\",\"show\"],\"actions_count\":0,\"getters_count\":0}],\"next_steps\":[\"To see detailed operations for a repository, use the \\\"get-repository-operations\\\" tool with the repository name\",\"Example: get-repository-operations with repository=\\\"users\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "total": 3,
+                            "repositories": [
+                                {
+                                    "name": "users",
+                                    "label": "Profile Tool",
+                                    "description": "Get the current authenticated user profile including User and relationship information.",
+                                    "model": "User",
+                                    "operations": [
+                                        "profile",
+                                        "index"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                },
+                                {
+                                    "name": "posts",
+                                    "label": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "model": "Post",
+                                    "operations": [
+                                        "index",
+                                        "show",
+                                        "store",
+                                        "update",
+                                        "delete"
+                                    ],
+                                    "actions_count": 4,
+                                    "getters_count": 2
+                                },
+                                {
+                                    "name": "comments",
+                                    "label": "Comments Index",
+                                    "description": "This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.",
+                                    "model": "Comment",
+                                    "operations": [
+                                        "index",
+                                        "show"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                }
+                            ],
+                            "next_steps": [
+                                "To see detailed operations for a repository, use the \"get-repository-operations\" tool with the repository name",
+                                "Example: get-repository-operations with repository=\"users\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "discover-search",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "discover-repositories",
+                        "arguments": {
+                            "search": "COMM"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"total\":1,\"repositories\":[{\"name\":\"comments\",\"label\":\"Comments Index\",\"description\":\"This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.\",\"model\":\"Comment\",\"operations\":[\"index\",\"show\"],\"actions_count\":0,\"getters_count\":0}],\"next_steps\":[\"To see detailed operations for a repository, use the \\\"get-repository-operations\\\" tool with the repository name\",\"Example: get-repository-operations with repository=\\\"users\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "total": 1,
+                            "repositories": [
+                                {
+                                    "name": "comments",
+                                    "label": "Comments Index",
+                                    "description": "This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.",
+                                    "model": "Comment",
+                                    "operations": [
+                                        "index",
+                                        "show"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                }
+                            ],
+                            "next_steps": [
+                                "To see detailed operations for a repository, use the \"get-repository-operations\" tool with the repository name",
+                                "Example: get-repository-operations with repository=\"users\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "discover-as-author",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 2|bob-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "discover-repositories"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"total\":3,\"repositories\":[{\"name\":\"users\",\"label\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"model\":\"User\",\"operations\":[\"profile\",\"index\"],\"actions_count\":0,\"getters_count\":0},{\"name\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"model\":\"Post\",\"operations\":[\"index\",\"show\",\"store\",\"update\",\"delete\"],\"actions_count\":3,\"getters_count\":2},{\"name\":\"comments\",\"label\":\"Comments Index\",\"description\":\"This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.\",\"model\":\"Comment\",\"operations\":[\"index\",\"show\"],\"actions_count\":0,\"getters_count\":0}],\"next_steps\":[\"To see detailed operations for a repository, use the \\\"get-repository-operations\\\" tool with the repository name\",\"Example: get-repository-operations with repository=\\\"users\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "total": 3,
+                            "repositories": [
+                                {
+                                    "name": "users",
+                                    "label": "Profile Tool",
+                                    "description": "Get the current authenticated user profile including User and relationship information.",
+                                    "model": "User",
+                                    "operations": [
+                                        "profile",
+                                        "index"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                },
+                                {
+                                    "name": "posts",
+                                    "label": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "model": "Post",
+                                    "operations": [
+                                        "index",
+                                        "show",
+                                        "store",
+                                        "update",
+                                        "delete"
+                                    ],
+                                    "actions_count": 3,
+                                    "getters_count": 2
+                                },
+                                {
+                                    "name": "comments",
+                                    "label": "Comments Index",
+                                    "description": "This repository manages the [Comment] model, which corresponds to the [comments] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: post_id, user_id, body.",
+                                    "model": "Comment",
+                                    "operations": [
+                                        "index",
+                                        "show"
+                                    ],
+                                    "actions_count": 0,
+                                    "getters_count": 0
+                                }
+                            ],
+                            "next_steps": [
+                                "To see detailed operations for a repository, use the \"get-repository-operations\" tool with the repository name",
+                                "Example: get-repository-operations with repository=\"users\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-posts",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "posts"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"repository\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"operations\":[{\"type\":\"index\",\"name\":\"posts-index-tool\",\"title\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"show\",\"name\":\"posts-show-tool\",\"title\":\"Posts Show\",\"description\":\"Retrieve a single Post record by ID from the posts repository with optional relationship loading.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"store\",\"name\":\"posts-store-tool\",\"title\":\"Posts Create\",\"description\":\"Create a new Post record in the posts repository with the provided data.\",\"annotations\":[]},{\"type\":\"update\",\"name\":\"posts-update-tool\",\"title\":\"Posts Update\",\"description\":\"Update an existing Post record by ID in the posts repository with the provided data.\",\"annotations\":{\"idempotentHint\":true}},{\"type\":\"delete\",\"name\":\"posts-delete-tool\",\"title\":\"Posts Delete\",\"description\":\"Delete an existing Post record by ID from the posts repository.\",\"annotations\":{\"destructiveHint\":true,\"idempotentHint\":true}}],\"actions\":[{\"type\":\"action\",\"name\":\"publish-posts-action\",\"tool_name\":\"posts-publish-posts-action-action-tool\",\"title\":\"Publish Posts Action\",\"description\":\"Execute Publish Posts Action action on Post records in the posts repository.\",\"annotations\":{\"openWorldHint\":true}},{\"type\":\"action\",\"name\":\"publish-post-action\",\"tool_name\":\"posts-publish-post-action-action-tool\",\"title\":\"Publish Post Action\",\"description\":\"Execute Publish Post Action action on a specific Post record in the posts repository.\",\"annotations\":{\"openWorldHint\":true}},{\"type\":\"action\",\"name\":\"export-posts-action\",\"tool_name\":\"posts-export-posts-action-action-tool\",\"title\":\"Export Posts Action\",\"description\":\"Execute Export Posts Action action (standalone - no models required) in the posts repository.\",\"annotations\":{\"openWorldHint\":true}},{\"type\":\"action\",\"name\":\"archive-posts-action\",\"tool_name\":\"posts-archive-posts-action-action-tool\",\"title\":\"Archive Posts Action\",\"description\":\"Execute Archive Posts Action action on Post records in the posts repository.\",\"annotations\":{\"openWorldHint\":true}}],\"getters\":[{\"type\":\"getter\",\"name\":\"stats\",\"tool_name\":\"posts-stats-getter-tool\",\"title\":\"Post Stats Getter\",\"description\":\"Execute Post Stats Getter getter to retrieve data from the posts repository.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"getter\",\"name\":\"word-count\",\"tool_name\":\"posts-word-count-getter-tool\",\"title\":\"Post Word Count Getter\",\"description\":\"Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.\",\"annotations\":{\"readOnlyHint\":true}}],\"summary\":{\"crud_operations_count\":5,\"actions_count\":4,\"getters_count\":2},\"next_steps\":[\"To see detailed schema for a CRUD operation, use \\\"get-operation-details\\\" tool\",\"Example: get-operation-details with repository=\\\"posts\\\", operation_type=\\\"index\\\"\",\"For action details, use \\\"get-operation-details\\\" with operation_type=\\\"action\\\" and operation_name\",\"Example: get-operation-details with repository=\\\"posts\\\", operation_type=\\\"action\\\", operation_name=\\\"publish-posts-action\\\"\",\"For getter details, use \\\"get-operation-details\\\" with operation_type=\\\"getter\\\" and operation_name\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "repository": "posts",
+                            "label": "Posts Index",
+                            "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                            "operations": [
+                                {
+                                    "type": "index",
+                                    "name": "posts-index-tool",
+                                    "title": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "show",
+                                    "name": "posts-show-tool",
+                                    "title": "Posts Show",
+                                    "description": "Retrieve a single Post record by ID from the posts repository with optional relationship loading.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "store",
+                                    "name": "posts-store-tool",
+                                    "title": "Posts Create",
+                                    "description": "Create a new Post record in the posts repository with the provided data.",
+                                    "annotations": []
+                                },
+                                {
+                                    "type": "update",
+                                    "name": "posts-update-tool",
+                                    "title": "Posts Update",
+                                    "description": "Update an existing Post record by ID in the posts repository with the provided data.",
+                                    "annotations": {
+                                        "idempotentHint": true
+                                    }
+                                },
+                                {
+                                    "type": "delete",
+                                    "name": "posts-delete-tool",
+                                    "title": "Posts Delete",
+                                    "description": "Delete an existing Post record by ID from the posts repository.",
+                                    "annotations": {
+                                        "destructiveHint": true,
+                                        "idempotentHint": true
+                                    }
+                                }
+                            ],
+                            "actions": [
+                                {
+                                    "type": "action",
+                                    "name": "publish-posts-action",
+                                    "tool_name": "posts-publish-posts-action-action-tool",
+                                    "title": "Publish Posts Action",
+                                    "description": "Execute Publish Posts Action action on Post records in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                },
+                                {
+                                    "type": "action",
+                                    "name": "publish-post-action",
+                                    "tool_name": "posts-publish-post-action-action-tool",
+                                    "title": "Publish Post Action",
+                                    "description": "Execute Publish Post Action action on a specific Post record in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                },
+                                {
+                                    "type": "action",
+                                    "name": "export-posts-action",
+                                    "tool_name": "posts-export-posts-action-action-tool",
+                                    "title": "Export Posts Action",
+                                    "description": "Execute Export Posts Action action (standalone - no models required) in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                },
+                                {
+                                    "type": "action",
+                                    "name": "archive-posts-action",
+                                    "tool_name": "posts-archive-posts-action-action-tool",
+                                    "title": "Archive Posts Action",
+                                    "description": "Execute Archive Posts Action action on Post records in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                }
+                            ],
+                            "getters": [
+                                {
+                                    "type": "getter",
+                                    "name": "stats",
+                                    "tool_name": "posts-stats-getter-tool",
+                                    "title": "Post Stats Getter",
+                                    "description": "Execute Post Stats Getter getter to retrieve data from the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "getter",
+                                    "name": "word-count",
+                                    "tool_name": "posts-word-count-getter-tool",
+                                    "title": "Post Word Count Getter",
+                                    "description": "Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                }
+                            ],
+                            "summary": {
+                                "crud_operations_count": 5,
+                                "actions_count": 4,
+                                "getters_count": 2
+                            },
+                            "next_steps": [
+                                "To see detailed schema for a CRUD operation, use \"get-operation-details\" tool",
+                                "Example: get-operation-details with repository=\"posts\", operation_type=\"index\"",
+                                "For action details, use \"get-operation-details\" with operation_type=\"action\" and operation_name",
+                                "Example: get-operation-details with repository=\"posts\", operation_type=\"action\", operation_name=\"publish-posts-action\"",
+                                "For getter details, use \"get-operation-details\" with operation_type=\"getter\" and operation_name"
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-posts-as-author",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 2|bob-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "posts"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"repository\":\"posts\",\"label\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"operations\":[{\"type\":\"index\",\"name\":\"posts-index-tool\",\"title\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"show\",\"name\":\"posts-show-tool\",\"title\":\"Posts Show\",\"description\":\"Retrieve a single Post record by ID from the posts repository with optional relationship loading.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"store\",\"name\":\"posts-store-tool\",\"title\":\"Posts Create\",\"description\":\"Create a new Post record in the posts repository with the provided data.\",\"annotations\":[]},{\"type\":\"update\",\"name\":\"posts-update-tool\",\"title\":\"Posts Update\",\"description\":\"Update an existing Post record by ID in the posts repository with the provided data.\",\"annotations\":{\"idempotentHint\":true}},{\"type\":\"delete\",\"name\":\"posts-delete-tool\",\"title\":\"Posts Delete\",\"description\":\"Delete an existing Post record by ID from the posts repository.\",\"annotations\":{\"destructiveHint\":true,\"idempotentHint\":true}}],\"actions\":[{\"type\":\"action\",\"name\":\"publish-posts-action\",\"tool_name\":\"posts-publish-posts-action-action-tool\",\"title\":\"Publish Posts Action\",\"description\":\"Execute Publish Posts Action action on Post records in the posts repository.\",\"annotations\":{\"openWorldHint\":true}},{\"type\":\"action\",\"name\":\"publish-post-action\",\"tool_name\":\"posts-publish-post-action-action-tool\",\"title\":\"Publish Post Action\",\"description\":\"Execute Publish Post Action action on a specific Post record in the posts repository.\",\"annotations\":{\"openWorldHint\":true}},{\"type\":\"action\",\"name\":\"export-posts-action\",\"tool_name\":\"posts-export-posts-action-action-tool\",\"title\":\"Export Posts Action\",\"description\":\"Execute Export Posts Action action (standalone - no models required) in the posts repository.\",\"annotations\":{\"openWorldHint\":true}}],\"getters\":[{\"type\":\"getter\",\"name\":\"stats\",\"tool_name\":\"posts-stats-getter-tool\",\"title\":\"Post Stats Getter\",\"description\":\"Execute Post Stats Getter getter to retrieve data from the posts repository.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"getter\",\"name\":\"word-count\",\"tool_name\":\"posts-word-count-getter-tool\",\"title\":\"Post Word Count Getter\",\"description\":\"Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.\",\"annotations\":{\"readOnlyHint\":true}}],\"summary\":{\"crud_operations_count\":5,\"actions_count\":3,\"getters_count\":2},\"next_steps\":[\"To see detailed schema for a CRUD operation, use \\\"get-operation-details\\\" tool\",\"Example: get-operation-details with repository=\\\"posts\\\", operation_type=\\\"index\\\"\",\"For action details, use \\\"get-operation-details\\\" with operation_type=\\\"action\\\" and operation_name\",\"Example: get-operation-details with repository=\\\"posts\\\", operation_type=\\\"action\\\", operation_name=\\\"publish-posts-action\\\"\",\"For getter details, use \\\"get-operation-details\\\" with operation_type=\\\"getter\\\" and operation_name\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "repository": "posts",
+                            "label": "Posts Index",
+                            "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                            "operations": [
+                                {
+                                    "type": "index",
+                                    "name": "posts-index-tool",
+                                    "title": "Posts Index",
+                                    "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "show",
+                                    "name": "posts-show-tool",
+                                    "title": "Posts Show",
+                                    "description": "Retrieve a single Post record by ID from the posts repository with optional relationship loading.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "store",
+                                    "name": "posts-store-tool",
+                                    "title": "Posts Create",
+                                    "description": "Create a new Post record in the posts repository with the provided data.",
+                                    "annotations": []
+                                },
+                                {
+                                    "type": "update",
+                                    "name": "posts-update-tool",
+                                    "title": "Posts Update",
+                                    "description": "Update an existing Post record by ID in the posts repository with the provided data.",
+                                    "annotations": {
+                                        "idempotentHint": true
+                                    }
+                                },
+                                {
+                                    "type": "delete",
+                                    "name": "posts-delete-tool",
+                                    "title": "Posts Delete",
+                                    "description": "Delete an existing Post record by ID from the posts repository.",
+                                    "annotations": {
+                                        "destructiveHint": true,
+                                        "idempotentHint": true
+                                    }
+                                }
+                            ],
+                            "actions": [
+                                {
+                                    "type": "action",
+                                    "name": "publish-posts-action",
+                                    "tool_name": "posts-publish-posts-action-action-tool",
+                                    "title": "Publish Posts Action",
+                                    "description": "Execute Publish Posts Action action on Post records in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                },
+                                {
+                                    "type": "action",
+                                    "name": "publish-post-action",
+                                    "tool_name": "posts-publish-post-action-action-tool",
+                                    "title": "Publish Post Action",
+                                    "description": "Execute Publish Post Action action on a specific Post record in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                },
+                                {
+                                    "type": "action",
+                                    "name": "export-posts-action",
+                                    "tool_name": "posts-export-posts-action-action-tool",
+                                    "title": "Export Posts Action",
+                                    "description": "Execute Export Posts Action action (standalone - no models required) in the posts repository.",
+                                    "annotations": {
+                                        "openWorldHint": true
+                                    }
+                                }
+                            ],
+                            "getters": [
+                                {
+                                    "type": "getter",
+                                    "name": "stats",
+                                    "tool_name": "posts-stats-getter-tool",
+                                    "title": "Post Stats Getter",
+                                    "description": "Execute Post Stats Getter getter to retrieve data from the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "getter",
+                                    "name": "word-count",
+                                    "tool_name": "posts-word-count-getter-tool",
+                                    "title": "Post Word Count Getter",
+                                    "description": "Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                }
+                            ],
+                            "summary": {
+                                "crud_operations_count": 5,
+                                "actions_count": 3,
+                                "getters_count": 2
+                            },
+                            "next_steps": [
+                                "To see detailed schema for a CRUD operation, use \"get-operation-details\" tool",
+                                "Example: get-operation-details with repository=\"posts\", operation_type=\"index\"",
+                                "For action details, use \"get-operation-details\" with operation_type=\"action\" and operation_name",
+                                "Example: get-operation-details with repository=\"posts\", operation_type=\"action\", operation_name=\"publish-posts-action\"",
+                                "For getter details, use \"get-operation-details\" with operation_type=\"getter\" and operation_name"
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-users",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "users"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"repository\":\"users\",\"label\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"operations\":[{\"type\":\"profile\",\"name\":\"users-profile-tool\",\"title\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"annotations\":{\"readOnlyHint\":true}},{\"type\":\"index\",\"name\":\"users-index-tool\",\"title\":\"Users Index\",\"description\":\"This repository manages the [User] model, which corresponds to the [users] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: name, email, password.\",\"annotations\":{\"readOnlyHint\":true}}],\"actions\":[],\"getters\":[],\"summary\":{\"crud_operations_count\":2,\"actions_count\":0,\"getters_count\":0},\"next_steps\":[\"To see detailed schema for a CRUD operation, use \\\"get-operation-details\\\" tool\",\"Example: get-operation-details with repository=\\\"users\\\", operation_type=\\\"index\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "repository": "users",
+                            "label": "Profile Tool",
+                            "description": "Get the current authenticated user profile including User and relationship information.",
+                            "operations": [
+                                {
+                                    "type": "profile",
+                                    "name": "users-profile-tool",
+                                    "title": "Profile Tool",
+                                    "description": "Get the current authenticated user profile including User and relationship information.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                },
+                                {
+                                    "type": "index",
+                                    "name": "users-index-tool",
+                                    "title": "Users Index",
+                                    "description": "This repository manages the [User] model, which corresponds to the [users] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: name, email, password.",
+                                    "annotations": {
+                                        "readOnlyHint": true
+                                    }
+                                }
+                            ],
+                            "actions": [],
+                            "getters": [],
+                            "summary": {
+                                "crud_operations_count": 2,
+                                "actions_count": 0,
+                                "getters_count": 0
+                            },
+                            "next_steps": [
+                                "To see detailed schema for a CRUD operation, use \"get-operation-details\" tool",
+                                "Example: get-operation-details with repository=\"users\", operation_type=\"index\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-without-mcp",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "tags"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository 'tags' does not have MCP tools enabled. Add the HasMcpTools trait to enable MCP support.\",\n    \"code\": \"INVALID_REPOSITORY\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-unknown",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {
+                            "repository": "widgets"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository 'widgets' does not have MCP tools enabled. Add the HasMcpTools trait to enable MCP support.\",\n    \"code\": \"INVALID_REPOSITORY\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "operations-without-repository",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-repository-operations",
+                        "arguments": {}
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository parameter is required\",\n    \"code\": \"MISSING_PARAMETER\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-index",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-index-tool\",\"type\":\"index\",\"title\":\"Posts Index\",\"description\":\"This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.\",\"annotations\":{\"readOnlyHint\":true},\"schema\":{\"properties\":{\"page\":{\"description\":\"Page number for pagination\",\"type\":\"number\"},\"perPage\":{\"description\":\"Number of posts per page\",\"type\":\"number\"},\"include\":{\"description\":\"Comma-separated list of relationships to include with optional field selection.\\n\\nAvailable relationships:\\n- user (fields: created_at, email, is_admin, name)\\n- comments (fields: body)\\n- tags (fields: id)\\n\\nField Selection:\\nYou can specify which fields to include for each relationship using square brackets.\\nSyntax: relationship[field1|field2]\\n\\nNested Relationships:\\nYou can include deeply nested relationships using dot notation with field selection at each level.\\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\\nNote: Field selection works at every nesting level independently.\\n\\nExamples:\\n- include=user,comments (include all fields)\\n- include=user[created_at,email] (selective fields with comma syntax)\\n- include=user[created_at|email] (selective fields with pipe syntax)\\n- include=user.posts (nested relationship - all fields)\\n- include=user[name].posts[title] (nested with field selection at each level)\\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\\n- include=user[name],comments[id] (multiple relationships with field selection)\\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)\",\"type\":\"string\"},\"search\":{\"description\":\"Full-text search across: id, title, body (search=term).\",\"type\":\"string\"},\"sort\":{\"description\":\"Sort posts by one of: id, title, votes, published_at, created_at. Prefix with '-' for descending (sort=field or sort=-field).\",\"type\":\"string\"},\"id\":{\"description\":\"Exact match on id (id=value). Prefix with '-' to negate (-id=value).\",\"type\":\"integer\"},\"title\":{\"description\":\"Exact match on title (title=value). Prefix with '-' to negate (-title=value).\",\"type\":\"string\"},\"user_id\":{\"description\":\"Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).\",\"type\":\"string\"},\"votes\":{\"description\":\"Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).\",\"type\":\"integer\"},\"featured\":{\"description\":\"Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).\",\"type\":\"boolean\"},\"rating\":{\"description\":\"Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).\",\"type\":\"string\"},\"published_at\":{\"description\":\"Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).\",\"type\":\"string\"},\"body\":{\"description\":\"Exact match on body (body=value). Prefix with '-' to negate (-body=value).\",\"type\":\"string\"}},\"type\":\"object\"},\"examples\":[{\"description\":\"Basic pagination\",\"parameters\":{\"page\":1,\"perPage\":15}},{\"description\":\"Search with pagination\",\"parameters\":{\"search\":\"example search term\",\"page\":1,\"perPage\":15}},{\"description\":\"With relationships\",\"parameters\":{\"page\":1,\"perPage\":15,\"include\":\"posts,comments\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"index\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-index-tool",
+                            "type": "index",
+                            "title": "Posts Index",
+                            "description": "This repository manages the [Post] model, which corresponds to the [posts] table in the database. It provides functionalities such as listing, searching, sorting, filtering, and relationship management.  The model/table has the following attributes: user_id, title, body, votes, featured, rating, published_at.",
+                            "annotations": {
+                                "readOnlyHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "page": {
+                                        "description": "Page number for pagination",
+                                        "type": "number"
+                                    },
+                                    "perPage": {
+                                        "description": "Number of posts per page",
+                                        "type": "number"
+                                    },
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, is_admin, name)\n- comments (fields: body)\n- tags (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,comments (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],comments[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],comments[id] (mixing deep nested and simple relationships)",
+                                        "type": "string"
+                                    },
+                                    "search": {
+                                        "description": "Full-text search across: id, title, body (search=term).",
+                                        "type": "string"
+                                    },
+                                    "sort": {
+                                        "description": "Sort posts by one of: id, title, votes, published_at, created_at. Prefix with '-' for descending (sort=field or sort=-field).",
+                                        "type": "string"
+                                    },
+                                    "id": {
+                                        "description": "Exact match on id (id=value). Prefix with '-' to negate (-id=value).",
+                                        "type": "integer"
+                                    },
+                                    "title": {
+                                        "description": "Exact match on title (title=value). Prefix with '-' to negate (-title=value).",
+                                        "type": "string"
+                                    },
+                                    "user_id": {
+                                        "description": "Array match on user_id (user_id=value1,value2 matches any listed value). Prefix with '-' to negate (-user_id=value1,value2).",
+                                        "type": "string"
+                                    },
+                                    "votes": {
+                                        "description": "Exact match on votes (votes=value). Prefix with '-' to negate (-votes=value).",
+                                        "type": "integer"
+                                    },
+                                    "featured": {
+                                        "description": "Boolean match on featured (featured=true or featured=false). Prefix with '-' to negate (-featured=true).",
+                                        "type": "boolean"
+                                    },
+                                    "rating": {
+                                        "description": "Range match on rating (rating=min,max). Prefix with '-' to negate (-rating=min,max).",
+                                        "type": "string"
+                                    },
+                                    "published_at": {
+                                        "description": "Date match on published_at (published_at=YYYY-MM-DD, or published_at=start,end for a range). Prefix with '-' to negate (-published_at=YYYY-MM-DD).",
+                                        "type": "string"
+                                    },
+                                    "body": {
+                                        "description": "Exact match on body (body=value). Prefix with '-' to negate (-body=value).",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "examples": [
+                                {
+                                    "description": "Basic pagination",
+                                    "parameters": {
+                                        "page": 1,
+                                        "perPage": 15
+                                    }
+                                },
+                                {
+                                    "description": "Search with pagination",
+                                    "parameters": {
+                                        "search": "example search term",
+                                        "page": 1,
+                                        "perPage": 15
+                                    }
+                                },
+                                {
+                                    "description": "With relationships",
+                                    "parameters": {
+                                        "page": 1,
+                                        "perPage": 15,
+                                        "include": "posts,comments"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"index\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-show",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "comments",
+                            "operation_type": "show"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"comments-show-tool\",\"type\":\"show\",\"title\":\"Comments Show\",\"description\":\"Retrieve a single Comment record by ID from the comments repository with optional relationship loading.\",\"annotations\":{\"readOnlyHint\":true},\"schema\":{\"properties\":{\"id\":{\"description\":\"The ID of the Comment to retrieve\",\"type\":\"string\"},\"include\":{\"description\":\"Comma-separated list of relationships to include with optional field selection.\\n\\nAvailable relationships:\\n- user (fields: created_at, email, email_verified_at, is_admin, name)\\n- post (fields: id)\\n\\nField Selection:\\nYou can specify which fields to include for each relationship using square brackets.\\nSyntax: relationship[field1|field2]\\n\\nNested Relationships:\\nYou can include deeply nested relationships using dot notation with field selection at each level.\\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\\nNote: Field selection works at every nesting level independently.\\n\\nExamples:\\n- include=user,post (include all fields)\\n- include=user[created_at,email] (selective fields with comma syntax)\\n- include=user[created_at|email] (selective fields with pipe syntax)\\n- include=user.posts (nested relationship - all fields)\\n- include=user[name].posts[title] (nested with field selection at each level)\\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\\n- include=user[name],post[id] (multiple relationships with field selection)\\n- include=user[email|name].posts[title],post[id] (mixing deep nested and simple relationships)\",\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"id\"]},\"examples\":[{\"description\":\"Show single record\",\"parameters\":{\"id\":\"1\"}},{\"description\":\"Show with relationships\",\"parameters\":{\"id\":\"1\",\"include\":\"posts,comments\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"comments\\\", operation_type=\\\"show\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "comments-show-tool",
+                            "type": "show",
+                            "title": "Comments Show",
+                            "description": "Retrieve a single Comment record by ID from the comments repository with optional relationship loading.",
+                            "annotations": {
+                                "readOnlyHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "id": {
+                                        "description": "The ID of the Comment to retrieve",
+                                        "type": "string"
+                                    },
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include with optional field selection.\n\nAvailable relationships:\n- user (fields: created_at, email, email_verified_at, is_admin, name)\n- post (fields: id)\n\nField Selection:\nYou can specify which fields to include for each relationship using square brackets.\nSyntax: relationship[field1|field2]\n\nNested Relationships:\nYou can include deeply nested relationships using dot notation with field selection at each level.\nSyntax: relationship[fields].nested[fields].deeper[fields] - supports unlimited nesting depth\nNote: Field selection works at every nesting level independently.\n\nExamples:\n- include=user,post (include all fields)\n- include=user[created_at,email] (selective fields with comma syntax)\n- include=user[created_at|email] (selective fields with pipe syntax)\n- include=user.posts (nested relationship - all fields)\n- include=user[name].posts[title] (nested with field selection at each level)\n- include=user[name|email].posts[title].tags[id] (deep nesting - 3 levels with field selection)\n- include=user.posts[title],user.comments[body] (multiple nested from same parent)\n- include=user[name],post[id] (multiple relationships with field selection)\n- include=user[email|name].posts[title],post[id] (mixing deep nested and simple relationships)",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "id"
+                                ]
+                            },
+                            "examples": [
+                                {
+                                    "description": "Show single record",
+                                    "parameters": {
+                                        "id": "1"
+                                    }
+                                },
+                                {
+                                    "description": "Show with relationships",
+                                    "parameters": {
+                                        "id": "1",
+                                        "include": "posts,comments"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"comments\", operation_type=\"show\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-store",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "store"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-store-tool\",\"type\":\"store\",\"title\":\"Posts Create\",\"description\":\"Create a new Post record in the posts repository with the provided data.\",\"annotations\":[],\"schema\":{\"properties\":{\"title\":{\"description\":\"Maximum length: 255 characters\",\"maxLength\":255,\"type\":\"string\"},\"body\":{\"description\":\"This field may be null\",\"type\":[\"string\",\"null\"]},\"votes\":{\"description\":\"Minimum value: 0\",\"minimum\":0,\"type\":\"integer\"},\"featured\":{\"description\":\"Must be a boolean (true/false)\",\"type\":\"boolean\"},\"rating\":{\"description\":\"Must be between 0 and 10\",\"minimum\":0,\"maximum\":10,\"type\":\"number\"},\"published_at\":{\"description\":\"This field may be null\",\"type\":[\"string\",\"null\"]},\"include\":{\"description\":\"Comma-separated list of relationships to include\",\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"title\"]},\"examples\":[{\"description\":\"Create new record\",\"parameters\":{\"title\":\"Example Title\",\"body\":\"example value\",\"votes\":1,\"featured\":true,\"rating\":1,\"published_at\":\"example value\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"store\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-store-tool",
+                            "type": "store",
+                            "title": "Posts Create",
+                            "description": "Create a new Post record in the posts repository with the provided data.",
+                            "annotations": [],
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "description": "Maximum length: 255 characters",
+                                        "maxLength": 255,
+                                        "type": "string"
+                                    },
+                                    "body": {
+                                        "description": "This field may be null",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "votes": {
+                                        "description": "Minimum value: 0",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "featured": {
+                                        "description": "Must be a boolean (true/false)",
+                                        "type": "boolean"
+                                    },
+                                    "rating": {
+                                        "description": "Must be between 0 and 10",
+                                        "minimum": 0,
+                                        "maximum": 10,
+                                        "type": "number"
+                                    },
+                                    "published_at": {
+                                        "description": "This field may be null",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ]
+                            },
+                            "examples": [
+                                {
+                                    "description": "Create new record",
+                                    "parameters": {
+                                        "title": "Example Title",
+                                        "body": "example value",
+                                        "votes": 1,
+                                        "featured": true,
+                                        "rating": 1,
+                                        "published_at": "example value"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"store\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-update",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "update"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-update-tool\",\"type\":\"update\",\"title\":\"Posts Update\",\"description\":\"Update an existing Post record by ID in the posts repository with the provided data.\",\"annotations\":{\"idempotentHint\":true},\"schema\":{\"properties\":{\"id\":{\"description\":\"The ID of the Post to update\",\"type\":\"string\"},\"title\":{\"description\":\"Maximum length: 255 characters\",\"maxLength\":255,\"type\":\"string\"},\"body\":{\"description\":\"This field may be null\",\"type\":[\"string\",\"null\"]},\"votes\":{\"description\":\"Minimum value: 0\",\"minimum\":0,\"type\":\"integer\"},\"featured\":{\"description\":\"Must be a boolean (true/false)\",\"type\":\"boolean\"},\"rating\":{\"description\":\"Must be between 0 and 10\",\"minimum\":0,\"maximum\":10,\"type\":\"number\"},\"published_at\":{\"description\":\"This field may be null\",\"type\":[\"string\",\"null\"]},\"include\":{\"description\":\"Comma-separated list of relationships to include\",\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"id\",\"title\"]},\"examples\":[{\"description\":\"Update existing record\",\"parameters\":{\"id\":\"1\",\"title\":\"Example Title\",\"body\":\"example value\",\"votes\":1,\"featured\":true,\"rating\":1,\"published_at\":\"example value\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"update\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-update-tool",
+                            "type": "update",
+                            "title": "Posts Update",
+                            "description": "Update an existing Post record by ID in the posts repository with the provided data.",
+                            "annotations": {
+                                "idempotentHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "id": {
+                                        "description": "The ID of the Post to update",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "description": "Maximum length: 255 characters",
+                                        "maxLength": 255,
+                                        "type": "string"
+                                    },
+                                    "body": {
+                                        "description": "This field may be null",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "votes": {
+                                        "description": "Minimum value: 0",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "featured": {
+                                        "description": "Must be a boolean (true/false)",
+                                        "type": "boolean"
+                                    },
+                                    "rating": {
+                                        "description": "Must be between 0 and 10",
+                                        "minimum": 0,
+                                        "maximum": 10,
+                                        "type": "number"
+                                    },
+                                    "published_at": {
+                                        "description": "This field may be null",
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "id",
+                                    "title"
+                                ]
+                            },
+                            "examples": [
+                                {
+                                    "description": "Update existing record",
+                                    "parameters": {
+                                        "id": "1",
+                                        "title": "Example Title",
+                                        "body": "example value",
+                                        "votes": 1,
+                                        "featured": true,
+                                        "rating": 1,
+                                        "published_at": "example value"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"update\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-delete",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "delete"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-delete-tool\",\"type\":\"delete\",\"title\":\"Posts Delete\",\"description\":\"Delete an existing Post record by ID from the posts repository.\",\"annotations\":{\"destructiveHint\":true,\"idempotentHint\":true},\"schema\":{\"properties\":{\"id\":{\"description\":\"The ID of the Post to delete\",\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"id\"]},\"examples\":[{\"description\":\"Delete a record\",\"parameters\":{\"id\":\"1\"}}],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"delete\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-delete-tool",
+                            "type": "delete",
+                            "title": "Posts Delete",
+                            "description": "Delete an existing Post record by ID from the posts repository.",
+                            "annotations": {
+                                "destructiveHint": true,
+                                "idempotentHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "id": {
+                                        "description": "The ID of the Post to delete",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "id"
+                                ]
+                            },
+                            "examples": [
+                                {
+                                    "description": "Delete a record",
+                                    "parameters": {
+                                        "id": "1"
+                                    }
+                                }
+                            ],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"delete\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-profile",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "users",
+                            "operation_type": "profile"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"users-profile-tool\",\"type\":\"profile\",\"title\":\"Profile Tool\",\"description\":\"Get the current authenticated user profile including User and relationship information.\",\"annotations\":{\"readOnlyHint\":true},\"schema\":{\"properties\":{\"include\":{\"description\":\"Comma-separated list of relationships to include in the response. Available options: posts (e.g., include=employee,roles.permissions)\",\"type\":\"string\"}},\"type\":\"object\"},\"examples\":[],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"users\\\", operation_type=\\\"profile\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "users-profile-tool",
+                            "type": "profile",
+                            "title": "Profile Tool",
+                            "description": "Get the current authenticated user profile including User and relationship information.",
+                            "annotations": {
+                                "readOnlyHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "include": {
+                                        "description": "Comma-separated list of relationships to include in the response. Available options: posts (e.g., include=employee,roles.permissions)",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "examples": [],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"users\", operation_type=\"profile\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-action",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "action",
+                            "operation_name": "export-posts-action"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-export-posts-action-action-tool\",\"type\":\"action\",\"title\":\"Export Posts Action\",\"description\":\"Execute Export Posts Action action (standalone - no models required) in the posts repository.\",\"annotations\":{\"openWorldHint\":true},\"schema\":{\"properties\":{\"format\":{\"description\":\"Must be one of: csv, json\",\"enum\":[\"csv\",\"json\"],\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"format\"]},\"examples\":[],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"action\\\", operation_name=\\\"export-posts-action\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-export-posts-action-action-tool",
+                            "type": "action",
+                            "title": "Export Posts Action",
+                            "description": "Execute Export Posts Action action (standalone - no models required) in the posts repository.",
+                            "annotations": {
+                                "openWorldHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "format": {
+                                        "description": "Must be one of: csv, json",
+                                        "enum": [
+                                            "csv",
+                                            "json"
+                                        ],
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "format"
+                                ]
+                            },
+                            "examples": [],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"action\", operation_name=\"export-posts-action\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-getter",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "getter",
+                            "operation_name": "word-count"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"operation\":\"posts-word-count-getter-tool\",\"type\":\"getter\",\"title\":\"Post Word Count Getter\",\"description\":\"Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.\",\"annotations\":{\"readOnlyHint\":true},\"schema\":{\"properties\":{\"id\":{\"title\":\"id\",\"description\":\"The ID of the resource (Post) to perform the getter on.\",\"type\":\"string\"}},\"type\":\"object\",\"required\":[\"id\"]},\"examples\":[],\"next_steps\":[\"To execute this operation, use the \\\"execute-operation\\\" tool with the same repository and operation_type\",\"Provide the required parameters according to the schema above\",\"Example: execute-operation with repository=\\\"posts\\\", operation_type=\\\"getter\\\", operation_name=\\\"word-count\\\"\"]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "operation": "posts-word-count-getter-tool",
+                            "type": "getter",
+                            "title": "Post Word Count Getter",
+                            "description": "Execute Post Word Count Getter getter to retrieve data for a specific Post record in the posts repository.",
+                            "annotations": {
+                                "readOnlyHint": true
+                            },
+                            "schema": {
+                                "properties": {
+                                    "id": {
+                                        "title": "id",
+                                        "description": "The ID of the resource (Post) to perform the getter on.",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object",
+                                "required": [
+                                    "id"
+                                ]
+                            },
+                            "examples": [],
+                            "next_steps": [
+                                "To execute this operation, use the \"execute-operation\" tool with the same repository and operation_type",
+                                "Provide the required parameters according to the schema above",
+                                "Example: execute-operation with repository=\"posts\", operation_type=\"getter\", operation_name=\"word-count\""
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-action-without-name",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "action"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Operation name is required for action operation type\",\n    \"code\": \"MISSING_PARAMETER\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-not-allowed",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "users",
+                            "operation_type": "store"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Operation 'store' not found for repository 'users'\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-without-mcp",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "tags",
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository 'tags' does not have MCP tools enabled. Add the HasMcpTools trait to enable MCP support.\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-unknown-type",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "export"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Unknown operation_type \\\"export\\\". Valid operation types: index, show, store, update, delete, profile, action, getter, custom, wrapper. Use operation_type \\\"action\\\" or \\\"getter\\\" with operation_name \\\"<uriKey>\\\" for repository actions and getters.\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "details-without-type",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "get-operation-details",
+                        "arguments": {
+                            "repository": "posts"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Operation type parameter is required\",\n    \"code\": \"MISSING_PARAMETER\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-index",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "index",
+                            "parameters": {
+                                "perPage": 2,
+                                "sort": "title"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":4,\"path\":\"http://localhost/mcp/restify\",\"per_page\":2,\"to\":2,\"total\":7},\"links\":{\"first\":\"http://localhost/mcp/restify?page=1\",\"next\":\"http://localhost/mcp/restify?page=2\",\"path\":\"http://localhost/mcp/restify\",\"prev\":null,\"filters\":\"/api/restify/posts/filters\"},\"data\":[{\"id\":\"5\",\"type\":\"posts\",\"attributes\":{\"user_id\":2,\"title\":\"Draft about sorting\",\"excerpt\":\"Ties and tiebreakers\",\"votes\":5,\"featured\":0,\"rating\":\"2.25\",\"published_at\":null,\"created_at\":\"2026-01-06T09:00:00.000000Z\"}},{\"id\":\"1\",\"type\":\"posts\",\"attributes\":{\"user_id\":1,\"title\":\"Laravel for Rust\",\"excerpt\":\"A new framework for...\",\"votes\":10,\"featured\":1,\"rating\":\"4.50\",\"published_at\":\"2026-01-02T09:00:00.000000Z\",\"created_at\":\"2026-01-02T09:00:00.000000Z\"}}]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "meta": {
+                                "current_page": 1,
+                                "from": 1,
+                                "last_page": 4,
+                                "path": "http://localhost/mcp/restify",
+                                "per_page": 2,
+                                "to": 2,
+                                "total": 7
+                            },
+                            "links": {
+                                "first": "http://localhost/mcp/restify?page=1",
+                                "next": "http://localhost/mcp/restify?page=2",
+                                "path": "http://localhost/mcp/restify",
+                                "prev": null,
+                                "filters": "/api/restify/posts/filters"
+                            },
+                            "data": [
+                                {
+                                    "id": "5",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 2,
+                                        "title": "Draft about sorting",
+                                        "excerpt": "Ties and tiebreakers",
+                                        "votes": 5,
+                                        "featured": 0,
+                                        "rating": "2.25",
+                                        "published_at": null,
+                                        "created_at": "2026-01-06T09:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "1",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 1,
+                                        "title": "Laravel for Rust",
+                                        "excerpt": "A new framework for...",
+                                        "votes": 10,
+                                        "featured": 1,
+                                        "rating": "4.50",
+                                        "published_at": "2026-01-02T09:00:00.000000Z",
+                                        "created_at": "2026-01-02T09:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-index-without-parameters",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "comments",
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":1,\"path\":\"http://localhost/mcp/restify\",\"per_page\":15,\"to\":5,\"total\":5},\"links\":{\"first\":\"http://localhost/mcp/restify?page=1\",\"next\":null,\"path\":\"http://localhost/mcp/restify\",\"prev\":null,\"filters\":\"/api/restify/comments/filters\"},\"data\":[{\"id\":\"5\",\"type\":\"comments\",\"attributes\":{\"body\":\"Nice explanation\"}},{\"id\":\"4\",\"type\":\"comments\",\"attributes\":{\"body\":\"Looking forward to it\"}},{\"id\":\"3\",\"type\":\"comments\",\"attributes\":{\"body\":\"Buy cheap watches\"}},{\"id\":\"2\",\"type\":\"comments\",\"attributes\":{\"body\":\"Thanks!\"}},{\"id\":\"1\",\"type\":\"comments\",\"attributes\":{\"body\":\"Great read\"}}]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "meta": {
+                                "current_page": 1,
+                                "from": 1,
+                                "last_page": 1,
+                                "path": "http://localhost/mcp/restify",
+                                "per_page": 15,
+                                "to": 5,
+                                "total": 5
+                            },
+                            "links": {
+                                "first": "http://localhost/mcp/restify?page=1",
+                                "next": null,
+                                "path": "http://localhost/mcp/restify",
+                                "prev": null,
+                                "filters": "/api/restify/comments/filters"
+                            },
+                            "data": [
+                                {
+                                    "id": "5",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Nice explanation"
+                                    }
+                                },
+                                {
+                                    "id": "4",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Looking forward to it"
+                                    }
+                                },
+                                {
+                                    "id": "3",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Buy cheap watches"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Thanks!"
+                                    }
+                                },
+                                {
+                                    "id": "1",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "body": "Great read"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-show",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "show",
+                            "parameters": {
+                                "id": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"id\":\"1\",\"type\":\"posts\",\"attributes\":{\"user_id\":1,\"title\":\"Laravel for Rust\",\"body\":\"A new framework for Rust developers.\",\"excerpt\":\"A new framework for...\",\"votes\":10,\"featured\":1,\"rating\":\"4.50\",\"published_at\":\"2026-01-02T09:00:00.000000Z\",\"created_at\":\"2026-01-02T09:00:00.000000Z\"},\"meta\":{\"authorizedToShow\":true,\"authorizedToStore\":true,\"authorizedToUpdate\":true,\"authorizedToDelete\":true}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 1,
+                                "title": "Laravel for Rust",
+                                "body": "A new framework for Rust developers.",
+                                "excerpt": "A new framework for...",
+                                "votes": 10,
+                                "featured": 1,
+                                "rating": "4.50",
+                                "published_at": "2026-01-02T09:00:00.000000Z",
+                                "created_at": "2026-01-02T09:00:00.000000Z"
+                            },
+                            "meta": {
+                                "authorizedToShow": true,
+                                "authorizedToStore": true,
+                                "authorizedToUpdate": true,
+                                "authorizedToDelete": true
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-show-missing",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "show",
+                            "parameters": {
+                                "id": "999"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Record not found\",\n    \"code\": \"NOT_FOUND\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-show-refused",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 4|cleo-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "show",
+                            "parameters": {
+                                "id": "5"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Not authorized to perform this operation\",\n    \"code\": \"AUTHORIZATION_ERROR\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-store",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "store",
+                            "parameters": {
+                                "title": "Wrapped"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"data\":{\"id\":\"9\",\"type\":\"posts\",\"attributes\":{\"title\":\"Wrapped\",\"body\":null,\"votes\":null,\"featured\":null,\"rating\":null,\"published_at\":null}}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "data": {
+                                "id": "9",
+                                "type": "posts",
+                                "attributes": {
+                                    "title": "Wrapped",
+                                    "body": null,
+                                    "votes": null,
+                                    "featured": null,
+                                    "rating": null,
+                                    "published_at": null
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-store-invalid",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "store",
+                            "parameters": {
+                                "votes": -1
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Validation failed\",\n    \"code\": \"VALIDATION_ERROR\",\n    \"errors\": {\n        \"title\": [\n            \"A post needs a title.\"\n        ],\n        \"votes\": [\n            \"The votes field must be at least 0.\"\n        ]\n    }\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-update",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "update",
+                            "parameters": {
+                                "id": "2",
+                                "title": "Wrapped update"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"data\":{\"id\":\"2\",\"type\":\"posts\",\"attributes\":{\"title\":\"Wrapped update\",\"body\":\"APIs for humans and agents\",\"votes\":30,\"featured\":0,\"rating\":\"3.00\",\"published_at\":\"2026-01-03T12:30:00.000000Z\"}}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "data": {
+                                "id": "2",
+                                "type": "posts",
+                                "attributes": {
+                                    "title": "Wrapped update",
+                                    "body": "APIs for humans and agents",
+                                    "votes": 30,
+                                    "featured": 0,
+                                    "rating": "3.00",
+                                    "published_at": "2026-01-03T12:30:00.000000Z"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-update-refused",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 2|bob-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "update",
+                            "parameters": {
+                                "id": "1",
+                                "title": "Not mine"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Not authorized to perform this operation\",\n    \"code\": \"AUTHORIZATION_ERROR\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-delete",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "delete",
+                            "parameters": {
+                                "id": "8"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"id\":\"8\",\"deleted\":true}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "id": "8",
+                            "deleted": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-action",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "action",
+                            "operation_name": "export-posts-action",
+                            "parameters": {
+                                "format": "json"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"action\":\"export-posts-action\",\"result\":{\"data\":{\"format\":\"json\",\"titles\":[\"Laravel for Rust\",\"Wrapped update\",\"Untitled draft\",\"Rust ownership explained\",\"Draft about sorting\",\"Pagination in practice\",\"Wrapped\"]}}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "action": "export-posts-action",
+                            "result": {
+                                "data": {
+                                    "format": "json",
+                                    "titles": [
+                                        "Laravel for Rust",
+                                        "Wrapped update",
+                                        "Untitled draft",
+                                        "Rust ownership explained",
+                                        "Draft about sorting",
+                                        "Pagination in practice",
+                                        "Wrapped"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-action-invalid",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "action",
+                            "operation_name": "export-posts-action",
+                            "parameters": {}
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Validation failed\",\n    \"code\": \"VALIDATION_ERROR\",\n    \"errors\": {\n        \"format\": [\n            \"The format field is required.\"\n        ]\n    }\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-getter",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "getter",
+                            "operation_name": "stats"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"success\":true,\"getter\":\"stats\",\"result\":{\"data\":{\"total\":7,\"published\":4,\"votes\":85}}}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "success": true,
+                            "getter": "stats",
+                            "result": {
+                                "data": {
+                                    "total": 7,
+                                    "published": 4,
+                                    "votes": 85
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-profile",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 2|bob-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "users",
+                            "operation_type": "profile"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":1,\"path\":\"http://localhost/mcp/restify\",\"per_page\":15,\"to\":3,\"total\":3},\"links\":{\"first\":\"http://localhost/mcp/restify?page=1\",\"next\":null,\"path\":\"http://localhost/mcp/restify\",\"prev\":null,\"filters\":\"/api/restify/users/filters\"},\"data\":[{\"id\":\"3\",\"type\":\"users\",\"attributes\":{\"name\":\"Cleo Reader\",\"is_admin\":false,\"created_at\":\"2026-01-01T11:00:00.000000Z\"}},{\"id\":\"2\",\"type\":\"users\",\"attributes\":{\"name\":\"Bob Writer\",\"is_admin\":false,\"created_at\":\"2026-01-01T10:00:00.000000Z\"}},{\"id\":\"1\",\"type\":\"users\",\"attributes\":{\"name\":\"Ada Admin\",\"is_admin\":true,\"created_at\":\"2026-01-01T09:00:00.000000Z\"}}]}"
+                            }
+                        ],
+                        "isError": false,
+                        "structuredContent": {
+                            "meta": {
+                                "current_page": 1,
+                                "from": 1,
+                                "last_page": 1,
+                                "path": "http://localhost/mcp/restify",
+                                "per_page": 15,
+                                "to": 3,
+                                "total": 3
+                            },
+                            "links": {
+                                "first": "http://localhost/mcp/restify?page=1",
+                                "next": null,
+                                "path": "http://localhost/mcp/restify",
+                                "prev": null,
+                                "filters": "/api/restify/users/filters"
+                            },
+                            "data": [
+                                {
+                                    "id": "3",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Cleo Reader",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T11:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    }
+                                },
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-not-allowed",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "users",
+                            "operation_type": "delete",
+                            "parameters": {
+                                "id": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Operation 'delete' not found for repository 'users'\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-without-mcp",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "tags",
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository 'tags' does not have MCP tools enabled. Add the HasMcpTools trait to enable MCP support.\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-hidden-action",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 2|bob-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "action",
+                            "operation_name": "archive-posts-action",
+                            "parameters": {
+                                "repositories": [
+                                    5
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Unknown action \\\"archive-posts-action\\\" on \\\"posts\\\". Valid action names: publish-posts-action, publish-post-action, export-posts-action.\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-without-name",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "getter"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Operation name is required for getter operation type\",\n    \"code\": \"MISSING_PARAMETER\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-parameters-not-an-object",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "index",
+                            "parameters": "page=2"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Parameters must be an object\\/array\",\n    \"code\": \"INVALID_PARAMETERS\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-unknown-type",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "repository": "posts",
+                            "operation_type": "export"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Unknown operation_type \\\"export\\\". Valid operation types: index, show, store, update, delete, profile, action, getter, custom, wrapper. Use operation_type \\\"action\\\" or \\\"getter\\\" with operation_name \\\"<uriKey>\\\" for repository actions and getters.\",\n    \"code\": \"INVALID_OPERATION\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "execute-without-repository",
+            "request": {
+                "method": "POST",
+                "path": "/mcp/restify",
+                "headers": {
+                    "accept": "application/json, text/event-stream",
+                    "authorization": "Bearer 1|ada-token",
+                    "content-type": "application/json",
+                    "mcp-protocol-version": "2025-06-18"
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "execute-operation",
+                        "arguments": {
+                            "operation_type": "index"
+                        }
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "{\n    \"error\": \"Repository parameter is required\",\n    \"code\": \"MISSING_PARAMETER\"\n}"
+                            }
+                        ],
+                        "isError": true
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

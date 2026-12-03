@@ -1,0 +1,18 @@
+{
+  "scenario": "getters",
+  "description": "Index and show getters: listings, running, and unknown getters.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "list-index-getters", "request": {"method": "GET", "path": "/api/restify/posts/getters"}},
+    {"id": "list-show-getters", "request": {"method": "GET", "path": "/api/restify/posts/1/getters"}},
+    {"id": "run-index-getter", "request": {"method": "GET", "path": "/api/restify/posts/getters/stats"}},
+    {"id": "run-show-getter", "request": {"method": "GET", "path": "/api/restify/posts/1/getters/word-count"}},
+    {"id": "show-getter-on-missing-model", "request": {"method": "GET", "path": "/api/restify/posts/999/getters/word-count"}},
+    {"id": "show-getter-on-model-the-caller-cannot-see", "request": {"method": "GET", "path": "/api/restify/posts/3/getters/word-count", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "unknown-getter", "request": {"method": "GET", "path": "/api/restify/posts/getters/does-not-exist"}},
+    {"id": "show-getter-called-on-index", "request": {"method": "GET", "path": "/api/restify/posts/getters/word-count"}},
+    {"id": "index-getter-ignores-query", "request": {"method": "GET", "path": "/api/restify/posts/getters/stats?featured=true"}}
+  ]
+}

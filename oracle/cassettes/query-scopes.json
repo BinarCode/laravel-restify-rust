@@ -1,0 +1,1791 @@
+{
+    "version": 1,
+    "scenario": "query-scopes",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "custom-match",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?popular=true",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-match-false",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?popular=false",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 4,
+                        "total": 4
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-match-negated",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?-popular=true",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 4,
+                        "total": 4
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-match-null-reaches-the-filter",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?popular=null",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-match-in-filter-group",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?filter[popular]=true",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-match-with-a-column-match",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?popular=true&votes=20",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=comments_count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-sort-descending",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=-comments_count",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "custom-sort-then-column",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=-comments_count,title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=users.attributes.name",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-sort-descending-singular",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=-user.attributes.name",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-sort-then-column",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=user.attributes.name,-votes",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-sort-plain-name-is-ignored",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?sort=user.name",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-search",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?search=writer",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 4,
+                        "total": 4
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "related-search-or-title",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?search=rust",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-key",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=id",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-declared-column",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=user_id",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-two-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=id,user_id&perPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 3,
+                        "to": 3,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": "http://localhost/api/restify/articles?page=2",
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-with-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=id&sort=title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-undeclared",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The column [title] is not allowed for grouping. Allowed columns are: id, user_id"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-declared-then-undeclared",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=id,title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The column [title] is not allowed for grouping. Allowed columns are: id, user_id"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-empty",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?group_by=",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The column [] is not allowed for grouping. Allowed columns are: id, user_id"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "group-by-filter-group",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/articles?filter[group_by]=title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/articles",
+                        "per_page": 15,
+                        "to": 7,
+                        "total": 7
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/articles?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/articles",
+                        "prev": null,
+                        "filters": "/api/restify/articles/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "lowercase rust notes",
+                                "votes": 10,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Pagination in practice",
+                                "votes": 0,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Draft about sorting",
+                                "votes": 5,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Rust ownership explained",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "3",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Untitled draft",
+                                "votes": 20,
+                                "user_id": 2
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Restify",
+                                "votes": 30,
+                                "user_id": 1
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "posts",
+                            "attributes": {
+                                "title": "Laravel for Rust",
+                                "votes": 10,
+                                "user_id": 1
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

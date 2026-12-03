@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restify for Laravel for Rust: JSON:API, OpenAPI and MCP tools from one repository</title>
+<meta name="description" content="A Rust crate for Laravel for Rust. One repository definition per model gives JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents, under the same authorization rules. By BinarCode, on crates.io, built to answer as Restify for PHP does.">
+<link rel="canonical" href="https://restify-rust.example/">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="describedby" href="llms.txt" type="text/markdown">
+<link rel="alternate" href="read.html" type="text/html" title="The same, as a page to read">
+<link rel="alternate" href="llms-full.txt" type="text/markdown" title="The complete guides as Markdown">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Restify for Laravel for Rust">
+<meta property="og:title" content="Restify for Laravel for Rust">
+<meta property="og:description" content="One repository definition. JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents, under the same authorization rules.">
+<meta property="og:url" content="https://restify-rust.example/">
+<meta property="og:image" content="https://restify-rust.example/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dark slab of light carrying a repository definition in Rust, and the words: One definition. Three interfaces.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Restify for Laravel for Rust">
+<meta name="twitter:description" content="One repository definition. JSON:API endpoints, an OpenAPI 3.1 document and MCP tools, under the same authorization rules.">
+<meta name="twitter:image" content="https://restify-rust.example/og.png">
+
+<noscript><meta http-equiv="refresh" content="0; url=read.html"></noscript>
+<script>
+  // The film needs WebGL and a visitor who hasn't asked for less motion. Everyone else gets
+  // the page to read. ?film plays it regardless, which is how that page links back here.
+  (() => {
+    const asked = new URLSearchParams(location.search).has('film');
+    let gl = null;
+    try { gl = document.createElement('canvas').getContext('webgl2'); } catch {}
+    if (!gl || (!asked && matchMedia('(prefers-reduced-motion: reduce)').matches)) return location.replace('read.html');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    document.documentElement.classList.add('playing');
+  })();
+</script>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="film.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js" } }
+</script>
+<script type="module" src="js/film/film.js"></script>
+<script type="module" src="js/site.js"></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://restify-rust.example/#binarcode",
+      "name": "BinarCode",
+      "url": "https://github.com/BinarCode"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://restify-rust.example/#crate",
+      "name": "Restify for Laravel for Rust",
+      "alternateName": "laravel-restify",
+      "description": "A Rust crate for Laravel for Rust that serves JSON:API endpoints, an OpenAPI 3.1 document and MCP tools for AI agents from one repository per model, with the same authorization and validation for all of them.",
+      "url": "https://restify-rust.example/",
+      "programmingLanguage": "Rust",
+      "runtimePlatform": "Laravel for Rust",
+      "license": "https://opensource.org/licenses/MIT",
+      "codeRepository": "https://github.com/BinarCode/laravel-restify-rust",
+      "version": "0.1.0",
+      "keywords": "Rust, Laravel for Rust, JSON:API, MCP, Model Context Protocol, OpenAPI, REST API, AI agents, Restify",
+      "author": { "@id": "https://restify-rust.example/#binarcode" },
+      "publisher": { "@id": "https://restify-rust.example/#binarcode" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://restify-rust.example/#page",
+      "url": "https://restify-rust.example/",
+      "name": "Restify for Laravel for Rust",
+      "inLanguage": "en",
+      "about": { "@id": "https://restify-rust.example/#crate" },
+      "publisher": { "@id": "https://restify-rust.example/#binarcode" },
+      "relatedLink": "https://restify-rust.example/read.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<canvas class="screen" aria-hidden="true"></canvas>
+
+<header class="corner">
+  <a class="mark" href="#one">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a class="lit" href="#build">Build a backend</a>
+    <a href="read.html">Read instead</a>
+    <a href="docs/">Docs</a>
+  </nav>
+</header>
+
+<main class="reel">
+  <section class="shot" id="one">
+    <div class="title">
+      <h1>One definition.</h1>
+      <p>A repository, written once in Rust.</p>
+    </div>
+  </section>
+
+  <section class="shot" id="three">
+    <div class="title">
+      <h2>Three interfaces.</h2>
+      <p>An HTTP API, an OpenAPI document, and MCP tools for AI agents.</p>
+    </div>
+  </section>
+
+  <section class="shot" id="rule">
+    <div class="title">
+      <h2>One rule guards all three.</h2>
+      <p>A person or an AI agent: refused at the same line.</p>
+      <button class="switch" type="button" aria-pressed="false" data-off="Remove authorize()" data-on="Put authorize() back">Remove authorize()</button>
+    </div>
+  </section>
+
+  <section class="shot build" id="build">
+    <div class="title">
+      <h2>Build a new backend.</h2>
+      <p>Three commands, then one file per model.</p>
+    </div>
+    <div class="panel">
+      <ol class="commands">
+        <li>
+          <h3>Create a Laravel for Rust app</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> new my-api <span class="t-c">--rust</span></code></pre>
+        </li>
+        <li>
+          <h3>Add Restify</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> add laravel-restify</code></pre>
+          <p>Then register it in <code>src/app.rs</code>, inside <code>.with_providers(..)</code>: <code>providers.add(restify::Restify::new());</code>. Its commands come with it.</p>
+        </li>
+        <li>
+          <h3>Brief your AI coding agent</h3>
+          <pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:install</code></pre>
+          <p>It writes two skills into <code>.agents/skills</code> and lists them in <code>AGENTS.md</code>. An agent working in the app then knows how a repository is written, and where the guides for your version are.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="shot build" id="repository">
+    <div class="title">
+      <h2>One file per model.</h2>
+      <p>What clients may send, what a response shows, what is related, and who may do what.</p>
+    </div>
+    <div class="panel">
+      <pre class="file"><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::input(fills = Comment)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewComment {
+    <span class="t-a">#[validate(required, exists(Post::id))]</span>
+    <span class="t-k">pub</span> post_id: i64,
+    <span class="t-a">#[validate(required, min_length(2))]</span>
+    <span class="t-k">pub</span> body: String,
+}
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> CommentRepository {
+    <span class="t-k">type</span> Model = Comment;
+    <span class="t-k">type</span> Store = NewComment;
+    <span class="t-k">type</span> Update = EditComment;
+
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Comment&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(Comment::post_id).matchable(),
+            Field::new(Comment::body).searchable(),
+            Field::new(Comment::created_at),
+        ]
+    }
+
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::INDEX.show(true));
+
+    <span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;Comment&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Related::through::&lt;UserRepository&gt;(Comment::user, |comment| &amp;comment.user),
+            Related::raw(Comment::post),
+        ]
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, comment: Option&lt;&amp;Comment&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-k">match</span> (action, comment) {
+            (Action::AllowRestify | Action::Index | Action::Store, _) =&gt; Ok(()),
+            (Action::Show, Some(comment)) =&gt; request.authorize(CommentPolicy::show, comment).<span class="t-k">await</span>,
+            (Action::Update, Some(comment)) =&gt; request.authorize(CommentPolicy::update, comment).<span class="t-k">await</span>,
+            (Action::Delete, Some(comment)) =&gt; request.authorize(CommentPolicy::delete, comment).<span class="t-k">await</span>,
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="shot build" id="served">
+    <div class="title">
+      <h2>The whole API, served.</h2>
+      <p>No controllers and no routes to write. Register the repository, and it answers.</p>
+    </div>
+    <div class="panel">
+      <div class="served">
+        <p class="source"><code>impl Repository for CommentRepository</code></p>
+        <h3>HTTP <span>JSON:API</span></h3>
+        <ul>
+          <li><code><b>GET</b> /api/restify/comments</code> <span>Lists a page: <code>?search=</code> <code>?post_id=</code> <code>?related=user,post</code> <code>?page=</code> <code>?perPage=</code></span></li>
+          <li><code><b>GET</b> /api/restify/comments/{id}</code> <span>Shows one</span></li>
+          <li><code><b>POST</b> /api/restify/comments</code> <span>Creates one</span></li>
+          <li><code><b>PUT</b> /api/restify/comments/{id}</code> <span>Changes one, checking every field’s rules</span></li>
+          <li><code><b>PATCH</b> /api/restify/comments/{id}</code> <span>Changes the fields it sends</span></li>
+          <li><code><b>DELETE</b> /api/restify/comments/{id}</code> <span>Deletes one</span></li>
+        </ul>
+        <h3>OpenAPI <span>3.1</span></h3>
+        <ul>
+          <li><code><b>laravel</b> restify:openapi</code> <span>The document of every endpoint, for API clients and SDK generators</span></li>
+        </ul>
+        <h3>MCP <span>AI agents</span></h3>
+        <ul>
+          <li><code><b>comments-index-tool</b></code> <span>An agent lists comments</span></li>
+          <li><code><b>comments-show-tool</b></code> <span>An agent reads one, under the same <code>authorize</code></span></li>
+        </ul>
+        <p class="also">Declare them, and the same file also serves <a href="docs/bulk.html">bulk requests</a>, <a href="docs/actions.html">actions and getters</a>, <a href="docs/relationships.html#nested-routes">nested routes</a> and <a href="docs/files.html">file uploads</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="shot" id="proof">
+    <div class="title">
+      <h2>Recorded in PHP. Replayed in Rust.</h2>
+      <p>41 recordings. 697 requests. The same answers, but for a short list of documented differences.</p>
+    </div>
+  </section>
+
+  <section class="shot figure" id="memory">
+    <div class="title">
+      <h2>45 <small>MiB</small></h2>
+      <p>The whole server at its highest peak under load. A quarter of the code of the same endpoints written by hand, in the same memory.</p>
+    </div>
+  </section>
+
+  <section class="shot end" id="end">
+    <div class="title">
+      <h2>Restify for Laravel for Rust</h2>
+      <p>Open source, on crates.io.</p>
+      <p class="more"><a href="read.html">Read it instead</a> <a href="docs/">The guides</a> <a href="https://github.com/BinarCode/laravel-restify-rust">GitHub</a> <a href="llms.txt">llms.txt</a></p>
+    </div>
+  </section>
+</main>
+
+<nav class="progress" aria-label="Shots">
+  <a href="#one" aria-label="One definition"></a>
+  <a href="#three" aria-label="Three interfaces"></a>
+  <a href="#rule" aria-label="One rule"></a>
+  <a href="#build" aria-label="Build a new backend"></a>
+  <a href="#repository" aria-label="One file per model"></a>
+  <a href="#served" aria-label="The whole API, served"></a>
+  <a href="#proof" aria-label="Recorded in PHP, replayed in Rust"></a>
+  <a href="#memory" aria-label="Memory under load"></a>
+  <a href="#end" aria-label="Where to read more"></a>
+</nav>
+<p class="cue" aria-hidden="true">Scroll</p>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "scenario": "http-methods",
+  "description": "HEAD and OPTIONS requests to a repository's paths.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": { "accept": "application/json", "authorization": "Bearer 1|ada-token" },
+  "steps": [
+    { "id": "head-index", "request": { "method": "HEAD", "path": "/api/restify/posts" } },
+    { "id": "head-show", "request": { "method": "HEAD", "path": "/api/restify/posts/1" } },
+    { "id": "head-show-missing", "request": { "method": "HEAD", "path": "/api/restify/posts/999" } },
+    { "id": "head-guest", "request": { "method": "HEAD", "path": "/api/restify/posts", "headers": { "authorization": null } } },
+    { "id": "head-getter", "request": { "method": "HEAD", "path": "/api/restify/posts/getters/stats" } },
+    { "id": "options-index", "request": { "method": "OPTIONS", "path": "/api/restify/posts" } },
+    { "id": "options-show", "request": { "method": "OPTIONS", "path": "/api/restify/posts/1" } },
+    { "id": "options-guest", "request": { "method": "OPTIONS", "path": "/api/restify/posts/1", "headers": { "authorization": null } } }
+  ]
+}

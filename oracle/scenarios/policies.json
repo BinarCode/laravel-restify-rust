@@ -1,0 +1,25 @@
+{
+  "scenario": "policies",
+  "description": "allowRestify, show, store, update and delete policies, as seen by an admin, an author and a reader.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "tags-index-allowed-for-admin", "request": {"method": "GET", "path": "/api/restify/tags"}},
+    {"id": "tags-index-denied-by-allow-restify", "request": {"method": "GET", "path": "/api/restify/tags", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "tags-show-denied-by-allow-restify", "request": {"method": "GET", "path": "/api/restify/tags/1", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "tags-store-denied-by-allow-restify", "request": {"method": "POST", "path": "/api/restify/tags", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"name": "php"}}},
+    {"id": "posts-show-draft-denied-to-reader", "request": {"method": "GET", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "posts-index-drops-drafts-for-reader", "request": {"method": "GET", "path": "/api/restify/posts?perPage=3", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "posts-update-denied-to-non-author", "request": {"method": "PATCH", "path": "/api/restify/posts/1", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"votes": 1}}},
+    {"id": "posts-put-denied-to-non-author", "request": {"method": "PUT", "path": "/api/restify/posts/1", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"title": "Mine now"}}},
+    {"id": "posts-delete-featured-denied-to-author", "request": {"method": "DELETE", "path": "/api/restify/posts/4", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "posts-delete-denied-to-non-author", "request": {"method": "DELETE", "path": "/api/restify/posts/2", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "users-store-denied-by-store-policy", "request": {"method": "POST", "path": "/api/restify/users", "body": {"name": "Eve", "email": "eve@example.com"}}},
+    {"id": "comments-index-drops-flagged-for-author", "request": {"method": "GET", "path": "/api/restify/comments", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "comments-show-flagged-denied-to-author", "request": {"method": "GET", "path": "/api/restify/comments/3", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "comments-show-flagged-allowed-for-admin", "request": {"method": "GET", "path": "/api/restify/comments/3"}},
+    {"id": "comments-update-denied-to-non-author", "request": {"method": "PATCH", "path": "/api/restify/comments/1", "headers": {"authorization": "Bearer 4|cleo-token"}, "body": {"body": "Edited"}}},
+    {"id": "users-delete-self-denied-to-admin", "request": {"method": "DELETE", "path": "/api/restify/users/1"}}
+  ]
+}

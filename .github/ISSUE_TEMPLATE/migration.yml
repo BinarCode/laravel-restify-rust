@@ -1,0 +1,50 @@
+name: Migration from Restify for PHP
+description: Moving a Restify for PHP application to Rust fails at a step of the migration guide.
+labels: ["area: import"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The steps are in restify/docs/migrating-from-php.md. Remove anything private from the output before you paste it.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Restify for PHP, `laravel-restify` (Rust, version or Git commit) and `laravel-rust`.
+      placeholder: "PHP 10.x, Rust 0.1.0, laravel-rust 0.1.6"
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: The step that fails
+      options:
+        - Export (php artisan restify:export)
+        - Import (restify:import)
+        - Build of the imported application
+        - Recording (php artisan restify:record)
+        - Replay of the recordings (parity test)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `restify:import --check`
+      description: Run `cargo run -- restify:import restify-manifest.json --check` and paste what it prints.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: The failing step's output
+      description: 'For a parity test, the lines that name each difference, such as `/body/data/0/attributes/title: PHP "A", Rust "B"`.'
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: The part of the PHP repository involved, if you can share it.

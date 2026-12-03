@@ -1,0 +1,149 @@
+{
+ "about": "Every request and response the page quotes in its tables and its list of examples. Each entry names the guide it comes from (paths relative to restify/). Text in backticks becomes code. Edit here, then run tools/build.py, which writes these into read.html. An answer written as {\"doc\": .., \"has\": \"..\"} is copied from the first fenced block of that guide that contains the text.",
+ "scenarios": [
+  {
+   "id": "list",
+   "title": "List posts",
+   "source": "docs/filtering.md, docs/reference.md (A page), docs/mcp.md (What a tool returns)",
+   "http": {
+    "ask": "GET /api/restify/posts?search=rust&sort=-votes\nAuthorization: Bearer <token>",
+    "answer": "200 { \"meta\": { \"current_page\": 1, .. }, \"links\": { .. }, \"data\": [ .. ] }"
+   },
+   "mcp": {
+    "ask": "posts-index  { \"search\": \"rust\", \"sort\": \"-votes\" }",
+    "answer": "{ \"isError\": false, \"structuredContent\": { \"meta\": { .. }, \"links\": { .. }, \"data\": [ .. ] } }"
+   }
+  },
+  {
+   "id": "no-token",
+   "title": "Ask without a token",
+   "source": "docs/authorization.md (Authenticating API tokens), docs/reference.md (Errors)",
+   "http": {
+    "ask": "GET /api/restify/posts",
+    "answer": "401 { \"message\": \"Unauthenticated.\" }"
+   },
+   "mcp": {
+    "ask": "POST /mcp/restify   (no Authorization header)",
+    "answer": "401. The middleware runs before every MCP request, so no tool runs."
+   }
+  },
+  {
+   "id": "missing",
+   "title": "Show a post that doesn't exist",
+   "source": "docs/authorization.md (Deciding who may do what), docs/reference.md (Errors), docs/mcp.md (When a call fails)",
+   "http": {
+    "ask": "GET /api/restify/posts/999",
+    "answer": "404 { \"message\": \"No query results for model [Post].\" }"
+   },
+   "mcp": {
+    "ask": "posts-show  { \"id\": \"999\" }",
+    "answer": "{ \"isError\": true, \"content\": [{ \"type\": \"text\", \"text\": \"An internal server error occurred.\" }] }"
+   }
+  },
+  {
+   "id": "forbidden",
+   "title": "Delete someone else's post",
+   "source": "docs/authorization.md (Using policies, What a refusal looks like)",
+   "http": {
+    "ask": "DELETE /api/restify/posts/1",
+    "answer": {
+     "doc": "docs/authorization.md",
+     "has": "{ \"message\": \"This action is unauthorized.\" }"
+    }
+   },
+   "mcp": {
+    "ask": "posts-delete  { \"id\": \"1\" }",
+    "answer": {
+     "doc": "docs/authorization.md",
+     "has": "\"text\": \"This action is unauthorized.\""
+    }
+   }
+  },
+  {
+   "id": "no-title",
+   "title": "Create a post without a title",
+   "source": "docs/writing.md (The create input), docs/bulk.md (Errors), docs/mcp.md (When a call fails)",
+   "http": {
+    "ask": "POST /api/restify/posts   { \"body\": \"Text\" }",
+    "answer": "422 { \"message\": \"The title field is required.\", \"errors\": { \"title\": [\"The title field is required.\"] } }"
+   },
+   "mcp": {
+    "ask": "posts-store  { \"body\": \"Text\" }",
+    "answer": "{ \"isError\": true, \"content\": [{ \"type\": \"text\", \"text\": \"The title field is required.\" }] }"
+   }
+  },
+  {
+   "id": "unlisted-column",
+   "title": "Filter by a column the repository doesn't mark",
+   "source": "docs/filtering.md (Columns a repository doesn't list), docs/mcp.md (The tools), src/query/schema.rs",
+   "note": "The column never reaches the query. Restify for PHP does the same, so a client may send extra parameters, such as a cache-buster.",
+   "http": {
+    "ask": "GET /api/restify/posts?internal_notes=secret",
+    "answer": "200 { \"meta\": { .. }, \"links\": { .. }, \"data\": [ .. ] }   the whole list, as if the parameter weren't there"
+   },
+   "mcp": {
+    "ask": "tools/list",
+    "answer": "posts-index takes search, sort, page, perPage and the columns marked matchable. internal_notes is not among them."
+   }
+  },
+  {
+   "id": "undeclared-field",
+   "title": "Send a field the input doesn't declare",
+   "source": "docs/writing.md (Introduction; Describing fields for AI agents), docs/bulk.md (Errors)",
+   "http": {
+    "ask": "POST /api/restify/posts   { \"title\": \"Hello\", \"is_admin\": true }",
+    "answer": "201 { \"data\": { \"id\": \"..\", \"type\": \"posts\", \"attributes\": { \"title\": \"Hello\", .. } } }",
+    "note": "The endpoint ignores is_admin: it changes nothing unless Store has an is_admin field."
+   },
+   "mcp": {
+    "ask": "posts-store  { \"title\": \"Hello\", \"is_admin\": true }",
+    "answer": "{ \"isError\": true, \"content\": [{ \"type\": \"text\", \"text\": \"..\" }] }",
+    "note": "The tool's schema refuses fields the struct doesn't declare, so an agent that invents a field gets an error it can read, not a silent success."
+   }
+  }
+ ],
+ "endpoints": {
+  "source": "README.md (That application serves)",
+  "rows": [
+   [
+    "`GET /api/restify/posts`",
+    "Lists a page: `?search=`, `?votes=10`, `?-votes=10`, `?sort=-votes`, `?page=`, `?perPage=`"
+   ],
+   [
+    "`GET /api/restify/posts/{id}`",
+    "Shows one"
+   ],
+   [
+    "`POST /api/restify/posts`",
+    "Creates one"
+   ],
+   [
+    "`PUT` or `PATCH /api/restify/posts/{id}`",
+    "Changes one"
+   ],
+   [
+    "`DELETE /api/restify/posts/{id}`",
+    "Deletes one"
+   ],
+   [
+    "`POST /mcp/restify`",
+    "An MCP server with `posts-index`, `posts-show`, `posts-store`, `posts-update` and `posts-delete` tools"
+   ]
+  ]
+ },
+ "custom": {
+  "source": "docs/actions.md (Introduction, The MCP tools)",
+  "rows": [
+   [
+    "Action on one post",
+    "`POST /api/restify/posts/{id}/actions/publish`",
+    "`posts-action-publish`"
+   ],
+   [
+    "Getter on all posts",
+    "`GET /api/restify/posts/getters/stats`",
+    "`posts-getter-stats`"
+   ]
+  ]
+ }
+}

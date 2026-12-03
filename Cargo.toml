@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = ["restify", "restify-macros", "example", "bench"]
+
+[workspace.package]
+# The two published crates share one version: bump it here, and in the `laravel-restify-macros`
+# line below, together.
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+repository = "https://github.com/BinarCode/laravel-restify-rust"
+
+[workspace.dependencies]
+# Exact, because the derive and the crate are released together and only work as a pair.
+laravel-restify-macros = { path = "restify-macros", version = "=0.1.0" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

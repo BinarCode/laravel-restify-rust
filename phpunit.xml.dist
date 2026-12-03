@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php"
+  backupGlobals="false"
+  backupStaticProperties="false"
+  cacheDirectory=".phpunit.cache"
+  colors="true"
+  processIsolation="false"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+>
+  <testsuites>
+    <testsuite name="Test Suite">
+      <directory>php/tests</directory>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory>php/src</directory>
+    </include>
+  </source>
+  <php>
+    <env name="APP_KEY" value="base64:la8jDWcqBHfGO6PR+OA9FAZqdi0XQKuhnzqc5tUATZs="/>
+  </php>
+</phpunit>

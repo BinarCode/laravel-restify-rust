@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP · Restify for Laravel for Rust</title>
+<meta name="description" content="The tools AI agents get, and how to connect an agent.">
+<link rel="canonical" href="https://restify-rust.example/docs/mcp.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="mcp.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ MCP</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html" aria-current="page">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Agents and tooling</b></p>
+      <h1>MCP</h1>
+      <p class="lede">the tools AI agents get, and how to connect an agent.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#letting-agents-use-a-repository">Letting agents use a repository</a></li>
+        <li><a href="#choosing-a-mode">Choosing a mode</a></li>
+        <li><a href="#read-only-mode">Read-only mode</a></li>
+        <li><a href="#the-tools-in-direct-mode">The tools in direct mode</a></li>
+        <li><a href="#the-tools-in-wrapper-mode">The tools in wrapper mode</a></li>
+        <li><a href="#searching-every-repository">Searching every repository</a></li>
+        <li><a href="#what-a-tool-returns">What a tool returns</a></li>
+        <li><a href="#when-a-call-fails">When a call fails</a></li>
+        <li><a href="#behaviour-kept-from-restify-for-php">Behaviour kept from Restify for PHP</a></li>
+        <li><a href="#connecting-an-agent">Connecting an agent</a></li>
+        <li><a href="#writing-for-agents">Writing for agents</a></li>
+        <li><a href="#the-protocol">The protocol</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Restify serves a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server at <code class="whole">POST /mcp/restify</code>. AI agents use it to list, read, create, change and delete your records, and to run your <a href="actions.html">actions and getters</a>.</p>
+<p>It answers as Restify for PHP's MCP server does: the same tool names, arguments, hints and results. An MCP client set up for a PHP Restify application keeps working against a Rust one.</p>
+<p>A tool runs the same code as the matching endpoint. <code class="whole">authorize</code>, <code class="whole">query</code>, the validation rules and the fields apply to agents exactly as they do to other clients.</p>
+<p>Middleware apply too, but differently. The server's route is behind the provider's middleware, so <code class="whole">Restify::authenticate</code> and <code class="whole">Restify::middleware</code> run on every MCP request. A repository's own <code class="whole">middleware()</code> runs before each of its tools, as a check: it may refuse the tool or change the request, but code it runs after <code class="whole">next.run(request)</code> doesn't run there. The <code class="whole">global-search</code> tool runs the middleware of each repository it searches, and one refusal refuses the whole search. See <a href="repositories.html#where-the-middleware-run">Where the middleware run</a>.</p>
+<p>Nothing is served until you allow it. A repository opts in with <code class="whole">const MCP</code>.</p>
+<p>The server is the crate's <code class="whole">mcp</code> feature, on by default. An application that serves no agents may turn it off to leave out its code and the <code class="whole">rmcp</code> crate: see <a href="installation.html#choosing-features">Choosing features</a>.</p>
+<h2 id="letting-agents-use-a-repository">Letting agents use a repository <a class="anchor" href="#letting-agents-use-a-repository" aria-label="Link to Letting agents use a repository">#</a></h2>
+<p>Set <code class="whole">const MCP</code> on the repository. <code class="whole">McpTools::INDEX</code> allows the list only, which is what PHP's <code class="whole">HasMcpTools</code> trait allows by default. <code class="whole">McpTools::ALL</code> allows everything:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-c">/// Agents may do everything with posts that the endpoints allow.</span>
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::ALL);
+}</code></pre>
+<p>To allow some operations, turn them on with <code class="whole">McpTools::INDEX</code> and the method named after each operation:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> Repository <span class="t-k">for</span> CommentRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-c">/// Agents may list comments and read one.</span>
+    <span class="t-k">const</span> MCP: Option&lt;McpTools&gt; = Some(McpTools::INDEX.show(true));
+}</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Allows</th><th scope="col">PHP method</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">index</code></td><td>The list</td><td><code class="whole">mcpAllowsIndex</code></td></tr>
+<tr><td><code class="whole">show</code></td><td>One record</td><td><code class="whole">mcpAllowsShow</code></td></tr>
+<tr><td><code class="whole">store</code></td><td>Creating</td><td><code class="whole">mcpAllowsStore</code></td></tr>
+<tr><td><code class="whole">update</code></td><td>Changing</td><td><code class="whole">mcpAllowsUpdate</code></td></tr>
+<tr><td><code class="whole">delete</code></td><td>Deleting</td><td><code class="whole">mcpAllowsDelete</code></td></tr>
+<tr><td><code class="whole">actions</code></td><td>Each action</td><td><code class="whole">mcpAllowsActions</code></td></tr>
+<tr><td><code class="whole">getters</code></td><td>Each getter</td><td><code class="whole">mcpAllowsGetters</code></td></tr>
+</tbody>
+</table></div>
+<p>A repository without <code class="whole">const MCP</code> has no tools. Its relationships are also left out of what the tools of other repositories return.</p>
+<p>The repository you pass to <code class="whole">Restify::profile</code> also gets a profile tool, when it sets <code class="whole">const MCP</code>.</p>
+<p>To give agents fewer fields than other clients, use <code class="whole">hide_from_mcp</code> on a field, or return other fields for <code class="whole">View::McpIndex</code> and <code class="whole">View::McpShow</code> from <code class="whole">fields_for</code>. See <a href="fields.html">Fields</a>.</p>
+<h2 id="choosing-a-mode">Choosing a mode <a class="anchor" href="#choosing-a-mode" aria-label="Link to Choosing a mode">#</a></h2>
+<p>The server lists its tools in one of two ways, as PHP's <code class="whole">mcp.mode</code> does. Set <code class="whole">RESTIFY_MCP_MODE</code>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Mode</th><th scope="col"><code class="whole">tools/list</code> shows</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">wrapper</code>, the default</td><td><code class="whole">global-search</code>, and four tools that find and run every operation</td><td>Many repositories: the agent's tool list stays short</td></tr>
+<tr><td><code class="whole">direct</code></td><td><code class="whole">global-search</code>, and one tool per operation of each repository</td><td>Few repositories: the agent sees every operation at once</td></tr>
+</tbody>
+</table></div>
+<p>Both modes serve the same operations to the same users, and both run the same code.</p>
+<h2 id="read-only-mode">Read-only mode <a class="anchor" href="#read-only-mode" aria-label="Link to Read-only mode">#</a></h2>
+<p>Set <code class="whole">RESTIFY_MCP_READ_ONLY=true</code> to let agents read but never write, as PHP's <code class="whole">mcp.read_only</code> does. The tools that create, update or delete, and every action, are no longer served:</p>
+<ul>
+<li>In <code class="whole">direct</code> mode, they aren't listed, and calling one answers as an unknown tool.
+</li>
+<li>In <code class="whole">wrapper</code> mode, <code class="whole">discover-repositories</code> and <code class="whole">get-repository-operations</code> don't show them. <code class="whole">get-operation-details</code> answers <code class="whole">OPERATION_DETAILS_ERROR</code>, and <code class="whole">execute-operation</code> answers <code class="whole">AUTHORIZATION_ERROR</code>.
+</li></ul>
+<p>Getters still run: they only read.</p>
+<h2 id="the-tools-in-direct-mode">The tools in direct mode <a class="anchor" href="#the-tools-in-direct-mode" aria-label="Link to The tools in direct mode">#</a></h2>
+<p>For a repository named <code class="whole">posts</code>, after <a href="#searching-every-repository"><code class="whole">global-search</code></a>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">Does</th><th scope="col">Arguments</th><th scope="col">Hint</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">posts-index-tool</code></td><td>Lists a page</td><td><code class="whole">page</code>, <code class="whole">perPage</code>, <code class="whole">include</code>, <code class="whole">search</code>, <code class="whole">sort</code>, and each filter column</td><td><code class="whole">readOnlyHint</code></td></tr>
+<tr><td><code class="whole">posts-show-tool</code></td><td>Returns one</td><td><code class="whole">id</code>, <code class="whole">include</code></td><td><code class="whole">readOnlyHint</code></td></tr>
+<tr><td><code class="whole">posts-store-tool</code></td><td>Creates one</td><td>The fields of <code class="whole">Store</code>, <code class="whole">include</code></td><td>none</td></tr>
+<tr><td><code class="whole">posts-update-tool</code></td><td>Changes one</td><td><code class="whole">id</code>, the fields of <code class="whole">Update</code>, <code class="whole">include</code></td><td><code class="whole">idempotentHint</code></td></tr>
+<tr><td><code class="whole">posts-delete-tool</code></td><td>Deletes one</td><td><code class="whole">id</code></td><td><code class="whole">destructiveHint</code>, <code class="whole">idempotentHint</code></td></tr>
+<tr><td><code class="whole">posts-{key}-action-tool</code></td><td>Runs an <a href="actions.html">action</a></td><td><code class="whole">resources</code> for an action on the list, <code class="whole">id</code> for one on a single record, and the fields of its input</td><td><code class="whole">openWorldHint</code>, and <code class="whole">destructiveHint</code> set to the action's <code class="whole">DESTRUCTIVE</code></td></tr>
+<tr><td><code class="whole">posts-{key}-getter-tool</code></td><td>Runs a <a href="actions.html">getter</a></td><td><code class="whole">id</code> for a getter on a single record, and the fields of its input</td><td><code class="whole">readOnlyHint</code></td></tr>
+<tr><td><code class="whole">users-profile-tool</code></td><td>Returns the logged-in user's profile</td><td><code class="whole">include</code></td><td><code class="whole">readOnlyHint</code></td></tr>
+</tbody>
+</table></div>
+<p>An action's tool says whether it destroys data: <code class="whole">destructiveHint</code> is <code class="whole">true</code> when the action sets <code>const DESTRUCTIVE: bool = true</code>, and <code class="whole">false</code> otherwise. Restify for PHP leaves the hint out, and the protocol reads a missing <code class="whole">destructiveHint</code> as <code class="whole">true</code>, so to an agent every PHP action looks destructive. This is a deliberate difference. The wrapper tools show the same hints under <code class="whole">annotations</code>.</p>
+<p>Each tool's title is the repository's name and the operation, such as <code class="whole">Posts Index</code>. An action or getter's title is its name. The profile tool's title is <code class="whole">Profile Tool</code>.</p>
+<p>The list arguments mean what the query string parameters mean in <a href="filtering.html">Filtering</a>. <code class="whole">include</code> names relationships, as <code class="whole">?related=</code> does in <a href="relationships.html">Relationships</a>. A repository that declares no sortable field may still be sorted by its key, such as <code class="whole">sort=posts.id</code>. The schemas of the store and update tools come from <code class="whole">#[derive(Schema)]</code> on the input structs, as <a href="writing.html">Writing</a> describes.</p>
+<p>An action or getter whose <code class="whole">can_see</code> refuses the user isn't listed for that user, and calling it answers as an unknown tool.</p>
+<p>To see the tools an application serves, run <code>laravel restify:list --json</code>.</p>
+<h2 id="the-tools-in-wrapper-mode">The tools in wrapper mode <a class="anchor" href="#the-tools-in-wrapper-mode" aria-label="Link to The tools in wrapper mode">#</a></h2>
+<p>After <a href="#searching-every-repository"><code class="whole">global-search</code></a>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">Does</th><th scope="col">Arguments</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">discover-repositories</code></td><td>Lists the repositories the user may use, with their operations</td><td><code class="whole">search</code>, optional</td></tr>
+<tr><td><code class="whole">get-repository-operations</code></td><td>Lists one repository's operations, actions and getters</td><td><code class="whole">repository</code></td></tr>
+<tr><td><code class="whole">get-operation-details</code></td><td>Returns one operation's arguments as a JSON Schema, with examples</td><td><code class="whole">repository</code>, <code class="whole">operation_type</code>, and <code class="whole">operation_name</code> for an action or getter</td></tr>
+<tr><td><code class="whole">execute-operation</code></td><td>Runs one operation</td><td><code class="whole">repository</code>, <code class="whole">operation_type</code>, <code class="whole">operation_name</code> for an action or getter, and <code class="whole">parameters</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">operation_type</code> is one of <code class="whole">index</code>, <code class="whole">show</code>, <code class="whole">store</code>, <code class="whole">update</code>, <code class="whole">delete</code>, <code class="whole">profile</code>, <code class="whole">action</code> and <code class="whole">getter</code>. <code class="whole">operation_name</code> is the action or getter's key, such as <code class="whole">publish-posts-action</code>. <code class="whole">parameters</code> holds the arguments that the matching direct-mode tool takes.</p>
+<p>For example, an agent lists posts with:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"repository"</span>: <span class="t-s">"posts"</span>,
+    <span class="t-p">"operation_type"</span>: <span class="t-s">"index"</span>,
+    <span class="t-p">"parameters"</span>: { <span class="t-p">"perPage"</span>: 5, <span class="t-p">"sort"</span>: <span class="t-s">"-votes"</span> }
+}</code></pre>
+<h2 id="searching-every-repository">Searching every repository <a class="anchor" href="#searching-every-repository" aria-label="Link to Searching every repository">#</a></h2>
+<p>Both modes list <code class="whole">global-search</code> first, as PHP does. It runs the same search as <code class="whole">GET /api/restify/search</code>, described in <a href="filtering.html#global-search">Global search</a>, with the agent's <code class="whole">search</code> argument:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"search"</span>: <span class="t-s">"rust"</span> }</code></pre>
+<p>It answers with the results, how many there are, and the repositories it searched. Shortened, from the example app:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"results"</span>: [
+        { <span class="t-p">"repositoryName"</span>: <span class="t-s">"posts"</span>, <span class="t-p">"repositoryTitle"</span>: <span class="t-s">"Posts"</span>, <span class="t-p">"title"</span>: <span class="t-s">"Rust ownership explained"</span>,
+          <span class="t-p">"subTitle"</span>: <span class="t-s">"20 votes"</span>, <span class="t-p">"repositoryId"</span>: 4, <span class="t-p">"link"</span>: <span class="t-s">"/api/restify/posts/4"</span> }
+    ],
+    <span class="t-p">"total"</span>: 1,
+    <span class="t-p">"searched_repositories"</span>: [{ <span class="t-p">"name"</span>: <span class="t-s">"posts"</span>, <span class="t-p">"title"</span>: <span class="t-s">"Posts"</span> }]
+}</code></pre>
+<p>The tool doesn't need <code class="whole">const MCP</code>. It searches exactly the repositories that <code>Restify::global_search::&lt;R&gt;()</code> added, which also answer <code class="whole">/search</code>. So the tool is always listed, but it finds nothing until a repository is added. This differs from PHP, where every repository is searched unless it opts out. The <code class="whole">limit</code> argument is accepted and ignored, as in PHP: each repository returns at most its <code class="whole">GlobalSearch::RESULTS</code>. The tool reads, so read-only mode keeps it.</p>
+<h2 id="what-a-tool-returns">What a tool returns <a class="anchor" href="#what-a-tool-returns" aria-label="Link to What a tool returns">#</a></h2>
+<p>A successful call returns JSON twice: as <code class="whole">structuredContent</code>, and as the text of its one content block. <code class="whole">global-search</code> is the one exception: as in PHP, it returns the JSON only as text.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Operation</th><th scope="col">Returns</th></tr></thead>
+<tbody>
+<tr><td>List</td><td>The same document as the endpoint, with <code class="whole">data</code>, <code class="whole">meta</code> and <code class="whole">links</code></td></tr>
+<tr><td>Show</td><td>The resource itself: <code class="whole">id</code>, <code class="whole">type</code>, <code class="whole">attributes</code>, <code class="whole">relationships</code> and <code class="whole">meta</code>, without the <code class="whole">data</code> key</td></tr>
+<tr><td>Create, update</td><td><code class="whole">{ "data": { ... } }</code>, with only the attributes the input may write, and the relationships <code class="whole">include</code> names</td></tr>
+<tr><td>Delete</td><td><code>{ "id": "1", "deleted": true }</code>, with the <code class="whole">id</code> as the agent sent it</td></tr>
+<tr><td>Action</td><td><code>{ "success": true, "action": "publish-posts-action", "result": { ... } }</code>, where <code class="whole">result</code> is what <code class="whole">handle</code> answered</td></tr>
+<tr><td>Getter</td><td><code>{ "success": true, "getter": "stats", "result": { ... } }</code></td></tr>
+<tr><td>Profile</td><td>The users list, as the list tool returns it</td></tr>
+</tbody>
+</table></div>
+<p>An action whose <code class="whole">can_run</code> refuses the user is not a failed call. It returns <code>{ "error": "...", "action": "publish-posts-action" }</code> with <code class="whole">isError: false</code>.</p>
+<p>The wrapper tools return what the matching direct-mode tool returns. <code class="whole">discover-repositories</code>, <code class="whole">get-repository-operations</code> and <code class="whole">get-operation-details</code> return JSON that lists what they found and a <code class="whole">next_steps</code> list for the agent.</p>
+<h2 id="when-a-call-fails">When a call fails <a class="anchor" href="#when-a-call-fails" aria-label="Link to When a call fails">#</a></h2>
+<p>A failed call is a result with <code class="whole">isError: true</code> and one text block, so the agent can read the reason and correct itself.</p>
+<p>In direct mode, the text is what Laravel's MCP server says for the error:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Error</th><th scope="col">Text</th></tr></thead>
+<tbody>
+<tr><td>Invalid input</td><td>Every validation message, joined with spaces, such as <code>A post needs a title. The votes field must be at least 0.</code></td></tr>
+<tr><td>Refused by <code class="whole">authorize</code> or a policy</td><td><code>This action is unauthorized.</code></td></tr>
+<tr><td>No logged-in user</td><td><code class="whole">Unauthenticated.</code></td></tr>
+<tr><td>Anything else, a missing record included</td><td><code>An internal server error occurred.</code> The details are in the application's log</td></tr>
+</tbody>
+</table></div>
+<p>In wrapper mode, the text is a JSON object with an <code class="whole">error</code> message and a <code class="whole">code</code>. A validation error also has <code class="whole">errors</code>, the messages of each field:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"error"</span>: <span class="t-s">"Validation failed"</span>,
+    <span class="t-p">"code"</span>: <span class="t-s">"VALIDATION_ERROR"</span>,
+    <span class="t-p">"errors"</span>: { <span class="t-p">"title"</span>: [<span class="t-s">"A post needs a title."</span>] }
+}</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Code</th><th scope="col">Means</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">MISSING_PARAMETER</code></td><td><code class="whole">repository</code>, <code class="whole">operation_type</code> or <code class="whole">operation_name</code> is missing</td></tr>
+<tr><td><code class="whole">INVALID_REPOSITORY</code></td><td>The repository doesn't exist, doesn't set <code class="whole">const MCP</code>, or the user may use none of its operations</td></tr>
+<tr><td><code class="whole">INVALID_OPERATION</code></td><td>The repository doesn't serve that operation to this user, or <code class="whole">operation_type</code> is unknown. An unknown type, action or getter is answered with the names that are valid</td></tr>
+<tr><td><code class="whole">INVALID_PARAMETERS</code></td><td><code class="whole">parameters</code> isn't an object</td></tr>
+<tr><td><code class="whole">VALIDATION_ERROR</code></td><td>The input is invalid</td></tr>
+<tr><td><code class="whole">AUTHORIZATION_ERROR</code></td><td>The user may not run the operation, or read-only mode refuses it</td></tr>
+<tr><td><code class="whole">NOT_FOUND</code></td><td>The record doesn't exist</td></tr>
+<tr><td><code class="whole">EXECUTION_ERROR</code></td><td>Anything else. The details are in the application's log</td></tr>
+<tr><td><code class="whole">OPERATION_DETAILS_ERROR</code></td><td><code class="whole">get-operation-details</code> failed, or read-only mode refuses the operation</td></tr>
+</tbody>
+</table></div>
+<p>For example, <code class="whole">operation_type: "export"</code> answers <code>Unknown operation_type "export". Valid operation types: index, show, ...</code>, and an action the user may not run answers <code>Unknown action "archive-posts-action" on "posts". Valid action names: publish-posts-action, export-posts-action.</code>, in the same words as Restify for PHP.</p>
+<h2 id="behaviour-kept-from-restify-for-php">Behaviour kept from Restify for PHP <a class="anchor" href="#behaviour-kept-from-restify-for-php" aria-label="Link to Behaviour kept from Restify for PHP">#</a></h2>
+<p>Agents written for PHP Restify rely on these, so the crate keeps them:</p>
+<ul>
+<li><strong>An action on the list reads its records from <code class="whole">repositories</code>.</strong> Its schema asks for <code class="whole">resources</code>, but the tool ignores that argument. Without <code class="whole">repositories</code>, the action runs on no record. <code class="whole">repositories</code> may be a list of ids or a JSON text of one, such as <code class="whole">"[1, 2]"</code>.
+</li>
+<li><strong>The profile tool returns the users list</strong>, not only the logged-in user. It runs the list with the user's id as an argument that the list doesn't read. It passes the agent's other arguments on to the list too. It exists whenever the profile's repository sets <code class="whole">const MCP</code>, even when <code class="whole">McpTools.index</code> is <code class="whole">false</code>. It asks <code class="whole">Action::Index</code> and shows what the list would show this user. So it reveals nothing the users list doesn't, but an agent may see every user. Safe setup: narrow the users in <code class="whole">UserRepository::query</code> for <code class="whole">Action::Index</code>, such as to the user alone for users who aren't admins. Or don't give the user repository <code class="whole">const MCP</code>.
+</li>
+<li><strong><code class="whole">global-search</code> searches every repository added with <code class="whole">Restify::global_search</code></strong>, including those without <code class="whole">const MCP</code>, and its description names their searchable columns. Safe setup: add a repository to the global search only if agents may read its rows. Rows are still filtered by <code class="whole">AllowRestify</code>, <code class="whole">query</code> and <code class="whole">Show</code> for each request.
+</li>
+<li><strong>In <code class="whole">direct</code> mode, <code class="whole">tools/list</code> lists every repository's tools</strong>, including those whose <code class="whole">Action::AllowRestify</code> refuses the user. A listed tool only shows names and input schemas. Calling it still asks <code class="whole">AllowRestify</code> and refuses. Safe setup: keep a repository that some users may never use out of the MCP server (no <code class="whole">const MCP</code>), or use <code class="whole">wrapper</code> mode, whose <code class="whole">discover-repositories</code> leaves those repositories out.
+</li>
+<li><strong>The update tool changes a record as <code class="whole">PUT</code> does.</strong> Its schema marks the fields that a full update needs as required, and leaving one out is a validation error.
+</li>
+<li><strong>A missing record is an internal error in direct mode</strong>, not a "not found" error.
+</li>
+<li><strong>The input ignores arguments it doesn't declare</strong>, as the endpoints do.
+</li></ul>
+<h2 id="connecting-an-agent">Connecting an agent <a class="anchor" href="#connecting-an-agent" aria-label="Link to Connecting an agent">#</a></h2>
+<p>The server speaks Streamable HTTP. Point an MCP client at the application's URL and send the API token as a bearer token. For Claude Code:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">claude</span> mcp add <span class="t-c">--transport</span> http shop https://example.com/mcp/restify <span class="t-c">--header</span> <span class="t-s">"Authorization: Bearer &lt;token&gt;"</span></code></pre>
+<p>Change the path with <code>Restify::new().mcp("/mcp/shop")</code>, and turn the server off with <code class="whole">.without_mcp()</code>.</p>
+<h2 id="writing-for-agents">Writing for agents <a class="anchor" href="#writing-for-agents" aria-label="Link to Writing for agents">#</a></h2>
+<p>An agent knows only what the tools tell it. Three habits make a repository easy for an agent to use correctly:</p>
+<ul>
+<li><strong>Document every input field</strong> with a doc comment. It becomes the field's description.
+</li>
+<li><strong>Put rules in <code class="whole">#[validate(..)]</code></strong>, not in a hook. A rule the schema shows is one the agent follows the first time, and a validation error names the field to fix.
+</li>
+<li><strong>Mark the fields an agent will want</strong> <code class="whole">searchable</code>, <code class="whole">matchable</code> and <code class="whole">sortable</code>. An agent can't filter by a column the repository doesn't mark.
+</li></ul>
+<h2 id="the-protocol">The protocol <a class="anchor" href="#the-protocol" aria-label="Link to The protocol">#</a></h2>
+<p>The server is built on <a href="https://crates.io/crates/rmcp"><code class="whole">rmcp</code></a>, the official Rust SDK for MCP. It speaks Streamable HTTP and follows what that SDK implements.</p>
+<ul>
+<li>Its name in <code class="whole">initialize</code> is <code class="whole">Laravel Restify</code>, with PHP's instructions. Its version is the crate's.
+</li>
+<li>It answers <code class="whole">server/discover</code>, <code class="whole">initialize</code>, <code class="whole">ping</code>, <code class="whole">tools/list</code> and <code class="whole">tools/call</code>. It has no prompts or resources.
+</li>
+<li>It speaks every protocol version from <code class="whole">2024-11-05</code> to the current <code class="whole">2026-07-28</code>. A <code class="whole">2026-07-28</code> client names the version in each request. An older client agrees on it with <code class="whole">initialize</code>, which answers with the client's version when the server knows it, and <code class="whole">2025-11-25</code> otherwise.
+</li>
+<li>Each request is independent: there are no sessions, and each answer is one JSON object. The server sends no requests of its own.
+</li>
+<li>A client must accept both <code class="whole">application/json</code> and <code class="whole">text/event-stream</code> (<code class="whole">406</code> otherwise) and send <code>Content-Type: application/json</code> (<code class="whole">415</code> otherwise).
+</li>
+<li>A <code class="whole">2026-07-28</code> request must repeat its version, method and tool name in the <code class="whole">MCP-Protocol-Version</code>, <code class="whole">Mcp-Method</code> and <code class="whole">Mcp-Name</code> headers. A header that doesn't match the body is refused with <code class="whole">400</code> and error <code class="whole">-32020</code>.
+</li>
+<li>A request whose <code class="whole">Origin</code> header names another site is refused with <code class="whole">403</code>. This protects a server on a developer's machine from a web page in their browser.
+</li>
+<li>An unknown tool, or one the user may not use, answers JSON-RPC error <code class="whole">-32602</code> with the message <code class="whole">Tool [name] not found.</code>, with HTTP status <code class="whole">200</code>. PHP sends the same error with status <code class="whole">400</code>. An unknown method answers <code class="whole">-32601</code>, with HTTP status <code class="whole">404</code> for a <code class="whole">2026-07-28</code> request.
+</li></ul>
+<p>Laravel is adding MCP servers to the framework itself. When that ships, Restify will register its tools with it and this server will go away. The tools, their names and their results will stay the same.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="production.html" rel="prev"><small>Previous</small><b>Before you go to production</b></a>
+      <a class="next" href="openapi.html" rel="next"><small>Next</small><b>OpenAPI</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

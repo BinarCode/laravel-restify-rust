@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk operations · Restify for Laravel for Rust</title>
+<meta name="description" content="Creating, updating and deleting many models in one request, all or nothing.">
+<link rel="canonical" href="https://restify-rust.example/docs/bulk.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="bulk.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Bulk operations</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html" aria-current="page">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Bulk Operations</h1>
+      <p class="lede">creating, updating and deleting many models in one request, all or nothing.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#allowing-bulk-requests">Allowing bulk requests</a></li>
+        <li><a href="#creating-many-models">Creating many models</a></li>
+        <li><a href="#updating-many-models">Updating many models</a></li>
+        <li><a href="#deleting-many-models">Deleting many models</a></li>
+        <li><a href="#all-or-nothing">All or nothing</a></li>
+        <li><a href="#errors">Errors</a></li>
+        <li><a href="#agents">Agents</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A bulk request creates, updates or deletes many models of one repository at once. Restify runs each item through the same code as the single request: the input's validation and the repository's hooks. The request must be allowed the bulk actions, which are separate from the single ones. All the items run in one database transaction, so if one item fails, none of them is saved.</p>
+<p>The bulk endpoints answer exactly as Restify for PHP's do, so a client written for PHP keeps working. Their answers are therefore simpler than the single endpoints': raw models, an empty object, an empty array.</p>
+<h2 id="allowing-bulk-requests">Allowing bulk requests <a class="anchor" href="#allowing-bulk-requests" aria-label="Link to Allowing bulk requests">#</a></h2>
+<p>Every repository has the bulk endpoints and tools, and refuses them until its <code class="whole">authorize</code> allows the bulk actions. They are separate from the single ones, so a repository may let a user change one post and not fifty:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Action</th><th scope="col">Asked</th><th scope="col"><code class="whole">model</code> is</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Action::StoreBulk</code></td><td>Once for the request</td><td><code class="whole">None</code></td></tr>
+<tr><td><code class="whole">Action::UpdateBulk</code></td><td>For each item, after every model is found and before any is changed</td><td>The model, before the change</td></tr>
+<tr><td><code class="whole">Action::DeleteBulk</code></td><td>For each item, after every model is found and before any is deleted</td><td>The model</td></tr>
+</tbody>
+</table></div>
+<p>The example app lets only an admin write posts in bulk:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">match</span> (action, post) {
+        (Action::AllowRestify | Action::Index | Action::Store, _) =&gt; Ok(()),
+        (Action::Show, Some(post)) =&gt; request.authorize(PostPolicy::show, post).<span class="t-k">await</span>,
+        (Action::Update, Some(post)) =&gt; request.authorize(PostPolicy::update, post).<span class="t-k">await</span>,
+        (Action::Delete, Some(post)) =&gt; request.authorize(PostPolicy::delete, post).<span class="t-k">await</span>,
+        (Action::StoreBulk | Action::UpdateBulk | Action::DeleteBulk, _) =&gt; {
+            request.authorize(PostPolicy::bulk, ()).<span class="t-k">await</span>
+        }
+        _ =&gt; Err(laravel::abort(403)),
+    }
+}</code></pre>
+<p>A request may hold at most <code class="whole">MAX_BULK</code> items, <code class="whole">100</code> by default. Restify for PHP has no limit; this one is a safety limit, so that one request can't hold a database transaction open for long. To change it, set it on the repository:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">const</span> MAX_BULK: usize = 20;</code></pre>
+<h2 id="creating-many-models">Creating many models <a class="anchor" href="#creating-many-models" aria-label="Link to Creating many models">#</a></h2>
+<p>Send a JSON array of <code class="whole">Store</code> inputs to <code>POST /api/restify/posts/bulk</code>:</p>
+<pre><code tabindex="0" class="language-json">[
+    { <span class="t-p">"title"</span>: <span class="t-s">"First"</span>, <span class="t-p">"votes"</span>: 1 },
+    { <span class="t-p">"title"</span>: <span class="t-s">"Second"</span>, <span class="t-p">"body"</span>: <span class="t-s">"Text"</span> }
+]</code></pre>
+<p>It answers <code class="whole">200</code> with every new model, in the order sent. As in Restify for PHP, each model is its own JSON, not a resource: no <code class="whole">type</code> and no <code class="whole">attributes</code>, the key as a number, and no field rules applied, so a hidden column such as <code class="whole">body</code> shows:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"data"</span>: [
+        { <span class="t-p">"id"</span>: 1, <span class="t-p">"title"</span>: <span class="t-s">"First"</span>, <span class="t-p">"votes"</span>: 1, <span class="t-p">"user_id"</span>: 1, <span class="t-p">"created_at"</span>: <span class="t-s">".."</span>, <span class="t-p">"updated_at"</span>: <span class="t-s">".."</span> },
+        { <span class="t-p">"id"</span>: 2, <span class="t-p">"title"</span>: <span class="t-s">"Second"</span>, <span class="t-p">"body"</span>: <span class="t-s">"Text"</span>, <span class="t-p">"user_id"</span>: 1, <span class="t-p">"created_at"</span>: <span class="t-s">".."</span>, <span class="t-p">"updated_at"</span>: <span class="t-s">".."</span> }
+    ]
+}</code></pre>
+<p>A column the item could have set but left out, such as <code class="whole">body</code> in the first item, isn't shown. Read the posts again with <code class="whole">GET</code> to see them as resources.</p>
+<p>Restify calls <code class="whole">authorize</code> once with <code class="whole">Action::StoreBulk</code> and validates every item. Then, for each item, it runs <code class="whole">creating</code>, saves it, and runs <code class="whole">stored</code>.</p>
+<h2 id="updating-many-models">Updating many models <a class="anchor" href="#updating-many-models" aria-label="Link to Updating many models">#</a></h2>
+<p>Send a JSON array to <code>POST /api/restify/posts/bulk/update</code>. Each item is the model's <code class="whole">id</code> and the <code class="whole">Update</code> fields to change:</p>
+<pre><code tabindex="0" class="language-json">[
+    { <span class="t-p">"id"</span>: 1, <span class="t-p">"title"</span>: <span class="t-s">"Laravel for Rust"</span>, <span class="t-p">"votes"</span>: 11 },
+    { <span class="t-p">"id"</span>: <span class="t-s">"2"</span>, <span class="t-p">"title"</span>: <span class="t-s">"Renamed"</span> }
+]</code></pre>
+<p>It answers <code class="whole">200</code> with an empty object, <code class="whole">{}</code>, as Restify for PHP does. An <code class="whole">id</code> may be a number or a string.</p>
+<p>A bulk update is a full update, like <code class="whole">PUT</code>: a field with a <code class="whole">required</code> rule, such as the post's <code class="whole">title</code>, must be in every item. Other fields an item leaves out keep their values.</p>
+<p>Restify validates every item, finds every model through <code class="whole">Repository::query</code>, and calls <code class="whole">authorize</code> with <code class="whole">Action::UpdateBulk</code> for each. Then, for each item, it runs <code class="whole">updating</code>, saves it, and runs <code class="whole">updated</code>.</p>
+<h2 id="deleting-many-models">Deleting many models <a class="anchor" href="#deleting-many-models" aria-label="Link to Deleting many models">#</a></h2>
+<p>Send a JSON array of ids to <code>DELETE /api/restify/posts/bulk/delete</code>:</p>
+<pre><code tabindex="0" class="language-json">[1, 2, 3]</code></pre>
+<p>It answers <code class="whole">200</code> with an empty array, <code class="whole">[]</code>, as Restify for PHP does. An id sent twice deletes its model once. Restify finds every model through <code class="whole">Repository::query</code> and calls <code class="whole">authorize</code> with <code class="whole">Action::DeleteBulk</code> for each. Then it deletes each one and runs <code class="whole">deleted</code>.</p>
+<h2 id="all-or-nothing">All or nothing <a class="anchor" href="#all-or-nothing" aria-label="Link to All or nothing">#</a></h2>
+<p>Restify checks the whole request before it writes anything: every item's input, every model, and every permission. Then it writes the items one after another, in the order sent, inside one database transaction (the framework's <code class="whole">db::transaction</code>). If a hook fails part way, the transaction rolls back every item before it. So a client never has to work out which items were saved.</p>
+<ul>
+<li>A <code class="whole">422</code> lists the errors of every item at once, so a client can fix them all and send the request again.
+</li>
+<li>Events and queued jobs the framework dispatches wait for the transaction to commit, so a rolled-back request sends nothing. See the framework's <code class="whole">database.md</code> guide, "Transactions".
+</li></ul>
+<h2 id="errors">Errors <a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+<p>A field error's key starts with the item's position in the array, starting at <code class="whole">0</code>. Here the second item has no title:</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"message"</span>: <span class="t-s">"A post needs a title."</span>,
+    <span class="t-p">"errors"</span>: { <span class="t-p">"1.title"</span>: [<span class="t-s">"A post needs a title."</span>] }
+}</code></pre>
+<p>The message is the field's own, as on the single endpoints. A message the rule writes itself names the item, such as "The 1.title field is required.".</p>
+<p>Restify for PHP leaves out a field's own messages in bulk, and answers "The 1.title field is required." here. That is a bug in PHP. The status and the error keys are the same.</p>
+<p>A refusal answers <code class="whole">403</code> and a missing model <code class="whole">404</code>, with the same message as the single endpoints.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">401</code></td><td>The middleware found no user</td></tr>
+<tr><td><code class="whole">403</code></td><td><code class="whole">authorize</code>, a policy, or the input's own check refused an item</td></tr>
+<tr><td><code class="whole">404</code></td><td>No model has an item's id, or <code class="whole">query</code> leaves it out</td></tr>
+<tr><td><code class="whole">422</code></td><td>An item is invalid, or an update item has no <code class="whole">id</code>; or the body isn't an array, is empty, or holds more than <code class="whole">MAX_BULK</code> items</td></tr>
+</tbody>
+</table></div>
+<p>A key the input doesn't declare, such as <code class="whole">user_id</code>, is ignored, as on the single endpoints and in Restify for PHP. A field's write gates apply to each item as they do to a single write: <code class="whole">can_store</code> in a bulk create, <code class="whole">can_update</code> in a bulk update, and <code class="whole">readonly_when</code> in both. A key a gate refuses is dropped from that item. See <a href="writing.html#fields-only-some-users-may-write">Fields only some users may write</a>.</p>
+<p>The errors about the array itself use the key <code class="whole">items</code>: <code>"items": ["Send at most 100 items at once. This request sent 150; split it into smaller requests."]</code>.</p>
+<h2 id="agents">Agents <a class="anchor" href="#agents" aria-label="Link to Agents">#</a></h2>
+<p>There are no bulk MCP tools, as in Restify for PHP. An agent creates, updates or deletes one record per call. See <a href="mcp.html">MCP</a>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="soft-deletes.html" rel="prev"><small>Previous</small><b>Soft deletes</b></a>
+      <a class="next" href="files.html" rel="next"><small>Next</small><b>Files and images</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

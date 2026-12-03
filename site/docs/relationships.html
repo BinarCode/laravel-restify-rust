@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relationships · Restify for Laravel for Rust</title>
+<meta name="description" content="Loading a model&#x27;s related models with ?related=.">
+<link rel="canonical" href="https://restify-rust.example/docs/relationships.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="relationships.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Relationships</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html" aria-current="page">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Relationships</h1>
+      <p class="lede">loading a model's related models with <code class="whole">?related=</code>.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#declaring-the-relationships-clients-may-load">Declaring the relationships clients may load</a></li>
+        <li><a href="#loading-relationships">Loading relationships</a></li>
+        <li><a href="#what-a-response-contains">What a response contains</a></li>
+        <li><a href="#the-order-of-a-list">The order of a list</a></li>
+        <li><a href="#nested-relationships">Nested relationships</a></li>
+        <li class="sub"><a href="#how-deep-and-how-many">How deep, and how many</a></li>
+        <li><a href="#picking-columns">Picking columns</a></li>
+        <li><a href="#limiting-lists-with-relatableperpage">Limiting lists with relatablePerPage</a></li>
+        <li><a href="#who-can-see-a-relationship">Who can see a relationship</a></li>
+        <li><a href="#raw-relationships-and-the-models-json">Raw relationships and the model's JSON</a></li>
+        <li><a href="#many-to-many-relationships-clients-can-change">Many-to-many relationships clients can change</a></li>
+        <li><a href="#attach-detach-and-sync">Attach, detach and sync</a></li>
+        <li><a href="#who-may-attach-detach-and-sync">Who may attach, detach and sync</a></li>
+        <li><a href="#nested-routes">Nested routes</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A post has an author and comments. With <code class="whole">?related=</code>, a client gets them in the same response as the post, instead of making one request per post:</p>
+<pre><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts?related=user,comments</code></pre>
+<p>Restify loads only the relationships the repository lists. It loads each one with one query for the whole page, as the framework's <code class="whole">with</code> does, so a list of 15 posts with their authors runs two queries, not sixteen.</p>
+<p>The request and the response are the same as Restify for PHP's, so a client of a PHP application keeps working.</p>
+<h2 id="declaring-the-relationships-clients-may-load">Declaring the relationships clients may load <a class="anchor" href="#declaring-the-relationships-clients-may-load" aria-label="Link to Declaring the relationships clients may load">#</a></h2>
+<p>First declare the relationships on the model, as the framework's <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/model-relationships.md">model relationships</a> guide shows:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[model]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Post {
+    <span class="t-k">pub</span> id: i64,
+    <span class="t-k">pub</span> user_id: i64,
+    <span class="t-k">pub</span> title: String,
+    <span class="t-c">// ...</span>
+
+    <span class="t-a">#[belongs_to]</span>
+    <span class="t-k">pub</span> user: BelongsTo&lt;User&gt;,
+    <span class="t-a">#[has_many]</span>
+    <span class="t-k">pub</span> comments: HasMany&lt;Comment&gt;,
+    <span class="t-a">#[belongs_to_many]</span>
+    <span class="t-k">pub</span> tags: BelongsToMany&lt;Tag, PostTag&gt;,
+}</code></pre>
+<p>Then list the ones clients may load in the repository's <code class="whole">related</code> method:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::{Related, Repository};
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Related::through::&lt;UserRepository&gt;(Post::user, |post| &amp;post.user),
+            Related::through::&lt;CommentRepository&gt;(Post::comments, |post| &amp;post.comments),
+            Related::raw(Post::tags),
+        ]
+    }
+}</code></pre>
+<p>There are two ways to show a relationship:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Declaration</th><th scope="col">Shows each related model as</th><th scope="col">Restify for PHP</th></tr></thead>
+<tbody>
+<tr><td><code>Related::through::&lt;UserRepository&gt;(Post::user, |post| &amp;post.user)</code></td><td>A resource of the related repository: its list fields, its policy, its own relationships</td><td><code>BelongsTo::make('user', UserRepository::class)</code>, <code class="whole">HasMany</code>, <code class="whole">HasOne</code>, <code class="whole">BelongsToMany</code></td></tr>
+<tr><td><code class="whole">Related::raw(Post::tags)</code></td><td>The related model's own JSON, as its <code class="whole">Serialize</code> writes it</td><td>A string in <code class="whole">related()</code>, such as <code class="whole">'tags'</code></td></tr>
+</tbody>
+</table></div>
+<p>Prefer <code class="whole">through</code>: it shows only what the related repository shows, to whom it shows it. <code class="whole">through</code> takes the relationship and a closure that returns the model's field for it, because the framework has no other way to read a loaded relationship. Every kind of relationship works with both, except <code class="whole">#[morph_to]</code>.</p>
+<p>A client names a relationship by its field's name: <code class="whole">user</code>, <code class="whole">comments</code>, <code class="whole">tags</code>. A repository without a <code class="whole">related</code> method lets clients load nothing.</p>
+<h2 id="loading-relationships">Loading relationships <a class="anchor" href="#loading-relationships" aria-label="Link to Loading relationships">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Loads</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/restify/posts?related=user</code></td><td>Each post's author</td></tr>
+<tr><td><code>GET /api/restify/posts?related=user,comments</code></td><td>Each post's author and comments</td></tr>
+<tr><td><code>GET /api/restify/posts/1?related=comments</code></td><td>One post's comments</td></tr>
+<tr><td><code>GET /api/restify/posts/1?include=comments</code></td><td>The same: <code class="whole">include</code> is another name for <code class="whole">related</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>When a request sends both <code class="whole">related</code> and <code class="whole">include</code>, only <code class="whole">related</code> is read.
+</li>
+<li>A name the repository doesn't list is ignored, as Restify for PHP ignores it. The request still answers <code class="whole">200</code>.
+</li>
+<li><code class="whole">?related=</code> works with every other list parameter, such as <code class="whole">?search=</code>, filters, <code class="whole">?sort=</code> and <code class="whole">?page=</code>. Create, update and delete don't take it.
+</li></ul>
+<p>The <code class="whole">posts-index-tool</code> and <code class="whole">posts-show-tool</code> MCP tools take the same thing as an <code class="whole">include</code> argument, as in Restify for PHP: a comma-separated string, such as <code class="whole">"user,comments"</code>. The argument's description lists the names the repository allows, so an agent knows what it may ask for. An MCP tool leaves out a relationship whose repository doesn't set <code class="whole">const MCP</code>. See <a href="mcp.html">MCP</a>.</p>
+<h2 id="what-a-response-contains">What a response contains <a class="anchor" href="#what-a-response-contains" aria-label="Link to What a response contains">#</a></h2>
+<p>Each loaded relationship goes under the resource's <code class="whole">relationships</code> key, named as the client asked for it. It is never in <code class="whole">attributes</code>.</p>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"data"</span>: {
+        <span class="t-p">"id"</span>: <span class="t-s">"1"</span>,
+        <span class="t-p">"type"</span>: <span class="t-s">"posts"</span>,
+        <span class="t-p">"attributes"</span>: { <span class="t-p">"user_id"</span>: 1, <span class="t-p">"title"</span>: <span class="t-s">"Laravel for Rust"</span>, <span class="t-p">"votes"</span>: 10 },
+        <span class="t-p">"relationships"</span>: {
+            <span class="t-p">"user"</span>: { <span class="t-p">"id"</span>: <span class="t-s">"1"</span>, <span class="t-p">"type"</span>: <span class="t-s">"users"</span>, <span class="t-p">"attributes"</span>: { <span class="t-p">"name"</span>: <span class="t-s">"Ada Admin"</span>, <span class="t-p">"is_admin"</span>: <span class="t-k">true</span> } },
+            <span class="t-p">"comments"</span>: [
+                { <span class="t-p">"id"</span>: <span class="t-s">"1"</span>, <span class="t-p">"type"</span>: <span class="t-s">"comments"</span>, <span class="t-p">"attributes"</span>: { <span class="t-p">"post_id"</span>: 1, <span class="t-p">"body"</span>: <span class="t-s">"Great read"</span> } }
+            ],
+            <span class="t-p">"tags"</span>: [
+                { <span class="t-p">"id"</span>: 1, <span class="t-p">"name"</span>: <span class="t-s">"rust"</span>, <span class="t-p">"created_at"</span>: <span class="t-s">"2026-01-01T09:00:00.000000Z"</span>, <span class="t-p">"pivot"</span>: { <span class="t-p">"post_id"</span>: 1, <span class="t-p">"tag_id"</span>: 1, <span class="t-p">"position"</span>: 2 } }
+            ]
+        }
+    }
+}</code></pre>
+<ul>
+<li>A <code class="whole">through</code> relationship shows each related model as a resource of the related repository: <code class="whole">id</code>, <code class="whole">type</code>, and the repository's <strong>list</strong> fields as <code class="whole">attributes</code>, even when the parent is shown on its own. A related resource has no <code class="whole">meta</code>.
+</li>
+<li>A <code class="whole">raw</code> relationship shows the related model's JSON. See <a href="#raw-relationships-and-the-models-json">Raw relationships and the model's JSON</a>.
+</li>
+<li>A belongs-to or has-one relationship is one object, or <code class="whole">null</code> when there is no related row.
+</li>
+<li>A has-many or belongs-to-many relationship is a list, empty when there are no related rows. See <a href="#the-order-of-a-list">The order of a list</a>.
+</li>
+<li>A resource has a <code class="whole">relationships</code> key only when the request loads at least one relationship.
+</li></ul>
+<h2 id="the-order-of-a-list">The order of a list <a class="anchor" href="#the-order-of-a-list" aria-label="Link to The order of a list">#</a></h2>
+<p>PHP loads a relationship without <code class="whole">ORDER BY</code>, so it shows the rows in whatever order the database reads them. On SQLite and MySQL that order follows the indexes. Restify sorts by the same columns, so every database, PostgreSQL included, shows what PHP shows:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Relationship</th><th scope="col">Order</th></tr></thead>
+<tbody>
+<tr><td>Has-many, has-one-of-many, through</td><td>The related models' keys</td></tr>
+<tr><td>Many-to-many, when the join table has an index that starts with the parent's column, such as <code>unique(['post_id', 'tag_id'])</code> for a post's tags</td><td>That index's other columns (<code class="whole">tag_id</code>), then the join table's key</td></tr>
+<tr><td>Many-to-many without such an index, such as a <code class="whole">label_task</code> with only an <code class="whole">id</code></td><td>The join table's key: the order the rows were attached in</td></tr>
+<tr><td>Many-to-many whose join table has neither</td><td>The related models' keys</td></tr>
+</tbody>
+</table></div>
+<p>The first request that loads a many-to-many reads its join table's indexes once, and keeps the answer until the application stops. If a migration changes those indexes, restart the application.</p>
+<h2 id="nested-relationships">Nested relationships <a class="anchor" href="#nested-relationships" aria-label="Link to Nested relationships">#</a></h2>
+<p>A dot loads the related repository's own relationships into each related model:</p>
+<pre><code tabindex="0" class="language-request"><span class="t-m">GET</span> /api/restify/posts/1?related=comments.user</code></pre>
+<p>Each comment then has its own <code class="whole">relationships</code> key with its author. The names after the dot are those the related repository lists: <code class="whole">comments.user</code> works because <code class="whole">CommentRepository::related</code> lists <code class="whole">user</code>. Nesting works only through <code class="whole">through</code>: on a <code class="whole">raw</code> relationship, such as <code class="whole">?related=post.user</code> on a comment, the part after the dot is ignored and the post is shown without its author.</p>
+<p>Restify for PHP differs on one point. On a <strong>list</strong>, such as <code>GET /comments?related=post.user</code>, PHP does load the author and puts it inside the raw post's JSON. Restify for Rust can't: the framework loads a relationship only through its typed method, such as <code class="whole">Post::user</code>, never from a name read in the URL. To get nested relationships, show the relationship with <code class="whole">through</code>.</p>
+<h3 id="how-deep-and-how-many">How deep, and how many <a class="anchor" href="#how-deep-and-how-many" aria-label="Link to How deep, and how many">#</a></h3>
+<p>A request may go at most 3 relationships deep, such as <code class="whole">posts.comments.user</code>, and name at most 20 relationships in all, counting each one inside another: <code class="whole">comments.user,tags</code> names three. A request that asks for more answers <code class="whole">422</code>, and the message names the limit:</p>
+<pre><code tabindex="0" class="language-json">{
+  <span class="t-p">"message"</span>: <span class="t-s">"`user.posts.user.posts` goes 4 relationships deep, and at most 3 are allowed. Ask for the deeper relationships in another request, starting from the related repository. The limit is `RESTIFY_RELATED_MAX_DEPTH`."</span>,
+  <span class="t-p">"errors"</span>: { <span class="t-p">"related"</span>: [<span class="t-s">"`user.posts.user.posts` goes 4 relationships deep, and at most 3 are allowed. ..."</span>] }
+}</code></pre>
+<p>The error names <code class="whole">include</code> when the client sent <code class="whole">include</code>. An MCP tool's <code class="whole">include</code> argument has the same limits.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Environment variable</th><th scope="col">Default</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">related_max_depth</code></td><td><code class="whole">RESTIFY_RELATED_MAX_DEPTH</code></td><td><code class="whole">3</code></td></tr>
+<tr><td><code class="whole">related_max_paths</code></td><td><code class="whole">RESTIFY_RELATED_MAX_PATHS</code></td><td><code class="whole">20</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">0</code> turns a limit off. Restify for PHP has no limits. Without them, two repositories that relate to each other, such as users and posts, let one request load the same rows again at every level, so the answer grows with each level. Every recorded PHP request stays within these limits. A name the repository doesn't list still counts toward the total, even though it is ignored.</p>
+<h2 id="picking-columns">Picking columns <a class="anchor" href="#picking-columns" aria-label="Link to Picking columns">#</a></h2>
+<p><code class="whole">?related=user[name]</code> shows only the related resource's <code class="whole">name</code>. Separate several columns with <code class="whole">|</code>: <code>?related=comments[body|user_id]</code>. Columns combine with nesting: <code>?include=posts[id|title].comments[body]</code>.</p>
+<ul>
+<li>A related resource shows the fields whose column the client picked, and only those its repository shows. <code class="whole">comments[body|user_id]</code> shows <code class="whole">body</code> alone when the comments repository has no <code class="whole">user_id</code> field.
+</li>
+<li>When one record is shown on its own, a related resource has no <code class="whole">id</code> unless the client picked the key column, such as <code class="whole">posts[id|title]</code>. A list keeps the <code class="whole">id</code>. Restify for PHP does the same, because it selects only the picked columns from the database in the first case.
+</li>
+<li>A <code class="whole">raw</code> relationship ignores the columns and shows the whole model.
+</li></ul>
+<h2 id="limiting-lists-with-relatableperpage">Limiting lists with relatablePerPage <a class="anchor" href="#limiting-lists-with-relatableperpage" aria-label="Link to Limiting lists with relatablePerPage">#</a></h2>
+<p><code class="whole">?relatablePerPage=5</code> loads at most 5 related models of each <code class="whole">through</code> relationship that holds a list, for each record. <code>?relatablePerPage[posts.comments]=5</code> limits one path only.</p>
+<ul>
+<li>When one record is shown on its own, a list relationship is always limited, by default to the related repository's <code class="whole">RELATABLE_PER_PAGE</code>, which is 15. A many-to-many relationship declared with <a href="#many-to-many-relationships-clients-can-change"><code class="whole">Related::many</code></a> is the exception. It uses the default of the repository that shows it, as Restify for PHP's <code class="whole">BelongsToMany</code> field does. <code class="whole">TeamRepository</code> sets <code class="whole">RELATABLE_PER_PAGE = 2</code>, so <code class="whole">GET /teams/1?related=users</code> shows two members.
+</li>
+<li>A list of records limits its relationships only when the request sends <code class="whole">relatablePerPage</code>, or the configuration sets <code class="whole">max_per_page</code>. Otherwise it loads every related model, as Restify for PHP does, and a recorded PHP answer depends on it. In production, set <code class="whole">RESTIFY_MAX_PER_PAGE</code>: it caps the page and turns this limit on for lists too. See <a href="production.html">Before you go to production</a>.
+</li>
+<li>A value that isn't a positive number falls back to <code class="whole">RELATABLE_PER_PAGE</code>, and <code class="whole">max_per_page</code> caps it.
+</li>
+<li>A <code class="whole">raw</code> relationship is never limited.
+</li></ul>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> Repository <span class="t-k">for</span> CommentRepository {
+    <span class="t-c">// ...</span>
+    <span class="t-k">const</span> RELATABLE_PER_PAGE: u64 = 10;
+}</code></pre>
+<p>To load fewer related models whatever the request says, such as only approved comments, declare a filtered relationship on the model, like <code>#[has_many(filter = Comment::approved.eq(true))]</code>, and list that one instead.</p>
+<h2 id="who-can-see-a-relationship">Who can see a relationship <a class="anchor" href="#who-can-see-a-relationship" aria-label="Link to Who can see a relationship">#</a></h2>
+<p>A <code class="whole">through</code> relationship asks the related repository, as Restify for PHP's relationship fields do:</p>
+<ul>
+<li>A request that the related repository's <code class="whole">Action::AllowRestify</code> refuses doesn't get the relationship at all: it is left out of <code class="whole">relationships</code>, as if not asked for.
+</li>
+<li>The related rows are only those the related repository's <code class="whole">Repository::query</code> lets the request reach, as on that repository's own endpoints. <code class="whole">query</code> gets <code class="whole">Action::Index</code> for a relationship that holds a list, and <code class="whole">Action::Show</code> for one that holds one model. A row that <code class="whole">query</code> hides is left out of a list, and a relationship that holds one model shows <code class="whole">null</code>. Restify for PHP doesn't apply the related repository's query here.
+</li>
+<li>A related model that the related repository refuses to show, with <code class="whole">Action::Show</code>, is left out of a list. For a relationship that holds one model, the whole request answers <code class="whole">403</code>.
+</li>
+<li>Each related resource shows the fields its repository shows to this request, so a field with <code class="whole">can_see(is_admin)</code> stays hidden from other users.
+</li>
+<li>The related rows go through the related repository's soft-delete scope. A model whose PHP version uses <code class="whole">SoftDeletes</code> should also filter its relationships, such as <code>#[has_many(filter = Post::deleted_at.is_null())]</code>, because Eloquent leaves trashed rows out of every relationship.
+</li></ul>
+<p>To let only some requests load a relationship, give it a gate. Other requests don't get it, as if they hadn't asked:</p>
+<pre><code tabindex="0" class="language-rust">Related::through::&lt;UserRepository&gt;(Post::user, |post| &amp;post.user).can_see(is_admin)</code></pre>
+<p>A <code class="whole">raw</code> relationship asks nobody: a client that may see the parent sees the related model's JSON.</p>
+<h2 id="raw-relationships-and-the-models-json">Raw relationships and the model's JSON <a class="anchor" href="#raw-relationships-and-the-models-json" aria-label="Link to Raw relationships and the model&#x27;s JSON">#</a></h2>
+<p><code class="whole">Related::raw</code> shows what the related model's <code class="whole">Serialize</code> writes, and nothing else decides it. So:</p>
+<ul>
+<li>Mark the fields no client may see <code class="whole">#[serde(skip)]</code> on the model, as Laravel's <code class="whole">$hidden</code> does.
+</li>
+<li>A many-to-many relationship adds a <code class="whole">pivot</code> to each model, as Laravel does: the join table's two key columns, such as <code class="whole">post_id</code> and <code class="whole">tag_id</code>, and the columns of the join row, which the framework would write under <code class="whole">join</code>.
+</li>
+<li>To write the same JSON as a PHP application, give the model's fields <code>#[serde(serialize_with = "..")]</code>. The example app's <code class="whole">models/php.rs</code> writes timestamps as Eloquent does (<code>2026-01-02T09:00:00.000000Z</code>, through <code class="whole">restify::Property::wire</code>), a <code class="whole">decimal:2</code> column as <code class="whole">"4.50"</code>, and an uncast boolean as <code class="whole">0</code> or <code class="whole">1</code>.
+</li></ul>
+<h2 id="many-to-many-relationships-clients-can-change">Many-to-many relationships clients can change <a class="anchor" href="#many-to-many-relationships-clients-can-change" aria-label="Link to Many-to-many relationships clients can change">#</a></h2>
+<p><code class="whole">Related::many</code> shows a many-to-many relationship the same way <code class="whole">through</code> does. It also lets clients add and remove related models, with the endpoints in the next section. It works with <code class="whole">#[belongs_to_many]</code>, <code class="whole">#[morph_to_many]</code> and <code class="whole">#[morphed_by_many]</code>. It is the Rust version of Restify for PHP's <code class="whole">BelongsToMany</code> and <code class="whole">MorphToMany</code> fields.</p>
+<p>For example, a team has members, and each member has a role. The role is stored in the join table <code class="whole">team_user</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[model]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Team {
+    <span class="t-k">pub</span> id: i64,
+    <span class="t-k">pub</span> name: String,
+    <span class="t-c">// ...</span>
+
+    <span class="t-a">#[belongs_to_many]</span>
+    <span class="t-k">pub</span> users: BelongsToMany&lt;User, TeamUser&gt;,
+    <span class="t-a">#[morph_to_many(Tagging::taggable)]</span>
+    <span class="t-k">pub</span> tags: MorphToMany&lt;Tag&gt;,
+}
+
+<span class="t-c">/// A row of `team_user`: the member's role on the team.</span>
+<span class="t-a">#[join_row]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> TeamUser {
+    <span class="t-c">/// `owner` or `member`. The column's default is `member`.</span>
+    <span class="t-a">#[default]</span>
+    <span class="t-k">pub</span> role: String,
+}</code></pre>
+<p>The repository lists both relationships with <code class="whole">Related::many</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::validation::Rule;
+<span class="t-k">use</span> restify::{Pivot, Related};
+
+<span class="t-k">fn</span> related() -&gt; Vec&lt;Related&lt;Team&gt;&gt; {
+    <span class="t-a">vec!</span>[
+        Related::many::&lt;UserRepository&gt;(Team::users, |team| &amp;team.users)
+            .pivot(Pivot::new(TeamUser::role).rules([Rule::required(), Rule::one_of([<span class="t-s">"owner"</span>, <span class="t-s">"member"</span>])])),
+        Related::many::&lt;TagRepository&gt;(Team::tags, |team| &amp;team.tags),
+    ]
+}</code></pre>
+<p><code class="whole">pivot</code> names a column of the join row. It does two things:</p>
+<ul>
+<li>Each related resource shows the column under <code class="whole">pivots</code>, such as <code>"pivots": { "role": "owner" }</code>.
+</li>
+<li>An attach reads the column from the request and checks it with its rules. With <code class="whole">Rule::required()</code>, every attach must send it.
+</li></ul>
+<p>Things to know:</p>
+<ul>
+<li>To show a pivot, the field's type must name the join row, such as <code>BelongsToMany&lt;User, TeamUser&gt;</code>. If it doesn't, the application refuses to start and says why.
+</li>
+<li>A sync never writes pivot columns. So a join column that has to be filled, like <code class="whole">role</code>, needs <code class="whole">#[default]</code> on the join row, and a default in the database.
+</li>
+<li><code class="whole">Related::many</code> on a relationship that isn't many-to-many doesn't compile. Use <code class="whole">through</code> for the others.
+</li></ul>
+<h2 id="attach-detach-and-sync">Attach, detach and sync <a class="anchor" href="#attach-detach-and-sync" aria-label="Link to Attach, detach and sync">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">What it does</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/restify/teams/1/attach/users</code> with <code>{"users": [2, 3], "role": "member"}</code></td><td>Adds users 2 and 3 to team 1, each with the role sent</td><td><code class="whole">201</code> with the new join rows</td></tr>
+<tr><td><code>POST /api/restify/teams/1/detach/users</code> with <code class="whole">{"users": [2]}</code></td><td>Removes user 2 from team 1</td><td><code class="whole">204</code> with no body</td></tr>
+<tr><td><code>POST /api/restify/teams/1/sync/users</code> with <code class="whole">{"users": [1, 3]}</code></td><td>Makes users 1 and 3 the only members</td><td><code class="whole">200</code> with <code class="whole">[]</code></td></tr>
+</tbody>
+</table></div>
+<p>The URL ends with the relationship's name, and the body sends the keys under that same name. One key on its own works too, such as <code class="whole">{"users": 3}</code>. A key may be a number or a string.</p>
+<p>An attach answers with each new join row, as Restify for PHP does:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"data"</span>: [ { <span class="t-p">"team_id"</span>: 2, <span class="t-p">"user_id"</span>: 3, <span class="t-p">"role"</span>: <span class="t-s">"member"</span> } ] }</code></pre>
+<p>For a polymorphic relationship, each row also has the type column, such as <code class="whole">"taggable_type": "team"</code>.</p>
+<p>What can go wrong:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Answer</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">404</code></td><td>No team has the key in the URL, or no user has one of the keys sent. A detach also finds soft-deleted users.</td></tr>
+<tr><td><code class="whole">400</code></td><td>The repository has no <code class="whole">Related::many</code> with that name. Or the request may not use the related repository, because its <code class="whole">Action::AllowRestify</code> refuses. Or the relationship's <code class="whole">can_see</code> refuses.</td></tr>
+<tr><td><code class="whole">422</code></td><td>A key is neither a number nor a string, or a pivot breaks its rules.</td></tr>
+<tr><td><code class="whole">403</code></td><td>The team's repository refuses the change. See the next section.</td></tr>
+</tbody>
+</table></div>
+<p>Two details match Restify for PHP on purpose:</p>
+<ul>
+<li>Detaching a user who isn't a member still answers <code class="whole">204</code>.
+</li>
+<li>A sync only writes keys. Members who stay keep their role. New members get the column's default.
+</li></ul>
+<h2 id="who-may-attach-detach-and-sync">Who may attach, detach and sync <a class="anchor" href="#who-may-attach-detach-and-sync" aria-label="Link to Who may attach, detach and sync">#</a></h2>
+<p>Each change asks the parent's repository in <code class="whole">authorize</code>, with the relationship's name:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Question asked</th><th scope="col">How often</th></tr></thead>
+<tbody>
+<tr><td>attach</td><td><code class="whole">Action::Attach("users")</code></td><td>Once for each user sent</td></tr>
+<tr><td>detach</td><td><code class="whole">Action::Detach("users")</code></td><td>Once for each user sent</td></tr>
+<tr><td>sync</td><td><code class="whole">Action::Sync("users")</code></td><td>Once, for all the users</td></tr>
+</tbody>
+</table></div>
+<p>The model that <code class="whole">authorize</code> gets is the team. To see which users the change is about, call <code>restify::relating::&lt;User&gt;(request)</code>. During an attach or a detach, it holds one user. During a sync, it holds all of them.</p>
+<p>The users are looked up through the related repository, here <code class="whole">UserRepository</code>, the same way its own show endpoint finds a row. That means its <code class="whole">Repository::query</code> is applied, for <code class="whole">Action::Show</code>. So a user that <code class="whole">query</code> hides counts as missing, just like an id that no user has.</p>
+<p>The permission is asked about the users that were found before missing ids are reported. So when a request names a user it may not attach and an id that doesn't exist, it gets <code class="whole">403</code>, and doesn't learn which of its ids exist. Restify for PHP looks every id up first, so it answers <code class="whole">404</code> before it asks the policy. When no id was found at all, the answer is <code class="whole">404</code>, as in PHP. That <code class="whole">404</code> tells nothing hidden, because only users that <code class="whole">query</code> lets the request reach count as found.</p>
+<p>This example lets any user add themselves to a team, while only an admin may add other people:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, request: &amp;Request, _team: Option&lt;&amp;Team&gt;) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">let</span> allowed = <span class="t-k">match</span> action {
+        Action::AllowRestify | Action::Index | Action::Show | Action::Store =&gt; true,
+        Action::Attach(<span class="t-s">"users"</span>) =&gt; {
+            <span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;
+            <span class="t-k">let</span> joins_alone = restify::relating::&lt;User&gt;(request)
+                .iter()
+                .all(|member| member.id == user.id);
+            user.is_admin || joins_alone
+        }
+        Action::Update
+        | Action::Delete
+        | Action::Detach(<span class="t-s">"users"</span>)
+        | Action::Sync(<span class="t-s">"users"</span>)
+        | Action::Attach(<span class="t-s">"tags"</span>)
+        | Action::Detach(<span class="t-s">"tags"</span>) =&gt; is_admin(request).<span class="t-k">await</span>?,
+        _ =&gt; false,
+    };
+
+    <span class="t-k">if</span> allowed { Ok(()) } <span class="t-k">else</span> { Err(laravel::abort(403)) }
+}</code></pre>
+<p>A question that <code class="whole">authorize</code> doesn't handle reaches <code class="whole">_ =&gt; false</code>, so it is refused. Here, nobody may sync tags. Restify for PHP answers that case with "Missing method [syncTags] in your policy". Restify for Rust answers with its usual refusal.</p>
+<h2 id="nested-routes">Nested routes <a class="anchor" href="#nested-routes" aria-label="Link to Nested routes">#</a></h2>
+<p>Every relationship shown with <code class="whole">through</code> or <code class="whole">many</code> also gets routes under its parent. The URL uses the related repository's name, such as <code class="whole">comments</code>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/restify/posts/1/comments</code></td><td>Lists the comments of post 1. Search, filters, sorting and pages work as usual.</td></tr>
+<tr><td><code>GET /api/restify/posts/1/comments/2</code></td><td>Shows comment 2, if it belongs to post 1</td></tr>
+<tr><td><code>POST /api/restify/posts/1/comments</code></td><td>Creates a comment on post 1. The posts repository must allow <code class="whole">Action::Update</code> on post 1.</td></tr>
+<tr><td><code class="whole">PUT</code>, <code class="whole">POST</code> or <code>PATCH /api/restify/posts/1/comments/2</code></td><td>Changes comment 2, if it belongs to post 1</td></tr>
+<tr><td><code>DELETE /api/restify/posts/1/comments/2</code></td><td>Deletes comment 2, if it belongs to post 1</td></tr>
+</tbody>
+</table></div>
+<p>The comments repository does the work, with its own fields, rules and <code class="whole">authorize</code>. The middleware of both repositories run: the posts repository's because the route is its own, and the comments repository's before the operation. See <a href="repositories.html#where-the-middleware-run">Where the middleware run</a>. <code class="whole">?related=</code> is different: it runs no middleware of the related repository. The parent adds four rules:</p>
+<ul>
+<li><strong>Only the parent's rows exist.</strong> A comment of another post answers <code class="whole">404</code>, as if it didn't exist.
+</li>
+<li><strong>The parent must be visible.</strong> The posts repository must allow <code class="whole">Action::Show</code> on the post, or the request answers <code class="whole">403</code>.
+</li>
+<li><strong>A write changes the parent.</strong> A create, an update or a delete also needs <code class="whole">Action::Update</code> on the post, or it answers <code class="whole">403</code>. This holds even when the comments repository allows the write: a user who may comment but may not edit the post can't use <code class="whole">POST /posts/1/comments</code>. If the comments input has a <code class="whole">post_id</code> field, such a user can create with <code class="whole">POST /api/restify/comments</code> instead.
+</li>
+<li><strong>A new record belongs to the parent.</strong> Restify puts the post's key into the input as <code class="whole">post_id</code>, so the comments' own rules see it. If the request sends a different <code class="whole">post_id</code>, it answers <code class="whole">422</code> with "The post_id must match the parent in the URL.". A create answers <code class="whole">201</code>, and its <code class="whole">Location</code> header holds the new comment's own path, such as <code class="whole">/api/restify/comments/6</code>.
+</li></ul>
+<p>Creating through the parent works for <code class="whole">#[has_many]</code>, <code class="whole">#[has_one]</code>, <code class="whole">#[morph_many]</code> and <code class="whole">#[morph_one]</code>:</p>
+<ul>
+<li>Through a polymorphic relationship, such as <code class="whole">POST /teams/1/notes</code>, Restify also sets the type column.
+</li>
+<li>For a has-many relationship, the related model must declare the <code class="whole">#[belongs_to]</code> back to the parent. That's how Restify knows which column holds the parent's key.
+</li>
+<li>Through a many-to-many relationship, a create answers <code class="whole">400</code>. Use attach instead.
+</li></ul>
+<p>When the parent's repository doesn't show the relationship through a repository, the request answers <code class="whole">403</code> with "Eager field missing from the parent [posts] related fields.". The same happens when the request may not use the relationship. A <code class="whole">raw</code> relationship has no nested routes.</p>
+<p>The nested routes and attach, detach and sync are HTTP endpoints only. They have no MCP tools, because Restify for PHP has none.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="filtering.html" rel="prev"><small>Previous</small><b>Filtering</b></a>
+      <a class="next" href="writing.html" rel="next"><small>Next</small><b>Writing</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "scenario": "envelope",
+  "description": "The resource and page envelope: id, type, attributes, meta, links, and the rows the show policy drops.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "posts-index-as-admin", "request": {"method": "GET", "path": "/api/restify/posts"}},
+    {"id": "posts-index-as-reader-drops-drafts", "request": {"method": "GET", "path": "/api/restify/posts", "headers": {"authorization": "Bearer 4|cleo-token"}}},
+    {"id": "posts-index-with-meta", "request": {"method": "GET", "path": "/api/restify/posts?withMeta=true&perPage=2"}},
+    {"id": "posts-show-as-admin", "request": {"method": "GET", "path": "/api/restify/posts/1"}},
+    {"id": "posts-show-own-draft-as-author", "request": {"method": "GET", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "posts-show-others-post-as-author", "request": {"method": "GET", "path": "/api/restify/posts/1", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "users-index", "request": {"method": "GET", "path": "/api/restify/users"}},
+    {"id": "users-show", "request": {"method": "GET", "path": "/api/restify/users/2"}},
+    {"id": "comments-index", "request": {"method": "GET", "path": "/api/restify/comments"}},
+    {"id": "tags-index", "request": {"method": "GET", "path": "/api/restify/tags"}},
+    {"id": "posts-index-past-the-last-page", "request": {"method": "GET", "path": "/api/restify/posts?page=9"}}
+  ]
+}

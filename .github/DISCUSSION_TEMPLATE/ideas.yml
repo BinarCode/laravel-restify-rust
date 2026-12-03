@@ -1,0 +1,17 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea for Restify before it is a feature request: what you need, and why.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What your application needs, and what Restify could do about it.
+    validations:
+      required: true
+  - type: textarea
+    id: php
+    attributes:
+      label: In Restify for PHP
+      description: If Restify for PHP already does this, how it works there.

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The guides · Restify for Laravel for Rust</title>
+<meta name="description" content="Restify serves JSON:API endpoints and MCP tools for your Laravel for Rust models. You describe a model&#x27;s API once, in a repository, and Restify serves it to people and to AI agents with the same rules.">
+<link rel="canonical" href="https://restify-rust.example/docs/">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="documentation.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<main id="content" class="opening">
+  <img class="hero-art" src="../scenes/guides.svg" alt="" width="320" height="200">
+  <div class="docs-hero">
+    <p class="kicker">The guides</p>
+    <h1>Restify Documentation</h1>
+    <p class="lede">Restify serves JSON:API endpoints and MCP tools for your Laravel for Rust models. You describe a model's API once, in a repository, and Restify serves it to people and to AI agents with the same rules.</p>
+    <p class="standing">These guides ship inside the <code class="whole">laravel-restify</code> crate, so they always match the version an application has installed.</p>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+  </div>
+  <div class="map">
+    <section class="group first">
+      <header><span class="no" aria-hidden="true">01</span><h2>Start here</h2><p>What Restify is, and a first model served.</p></header>
+      <ul class="tiles">
+        <li><a class="tile" href="overview.html"><b>Overview</b><span>the crate's README, with a complete example of a model, its inputs and its repository.</span></a></li>
+        <li><a class="tile" href="installation.html"><b>Installation</b><span>add Restify to an application and serve a first model.</span></a></li>
+        <li><a class="tile" href="repositories.html"><b>Repositories</b><span>everything a repository can declare.</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <header><span class="no" aria-hidden="true">02</span><h2>Building</h2><p>What a repository declares, and what clients may do with it.</p></header>
+      <ul class="tiles">
+        <li><a class="tile" href="fields.html"><b>Fields</b><span>what a resource shows, in which view and to whom, and how each type is written.</span></a></li>
+        <li><a class="tile" href="filtering.html"><b>Filtering</b><span>search, filters, sorting and pagination of a list.</span></a></li>
+        <li><a class="tile" href="relationships.html"><b>Relationships</b><span>loading a model's related models with <code class="whole">?related=</code>.</span></a></li>
+        <li><a class="tile" href="writing.html"><b>Writing</b><span>the input that creates and updates a model, validation, and hooks.</span></a></li>
+        <li><a class="tile" href="actions.html"><b>Actions and getters</b><span>operations beyond list, show, create, update and delete, such as publishing a post.</span></a></li>
+        <li><a class="tile" href="authorization.html"><b>Authorization</b><span>API tokens, and who may do what.</span></a></li>
+        <li><a class="tile" href="authentication.html"><b>Authentication</b><span>the register, login, logout, password reset, email verification and profile endpoints of Restify for PHP.</span></a></li>
+        <li><a class="tile" href="soft-deletes.html"><b>Soft deletes</b><span>hide deleted rows, and mark rows deleted instead of removing them.</span></a></li>
+        <li><a class="tile" href="bulk.html"><b>Bulk operations</b><span>creating, updating and deleting many models in one request, all or nothing.</span></a></li>
+        <li><a class="tile" href="files.html"><b>Files and images</b><span>file uploads, where they are saved, how they are shown, and deleting them.</span></a></li>
+        <li><a class="tile" href="production.html"><b>Before you go to production</b><span>the settings to check before the first deploy.</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <header><span class="no" aria-hidden="true">03</span><h2>Agents and tooling</h2><p>The tools AI agents get, the OpenAPI document, and tests.</p></header>
+      <ul class="tiles">
+        <li><a class="tile" href="mcp.html"><b>MCP</b><span>the tools AI agents get, and how to connect an agent.</span></a></li>
+        <li><a class="tile" href="openapi.html"><b>OpenAPI</b><span>the OpenAPI 3.1 document of the endpoints, for API clients and SDK generators.</span></a></li>
+        <li><a class="tile" href="testing.html"><b>Testing</b><span>testing endpoints, tools and commands.</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <header><span class="no" aria-hidden="true">04</span><h2>Migrating from PHP</h2><p>Move a Restify for PHP application, and keep its tokens working.</p></header>
+      <ul class="tiles">
+        <li><a class="tile" href="migrating-from-php.html"><b>Migrating from Restify for PHP</b><span>move a PHP Restify API to Rust, and prove it answers the same.</span></a></li>
+        <li><a class="tile" href="sanctum.html"><b>Sanctum tokens</b><span>keep the Laravel Sanctum tokens of a PHP application working after it moves to Rust, and create new ones.</span></a></li>
+      </ul>
+    </section>
+    <section class="group">
+      <header><span class="no" aria-hidden="true">05</span><h2>Reference</h2><p>Facts to look up.</p></header>
+      <ul class="tiles">
+        <li><a class="tile" href="reference.html"><b>Reference</b><span>every endpoint, parameter, response shape and status code.</span></a></li>
+        <li><a class="tile" href="troubleshooting.html"><b>Troubleshooting</b><span>compiler errors and unexpected responses, with their fixes.</span></a></li>
+      </ul>
+    </section>
+  </div>
+  <div class="map-more">
+    <div class="prose">
+      <section>
+<h2 id="for-ai-coding-agents">For AI coding agents <a class="anchor" href="#for-ai-coding-agents" aria-label="Link to For AI coding agents">#</a></h2>
+<p>Run <code class="whole">laravel restify:install</code> once in an application. It writes a skill to <code>.agents/skills/building-apis-with-restify</code> that tells an agent how to work with Restify and where these guides are, and the skill <code class="whole">restify-migrate</code>, which moves a Restify for PHP application to Rust. Run <code>laravel restify:list --json</code> to see what an application serves.</p>
+      </section>
+      <section>
+<h2 id="status">Status <a class="anchor" href="#status" aria-label="Link to Status">#</a></h2>
+<p>Restify for Laravel for Rust is at version 0.1, on <code class="whole">laravel-rust</code> 0.1.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

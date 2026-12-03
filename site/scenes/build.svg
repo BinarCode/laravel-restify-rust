@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="One file of code, and the endpoints, the document and the tools it serves branching out of it">
+<!-- A small picture of one shot of the film, for the reading page. Its colours are those of base.css. -->
+<style>path { fill: none; stroke: #4a3f34; } .o { stroke-dasharray: 90; animation: run 7s ease-out infinite both; } @keyframes run { 0% { stroke-dashoffset: 90; } 16%, 100% { stroke-dashoffset: 0; } } .n { animation: lit 7s ease-out infinite both; } @keyframes lit { 0% { opacity: .12; } 10%, 100% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
+<defs>
+<radialGradient id="pool"><stop offset="0" stop-color="#ff8648" stop-opacity=".2"/><stop offset="1" stop-color="#ff8648" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#f1e8da" stop-opacity=".14"/><stop offset="1" stop-color="#f1e8da" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="84" cy="100" rx="80" ry="92" fill="url(#warm)"/>
+<ellipse cx="236" cy="100" rx="84" ry="92" fill="url(#pool)" opacity=".7"/>
+<rect x="40" y="40" width="88" height="120" rx="3" fill="#0b0908" stroke="#4a3f34"/><path d="M40 40 h88" stroke="#ff8648" stroke-opacity=".6"/>
+<rect x="50" y="54" width="34" height="2.2" rx="1.1" fill="#a89c8c"/><rect x="50" y="61" width="46" height="2.2" rx="1.1" fill="#a89c8c"/><rect x="50" y="68" width="40" height="2.2" rx="1.1" fill="#e6dccd"/>
+<rect x="50" y="82" width="58" height="2.2" rx="1.1" fill="#fff"/><rect x="58" y="89" width="50" height="2.2" rx="1.1" fill="#e6dccd"/><rect x="58" y="96" width="42" height="2.2" rx="1.1" fill="#e6dccd"/><rect x="58" y="103" width="46" height="2.2" rx="1.1" fill="#e6dccd"/>
+<rect x="58" y="117" width="56" height="2.2" rx="1.1" fill="#e2b083"/><rect x="58" y="124" width="36" height="2.2" rx="1.1" fill="#e2b083"/><rect x="58" y="138" width="50" height="2.2" rx="1.1" fill="#ff8648"/><rect x="50" y="145" width="8" height="2.2" rx="1.1" fill="#e6dccd"/>
+<path d="M128 100 h26"/>
+<path class="o" style="animation-delay:.6s" d="M154 100 V48 h22"/><path class="o" style="animation-delay:.9s" d="M154 66 h22"/><path class="o" style="animation-delay:1.2s" d="M154 84 h22"/><path class="o" style="animation-delay:1.5s" d="M154 102 h22"/><path class="o" style="animation-delay:1.8s" d="M154 100 V134 h22"/><path class="o" style="animation-delay:2.1s" d="M154 134 V152 h22"/>
+<circle cx="154" cy="100" r="2.5" fill="#f1e8da"/>
+<g class="n" style="animation-delay:1.0s"><rect x="182" y="45" width="16" height="6" rx="3" fill="#ff8648"/><rect x="204" y="46.9" width="64" height="2.2" rx="1.1" fill="#e6dccd"/></g>
+<g class="n" style="animation-delay:1.3s"><rect x="182" y="63" width="16" height="6" rx="3" fill="#ff8648"/><rect x="204" y="64.9" width="76" height="2.2" rx="1.1" fill="#e6dccd"/></g>
+<g class="n" style="animation-delay:1.6s"><rect x="182" y="81" width="20" height="6" rx="3" fill="#ff8648"/><rect x="208" y="82.9" width="60" height="2.2" rx="1.1" fill="#e6dccd"/></g>
+<g class="n" style="animation-delay:1.9s"><rect x="182" y="99" width="24" height="6" rx="3" fill="#ff8648"/><rect x="212" y="100.9" width="68" height="2.2" rx="1.1" fill="#e6dccd"/></g>
+<g class="n" style="animation-delay:2.2s"><rect x="182" y="131" width="30" height="6" rx="3" fill="#e2b083"/><rect x="218" y="132.9" width="50" height="2.2" rx="1.1" fill="#a89c8c"/></g>
+<g class="n" style="animation-delay:2.5s"><rect x="182" y="149" width="30" height="6" rx="3" fill="#f1e8da"/><rect x="218" y="150.9" width="58" height="2.2" rx="1.1" fill="#a89c8c"/></g>
+</svg>

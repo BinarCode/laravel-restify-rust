@@ -1,0 +1,23 @@
+{
+  "scenario": "field-gates",
+  "description": "Per-user write gates on fields (canStore, canUpdate), readonly fields and server-set values.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "author-cannot-store-featured", "request": {"method": "POST", "path": "/api/restify/posts", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"title": "Feature me", "featured": true}}},
+    {"id": "author-post-is-not-featured", "request": {"method": "GET", "path": "/api/restify/posts/9"}},
+    {"id": "admin-can-store-featured", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Featured by admin", "featured": true}}},
+    {"id": "author-cannot-patch-featured", "request": {"method": "PATCH", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"featured": true, "votes": 21}}},
+    {"id": "author-patch-kept-featured-off", "request": {"method": "GET", "path": "/api/restify/posts/3"}},
+    {"id": "admin-can-put-featured", "request": {"method": "PUT", "path": "/api/restify/posts/3", "body": {"title": "Untitled draft", "featured": true}}},
+    {"id": "admin-put-set-featured", "request": {"method": "GET", "path": "/api/restify/posts/3"}},
+    {"id": "gated-field-is-validated-before-it-is-dropped", "request": {"method": "POST", "path": "/api/restify/posts", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"title": "Invalid gated", "featured": "maybe"}}},
+    {"id": "server-sets-the-author", "request": {"method": "POST", "path": "/api/restify/posts", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"title": "Spoofed author", "user_id": 1}}},
+    {"id": "author-is-the-caller", "request": {"method": "GET", "path": "/api/restify/posts/11"}},
+    {"id": "put-keeps-the-author", "request": {"method": "PATCH", "path": "/api/restify/posts/3", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"user_id": 1}}},
+    {"id": "author-unchanged", "request": {"method": "GET", "path": "/api/restify/posts/3"}},
+    {"id": "readonly-is-ignored", "request": {"method": "PATCH", "path": "/api/restify/users/2", "headers": {"authorization": "Bearer 2|bob-token"}, "body": {"is_admin": true, "name": "Bob Admin?"}}},
+    {"id": "readonly-unchanged", "request": {"method": "GET", "path": "/api/restify/users/2"}}
+  ]
+}

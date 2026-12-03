@@ -1,0 +1,1114 @@
+{
+    "version": 1,
+    "scenario": "files",
+    "seed": "documents",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "index",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/documents",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/documents?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/documents",
+                        "prev": null,
+                        "filters": "/api/restify/documents/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Logo sheet",
+                                "attachment": null,
+                                "appendix": null,
+                                "attachment_name": null,
+                                "attachment_size": null,
+                                "cover": null,
+                                "source": "https://example.com/files/logos.pdf"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Handbook",
+                                "attachment": "documents/handbook.pdf",
+                                "appendix": null,
+                                "attachment_name": "handbook.pdf",
+                                "attachment_size": 1234,
+                                "cover": null,
+                                "source": null
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-attachment-under-a-random-name",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Report"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "report.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/documents/3"
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Report",
+                            "attachment": "documents/LnB5ckqZOutBtjjk9oq1ifNKCD1qxPRIvZtYzp1q.pdf",
+                            "appendix": null,
+                            "attachment_name": "report.pdf",
+                            "attachment_size": 77,
+                            "cover": null,
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/attributes/attachment"
+            ]
+        },
+        {
+            "id": "store-cover-under-its-fixed-name",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Poster"
+                },
+                "files": {
+                    "cover": {
+                        "path": "../files/photo.png",
+                        "name": "photo.png",
+                        "type": "image/png"
+                    }
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/documents/4"
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Poster",
+                            "attachment": null,
+                            "appendix": null,
+                            "attachment_name": null,
+                            "attachment_size": null,
+                            "cover": "http://localhost/storage/covers/cover.png",
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-cover-as-url",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/documents/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Poster",
+                            "attachment": null,
+                            "appendix": null,
+                            "attachment_name": null,
+                            "attachment_size": null,
+                            "cover": "http://localhost/storage/covers/cover.png",
+                            "source": null
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-keeps-only-the-client-file-name",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Nested name"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "../../private/minutes.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/documents/5"
+                },
+                "body": {
+                    "data": {
+                        "id": "5",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Nested name",
+                            "attachment": "documents/5GND1Atlyp8akmA2EkP2Hgag4YPptS8hZS8WRHgE.pdf",
+                            "appendix": null,
+                            "attachment_name": "minutes.pdf",
+                            "attachment_size": 77,
+                            "cover": null,
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/attributes/attachment"
+            ]
+        },
+        {
+            "id": "store-attachment-of-the-wrong-type",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Notes"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/notes.txt",
+                        "name": "notes.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The attachment field must be a file of type: pdf.",
+                    "errors": {
+                        "attachment": [
+                            "The attachment field must be a file of type: pdf."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-attachment-too-large",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Large"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/large.pdf",
+                        "name": "large.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The attachment field must not be greater than 1 kilobytes.",
+                    "errors": {
+                        "attachment": [
+                            "The attachment field must not be greater than 1 kilobytes."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-cover-not-an-image",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Not an image"
+                },
+                "files": {
+                    "cover": {
+                        "path": "../files/small.pdf",
+                        "name": "cover.png",
+                        "type": "image/png"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The cover field must be an image.",
+                    "errors": {
+                        "cover": [
+                            "The cover field must be an image."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-attachment-as-text",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Text",
+                    "attachment": "report.pdf"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The attachment field must be a file of type: pdf. (and 1 more error)",
+                    "errors": {
+                        "attachment": [
+                            "The attachment field must be a file of type: pdf.",
+                            "The attachment field must not be greater than 1 characters."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-title-missing-with-a-file",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {},
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "report.pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The title field is required.",
+                    "errors": {
+                        "title": [
+                            "The title field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-with-post-replaces-the-attachment",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Report v2"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "report-v2.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Report v2",
+                            "attachment": "documents/lPJluoX7BDIwWRl0a2jqMcJLglh8kDez6HEuwMo4.pdf",
+                            "appendix": null,
+                            "attachment_name": "report-v2.pdf",
+                            "attachment_size": 77,
+                            "cover": null,
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/attributes/attachment"
+            ]
+        },
+        {
+            "id": "update-with-put-and-a-file",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/documents/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Poster v2"
+                },
+                "files": {
+                    "cover": {
+                        "path": "../files/photo.png",
+                        "name": "poster.png",
+                        "type": "image/png"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Poster v2",
+                            "attachment": null,
+                            "appendix": null,
+                            "attachment_name": null,
+                            "attachment_size": null,
+                            "cover": "http://localhost/storage/covers/cover.png",
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-with-patch-and-a-file",
+            "request": {
+                "method": "PATCH",
+                "path": "/api/restify/documents/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Patched"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "patched.pdf",
+                        "type": "application/pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Report v2",
+                            "attachment": "documents/lPJluoX7BDIwWRl0a2jqMcJLglh8kDez6HEuwMo4.pdf",
+                            "appendix": null,
+                            "attachment_name": "report-v2.pdf",
+                            "attachment_size": 77,
+                            "cover": null,
+                            "source": null
+                        }
+                    }
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/attributes/attachment"
+            ]
+        },
+        {
+            "id": "update-refused",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "title": "Bob's"
+                },
+                "files": {
+                    "attachment": {
+                        "path": "../files/small.pdf",
+                        "name": "bob.pdf"
+                    }
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-after-updates",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/documents/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Report v2",
+                            "attachment": "documents/lPJluoX7BDIwWRl0a2jqMcJLglh8kDez6HEuwMo4.pdf",
+                            "appendix": null,
+                            "attachment_name": "report-v2.pdf",
+                            "attachment_size": 77,
+                            "cover": null,
+                            "source": null
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/attributes/attachment"
+            ]
+        },
+        {
+            "id": "field-delete-refused",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/4/field/cover",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-cover",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/4/field/cover",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-after-field-delete",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/documents/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Poster v2",
+                            "attachment": null,
+                            "appendix": null,
+                            "attachment_name": null,
+                            "attachment_size": null,
+                            "cover": null,
+                            "source": null
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-cover-again",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/4/field/cover",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-not-deletable",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/3/field/attachment",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-not-a-file",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/3/field/title",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-unknown-field",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/3/field/nothing",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": ""
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "field-delete-missing-document",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/99/field/cover",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Document]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "bulk-store-ignores-file-fields",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents/bulk",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "title": "Bulk",
+                        "source": "https://example.com/files/bulk.pdf"
+                    }
+                ]
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "title": "Bulk",
+                            "updated_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z",
+                            "id": 6
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "bulk-store-with-attachment-text",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents/bulk",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": [
+                    {
+                        "title": "Bulk text",
+                        "attachment": "report.pdf"
+                    }
+                ]
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The 0.attachment field must be a file of type: pdf. (and 1 more error)",
+                    "errors": {
+                        "0.attachment": [
+                            "The 0.attachment field must be a file of type: pdf.",
+                            "The 0.attachment field must not be greater than 1 characters."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-prunes-the-files",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/documents/3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-after-delete",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/documents",
+                        "per_page": 15,
+                        "to": 5,
+                        "total": 5
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/documents?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/documents",
+                        "prev": null,
+                        "filters": "/api/restify/documents/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "6",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Bulk",
+                                "attachment": null,
+                                "appendix": null,
+                                "attachment_name": null,
+                                "attachment_size": null,
+                                "cover": null,
+                                "source": null
+                            }
+                        },
+                        {
+                            "id": "5",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Nested name",
+                                "attachment": "documents/5GND1Atlyp8akmA2EkP2Hgag4YPptS8hZS8WRHgE.pdf",
+                                "appendix": null,
+                                "attachment_name": "minutes.pdf",
+                                "attachment_size": 77,
+                                "cover": null,
+                                "source": null
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Poster v2",
+                                "attachment": null,
+                                "appendix": null,
+                                "attachment_name": null,
+                                "attachment_size": null,
+                                "cover": null,
+                                "source": null
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Logo sheet",
+                                "attachment": null,
+                                "appendix": null,
+                                "attachment_name": null,
+                                "attachment_size": null,
+                                "cover": null,
+                                "source": "https://example.com/files/logos.pdf"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "documents",
+                            "attributes": {
+                                "title": "Handbook",
+                                "attachment": "documents/handbook.pdf",
+                                "appendix": null,
+                                "attachment_name": "handbook.pdf",
+                                "attachment_size": 1234,
+                                "cover": null,
+                                "source": null
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": [],
+            "hashed": [
+                "/data/1/attributes/attachment"
+            ]
+        },
+        {
+            "id": "store-source-url",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Linked",
+                    "source": "https://example.com/files/brochure.pdf"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/documents/7"
+                },
+                "body": {
+                    "data": {
+                        "id": "7",
+                        "type": "documents",
+                        "attributes": {
+                            "title": "Linked",
+                            "attachment": null,
+                            "appendix": null,
+                            "attachment_name": null,
+                            "attachment_size": null,
+                            "cover": null,
+                            "source": "https://example.com/files/brochure.pdf"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-appendix-with-the-file-rule",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/documents",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "title": "Appendix"
+                },
+                "files": {
+                    "appendix": {
+                        "path": "../files/notes.txt",
+                        "name": "appendix.txt",
+                        "type": "text/plain"
+                    }
+                }
+            },
+            "response": {
+                "status": 500,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Server Error"
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

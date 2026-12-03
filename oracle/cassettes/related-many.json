@@ -1,0 +1,776 @@
+{
+    "version": 1,
+    "scenario": "related-many",
+    "seed": "teams",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "show-limits-many-to-many-with-parent-default",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-many-to-many-with-relatable-per-page",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=users&relatablePerPage=3",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                },
+                                {
+                                    "id": "3",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Cleo Reader",
+                                        "email": "cleo@example.com",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T11:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-many-to-many-loads-all",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams?related=users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams",
+                        "prev": null,
+                        "filters": "/api/restify/teams/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Docs"
+                            },
+                            "relationships": {
+                                "users": [
+                                    {
+                                        "id": "2",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Bob Writer",
+                                            "email": "bob@example.com",
+                                            "is_admin": false,
+                                            "created_at": "2026-01-01T10:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "owner"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Core"
+                            },
+                            "relationships": {
+                                "users": [
+                                    {
+                                        "id": "1",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Ada Admin",
+                                            "email": "ada@example.com",
+                                            "is_admin": true,
+                                            "created_at": "2026-01-01T09:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "owner"
+                                        }
+                                    },
+                                    {
+                                        "id": "2",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Bob Writer",
+                                            "email": "bob@example.com",
+                                            "is_admin": false,
+                                            "created_at": "2026-01-01T10:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "member"
+                                        }
+                                    },
+                                    {
+                                        "id": "3",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Cleo Reader",
+                                            "email": "cleo@example.com",
+                                            "is_admin": false,
+                                            "created_at": "2026-01-01T11:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "member"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-many-to-many-with-relatable-per-page",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams?related=users&relatablePerPage=1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams",
+                        "prev": null,
+                        "filters": "/api/restify/teams/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Docs"
+                            },
+                            "relationships": {
+                                "users": [
+                                    {
+                                        "id": "2",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Bob Writer",
+                                            "email": "bob@example.com",
+                                            "is_admin": false,
+                                            "created_at": "2026-01-01T10:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "owner"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Core"
+                            },
+                            "relationships": {
+                                "users": [
+                                    {
+                                        "id": "1",
+                                        "type": "users",
+                                        "attributes": {
+                                            "name": "Ada Admin",
+                                            "email": "ada@example.com",
+                                            "is_admin": true,
+                                            "created_at": "2026-01-01T09:00:00.000000Z"
+                                        },
+                                        "pivots": {
+                                            "role": "owner"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "many-to-many-as-non-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer",
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "morph-to-many",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams?related=tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams",
+                        "prev": null,
+                        "filters": "/api/restify/teams/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Docs"
+                            },
+                            "relationships": {
+                                "tags": []
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "teams",
+                            "attributes": {
+                                "name": "Core"
+                            },
+                            "relationships": {
+                                "tags": [
+                                    {
+                                        "id": "1",
+                                        "type": "tags",
+                                        "attributes": {
+                                            "name": "rust"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "morph-to-many-refused-for-related-repository",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "morph-many",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1?related=notes,users[name]",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "teams",
+                        "attributes": {
+                            "name": "Core"
+                        },
+                        "relationships": {
+                            "users": [
+                                {
+                                    "id": "1",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Ada Admin"
+                                    },
+                                    "pivots": {
+                                        "role": "owner"
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "users",
+                                    "attributes": {
+                                        "name": "Bob Writer"
+                                    },
+                                    "pivots": {
+                                        "role": "member"
+                                    }
+                                }
+                            ],
+                            "notes": [
+                                {
+                                    "id": "1",
+                                    "type": "notes",
+                                    "attributes": {
+                                        "notable_type": "team",
+                                        "notable_id": 1,
+                                        "body": "Kickoff on Monday"
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "plain-nested-on-a-list",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments?related=post.user&perPage=2",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 3,
+                        "path": "http://localhost/api/restify/comments",
+                        "per_page": 2,
+                        "to": 2,
+                        "total": 5
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/comments?page=1",
+                        "next": "http://localhost/api/restify/comments?page=2",
+                        "path": "http://localhost/api/restify/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "5",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 4,
+                                "body": "Nice explanation",
+                                "created_at": "2026-01-05T09:00:00.000000Z"
+                            },
+                            "relationships": {
+                                "post": {
+                                    "id": 4,
+                                    "user_id": 2,
+                                    "title": "Rust ownership explained",
+                                    "body": "Borrowing, moving and lifetimes.",
+                                    "votes": 20,
+                                    "featured": 1,
+                                    "rating": "4.75",
+                                    "internal_notes": null,
+                                    "published_at": "2026-01-05T08:00:00.000000Z",
+                                    "created_at": "2026-01-05T07:00:00.000000Z",
+                                    "updated_at": "2026-01-05T08:00:00.000000Z",
+                                    "deleted_at": null,
+                                    "user": {
+                                        "id": 2,
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "email_verified_at": null,
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z",
+                                        "updated_at": "2026-01-01T10:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 2,
+                                "body": "Looking forward to it",
+                                "created_at": "2026-01-03T13:00:00.000000Z"
+                            },
+                            "relationships": {
+                                "post": {
+                                    "id": 2,
+                                    "user_id": 1,
+                                    "title": "Restify",
+                                    "body": "APIs for humans and agents",
+                                    "votes": 30,
+                                    "featured": 0,
+                                    "rating": "3.00",
+                                    "internal_notes": null,
+                                    "published_at": "2026-01-03T12:30:00.000000Z",
+                                    "created_at": "2026-01-03T12:00:00.000000Z",
+                                    "updated_at": "2026-01-03T12:30:00.000000Z",
+                                    "deleted_at": null,
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Ada Admin",
+                                        "email": "ada@example.com",
+                                        "email_verified_at": "2026-01-01T09:05:00.000000Z",
+                                        "is_admin": true,
+                                        "created_at": "2026-01-01T09:00:00.000000Z",
+                                        "updated_at": "2026-01-01T09:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "plain-nested-on-a-list-with-columns",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments?related=post[title].user&perPage=1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 5,
+                        "path": "http://localhost/api/restify/comments",
+                        "per_page": 1,
+                        "to": 1,
+                        "total": 5
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/comments?page=1",
+                        "next": "http://localhost/api/restify/comments?page=2",
+                        "path": "http://localhost/api/restify/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "5",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 4,
+                                "body": "Nice explanation",
+                                "created_at": "2026-01-05T09:00:00.000000Z"
+                            },
+                            "relationships": {
+                                "post": {
+                                    "id": 4,
+                                    "user_id": 2,
+                                    "title": "Rust ownership explained",
+                                    "body": "Borrowing, moving and lifetimes.",
+                                    "votes": 20,
+                                    "featured": 1,
+                                    "rating": "4.75",
+                                    "internal_notes": null,
+                                    "published_at": "2026-01-05T08:00:00.000000Z",
+                                    "created_at": "2026-01-05T07:00:00.000000Z",
+                                    "updated_at": "2026-01-05T08:00:00.000000Z",
+                                    "deleted_at": null,
+                                    "user": {
+                                        "id": 2,
+                                        "name": "Bob Writer",
+                                        "email": "bob@example.com",
+                                        "email_verified_at": null,
+                                        "is_admin": false,
+                                        "created_at": "2026-01-01T10:00:00.000000Z",
+                                        "updated_at": "2026-01-01T10:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

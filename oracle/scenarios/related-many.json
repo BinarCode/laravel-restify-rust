@@ -1,0 +1,19 @@
+{
+  "scenario": "related-many",
+  "description": "Many-to-many and polymorphic relationship fields shown with ?related=: join-row columns as pivots, the show limit from the parent's default, and a plain nested relationship on a list.",
+  "seed": "teams",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "show-limits-many-to-many-with-parent-default", "request": {"method": "GET", "path": "/api/restify/teams/1?related=users"}},
+    {"id": "show-many-to-many-with-relatable-per-page", "request": {"method": "GET", "path": "/api/restify/teams/1?related=users&relatablePerPage=3"}},
+    {"id": "index-many-to-many-loads-all", "request": {"method": "GET", "path": "/api/restify/teams?related=users"}},
+    {"id": "index-many-to-many-with-relatable-per-page", "request": {"method": "GET", "path": "/api/restify/teams?related=users&relatablePerPage=1"}},
+    {"id": "many-to-many-as-non-admin", "request": {"method": "GET", "path": "/api/restify/teams/1?related=users", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "morph-to-many", "request": {"method": "GET", "path": "/api/restify/teams?related=tags"}},
+    {"id": "morph-to-many-refused-for-related-repository", "request": {"method": "GET", "path": "/api/restify/teams/1?related=tags", "headers": {"authorization": "Bearer 2|bob-token"}}},
+    {"id": "morph-many", "request": {"method": "GET", "path": "/api/restify/teams/1?related=notes,users[name]"}},
+    {"id": "plain-nested-on-a-list", "request": {"method": "GET", "path": "/api/restify/comments?related=post.user&perPage=2"}},
+    {"id": "plain-nested-on-a-list-with-columns", "request": {"method": "GET", "path": "/api/restify/comments?related=post[title].user&perPage=1"}}
+  ]
+}

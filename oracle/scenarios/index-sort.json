@@ -1,0 +1,23 @@
+{
+  "scenario": "index-sort",
+  "description": "Sorting: the default order, ascending and descending columns, several columns, and the key tiebreaker.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "default-is-key-descending", "request": {"method": "GET", "path": "/api/restify/posts"}},
+    {"id": "ascending", "request": {"method": "GET", "path": "/api/restify/posts?sort=votes"}},
+    {"id": "descending", "request": {"method": "GET", "path": "/api/restify/posts?sort=-votes"}},
+    {"id": "ties-broken-by-key-on-page-two", "request": {"method": "GET", "path": "/api/restify/posts?sort=votes&perPage=2&page=2"}},
+    {"id": "several-columns", "request": {"method": "GET", "path": "/api/restify/posts?sort=-votes,title"}},
+    {"id": "text-column", "request": {"method": "GET", "path": "/api/restify/posts?sort=title"}},
+    {"id": "nullable-column", "request": {"method": "GET", "path": "/api/restify/posts?sort=published_at"}},
+    {"id": "nullable-column-descending", "request": {"method": "GET", "path": "/api/restify/posts?sort=-published_at"}},
+    {"id": "key-ascending", "request": {"method": "GET", "path": "/api/restify/posts?sort=id"}},
+    {"id": "plus-prefix", "request": {"method": "GET", "path": "/api/restify/posts?sort=%2Bvotes"}},
+    {"id": "empty-sort", "request": {"method": "GET", "path": "/api/restify/posts?sort="}},
+    {"id": "users-declared", "request": {"method": "GET", "path": "/api/restify/users?sort=name"}},
+    {"id": "tags-unqualified-key-is-not-sortable", "request": {"method": "GET", "path": "/api/restify/tags?sort=id"}},
+    {"id": "tags-default-sortable-is-the-qualified-key", "request": {"method": "GET", "path": "/api/restify/tags?sort=tags.id"}}
+  ]
+}

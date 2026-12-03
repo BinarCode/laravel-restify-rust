@@ -1,0 +1,26 @@
+[
+  {
+    "table": "users",
+    "rows": [
+      {"id": 1, "name": "Ada Admin", "email": "ada@example.com", "email_verified_at": "2026-01-01 09:05:00", "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": true, "remember_token": null, "created_at": "2026-01-01 09:00:00", "updated_at": "2026-01-01 09:00:00"},
+      {"id": 2, "name": "Bob Writer", "email": "bob@example.com", "email_verified_at": null, "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": false, "remember_token": null, "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00"},
+      {"id": 3, "name": "Cleo Reader", "email": "cleo@example.com", "email_verified_at": null, "password": "$2y$10$YDtSDRra92utgaIdeCwPQuUISz/SD709.JqOKzgVY.0Ysqdj7Bndi", "is_admin": false, "remember_token": null, "created_at": "2026-01-01 11:00:00", "updated_at": "2026-01-01 11:00:00"}
+    ]
+  },
+  {
+    "table": "personal_access_tokens",
+    "rows": [
+      {"id": 1, "tokenable_type": "user", "tokenable_id": 1, "name": "seed", "token": "54a976f1f7ea57f6add41516b340083a827ac641daefa7ce4e5f13cc1f9351d8", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 09:00:00", "updated_at": "2026-01-01 09:00:00"},
+      {"id": 2, "tokenable_type": "user", "tokenable_id": 2, "name": "seed", "token": "97dd3707015dcf069cf73022ed7173b1165db6eff24b441cb57fd069a8c4e525", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00"},
+      {"id": 3, "tokenable_type": "user", "tokenable_id": 2, "name": "seed", "token": "343f1bffd2e48f4d9770ef131ba471a025ead5e94518eca615c308e548c86a25", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": "2026-01-10 00:00:00", "created_at": "2026-01-01 10:00:00", "updated_at": "2026-01-01 10:00:00"},
+      {"id": 4, "tokenable_type": "user", "tokenable_id": 3, "name": "seed", "token": "3aaa28a3e11885d632b433671cfbf13ab5adc9bb105ed9d16dfdd6dfcb30fb46", "abilities": "[\"*\"]", "last_used_at": null, "expires_at": null, "created_at": "2026-01-01 11:00:00", "updated_at": "2026-01-01 11:00:00"}
+    ]
+  },
+  {
+    "table": "password_reset_tokens",
+    "rows": [
+      {"email": "bob@example.com", "token": "$2y$12$clbZKPpigAD1fW/VnzyKGeONU4gPP/pMnrnYtt0tsg5xZhIT9/bP2", "created_at": "2026-01-15 09:50:00"},
+      {"email": "cleo@example.com", "token": "$2y$12$2g686lwt6D4N/MdhFa5BgOE35aUffveLawSFta5LbEYhv0AC2.7YW", "created_at": "2026-01-15 08:00:00"}
+    ]
+  }
+]

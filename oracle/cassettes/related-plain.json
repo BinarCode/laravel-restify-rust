@@ -1,0 +1,330 @@
+{
+    "version": 1,
+    "scenario": "related-plain",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "belongs-to-many-with-pivot",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "tags": [
+                                {
+                                    "id": 1,
+                                    "name": "rust",
+                                    "created_at": "2026-01-01T09:00:00.000000Z",
+                                    "updated_at": "2026-01-01T09:00:00.000000Z",
+                                    "pivot": {
+                                        "post_id": 1,
+                                        "tag_id": 1,
+                                        "position": 2
+                                    }
+                                },
+                                {
+                                    "id": 2,
+                                    "name": "laravel",
+                                    "created_at": "2026-01-01T09:00:00.000000Z",
+                                    "updated_at": "2026-01-01T09:00:00.000000Z",
+                                    "pivot": {
+                                        "post_id": 1,
+                                        "tag_id": 2,
+                                        "position": 1
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "belongs-to",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/1?related=post",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 1,
+                            "body": "Great read",
+                            "created_at": "2026-01-02T10:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "post": {
+                                "id": 1,
+                                "user_id": 1,
+                                "title": "Laravel for Rust",
+                                "body": "A new framework for Rust developers.",
+                                "votes": 10,
+                                "featured": 1,
+                                "rating": "4.50",
+                                "internal_notes": null,
+                                "published_at": "2026-01-02T09:00:00.000000Z",
+                                "created_at": "2026-01-02T09:00:00.000000Z",
+                                "updated_at": "2026-01-02T09:00:00.000000Z",
+                                "deleted_at": null
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "on-index",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/tags?related=posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/tags",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/tags?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/tags",
+                        "prev": null,
+                        "filters": "/api/restify/tags/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "api"
+                            },
+                            "relationships": {
+                                "posts": [
+                                    {
+                                        "id": 2,
+                                        "user_id": 1,
+                                        "title": "Restify",
+                                        "body": "APIs for humans and agents",
+                                        "votes": 30,
+                                        "featured": 0,
+                                        "rating": "3.00",
+                                        "internal_notes": null,
+                                        "published_at": "2026-01-03T12:30:00.000000Z",
+                                        "created_at": "2026-01-03T12:00:00.000000Z",
+                                        "updated_at": "2026-01-03T12:30:00.000000Z",
+                                        "deleted_at": null,
+                                        "pivot": {
+                                            "tag_id": 3,
+                                            "post_id": 2,
+                                            "position": 1
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "laravel"
+                            },
+                            "relationships": {
+                                "posts": [
+                                    {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "title": "Laravel for Rust",
+                                        "body": "A new framework for Rust developers.",
+                                        "votes": 10,
+                                        "featured": 1,
+                                        "rating": "4.50",
+                                        "internal_notes": null,
+                                        "published_at": "2026-01-02T09:00:00.000000Z",
+                                        "created_at": "2026-01-02T09:00:00.000000Z",
+                                        "updated_at": "2026-01-02T09:00:00.000000Z",
+                                        "deleted_at": null,
+                                        "pivot": {
+                                            "tag_id": 2,
+                                            "post_id": 1,
+                                            "position": 1
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "tags",
+                            "attributes": {
+                                "name": "rust"
+                            },
+                            "relationships": {
+                                "posts": [
+                                    {
+                                        "id": 1,
+                                        "user_id": 1,
+                                        "title": "Laravel for Rust",
+                                        "body": "A new framework for Rust developers.",
+                                        "votes": 10,
+                                        "featured": 1,
+                                        "rating": "4.50",
+                                        "internal_notes": null,
+                                        "published_at": "2026-01-02T09:00:00.000000Z",
+                                        "created_at": "2026-01-02T09:00:00.000000Z",
+                                        "updated_at": "2026-01-02T09:00:00.000000Z",
+                                        "deleted_at": null,
+                                        "pivot": {
+                                            "tag_id": 1,
+                                            "post_id": 1,
+                                            "position": 2
+                                        }
+                                    },
+                                    {
+                                        "id": 4,
+                                        "user_id": 2,
+                                        "title": "Rust ownership explained",
+                                        "body": "Borrowing, moving and lifetimes.",
+                                        "votes": 20,
+                                        "featured": 1,
+                                        "rating": "4.75",
+                                        "internal_notes": null,
+                                        "published_at": "2026-01-05T08:00:00.000000Z",
+                                        "created_at": "2026-01-05T07:00:00.000000Z",
+                                        "updated_at": "2026-01-05T08:00:00.000000Z",
+                                        "deleted_at": null,
+                                        "pivot": {
+                                            "tag_id": 1,
+                                            "post_id": 4,
+                                            "position": 1
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "empty-relation",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3?related=tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "3",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 2,
+                            "title": "Untitled draft",
+                            "body": null,
+                            "excerpt": "",
+                            "votes": 20,
+                            "featured": 0,
+                            "rating": null,
+                            "published_at": null,
+                            "created_at": "2026-01-04T08:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "tags": []
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

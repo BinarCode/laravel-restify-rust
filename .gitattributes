@@ -1,0 +1,31 @@
+# Text files are checked out with LF everywhere: rustfmt, the shell scripts and the recordings
+# expect it.
+* text=auto eol=lf
+
+# Binary files.
+*.png binary
+*.pdf binary
+*.jpg binary
+
+# Copied in from elsewhere: not counted in the language bar.
+site/vendor/** linguist-vendored
+
+# Made by a tool: collapsed in diffs and not counted in the language bar.
+oracle/cassettes/** linguist-generated
+imported/** linguist-generated
+site/docs/** linguist-generated
+site/llms-full.txt linguist-generated
+site/sitemap.xml linguist-generated
+Cargo.lock linguist-generated
+
+# What Composer downloads for the PHP package: GitHub builds that download with `git archive`,
+# which leaves out every path marked export-ignore. Everything at the root is left out, then
+# the few paths a PHP application needs are put back: composer.json, the licence and php/
+# without its tests and docs. Cargo doesn't read these lines: it packages a crate from its
+# Cargo.toml and the .gitignore rules.
+/*                  export-ignore
+/composer.json      -export-ignore
+/LICENSE            -export-ignore
+/php                -export-ignore
+/php/docs           export-ignore
+/php/tests          export-ignore

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating from Restify for PHP · Restify for Laravel for Rust</title>
+<meta name="description" content="Move a PHP Restify API to Rust, and prove it answers the same.">
+<link rel="canonical" href="https://restify-rust.example/docs/migrating-from-php.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="migrating-from-php.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Migrating from Restify for PHP</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html" aria-current="page">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Migrating from PHP</b></p>
+      <h1>Migrating from Restify for PHP</h1>
+      <p class="lede">move a PHP Restify API to Rust, and prove it answers the same.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#export-the-php-application">Export the PHP application</a></li>
+        <li><a href="#create-the-rust-application">Create the Rust application</a></li>
+        <li><a href="#check-what-wont-migrate">Check what won't migrate</a></li>
+        <li><a href="#record-what-php-answers">Record what PHP answers</a></li>
+        <li><a href="#import">Import</a></li>
+        <li><a href="#testing-against-a-copy-of-the-database">Testing against a copy of the database</a></li>
+        <li><a href="#working-through-the-tasks">Working through the tasks</a></li>
+        <li><a href="#reading-a-replay-failure">Reading a replay failure</a></li>
+        <li><a href="#when-php-answers-wrongly">When PHP answers wrongly</a></li>
+        <li class="sub"><a href="#where-restify-for-rust-doesnt-copy-php">Where Restify for Rust doesn't copy PHP</a></li>
+        <li><a href="#a-difference-that-isnt-fixed-yet">A difference that isn't fixed yet</a></li>
+        <li><a href="#what-the-import-writes">What the import writes</a></li>
+        <li><a href="#cutting-over">Cutting over</a></li>
+        <li class="sub"><a href="#trust-every-host-your-clients-use">Trust every host your clients use</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>This guide moves an API built with Restify for PHP to Restify for Rust, so that it answers every request the same way, only faster. It is one command plus a list of tasks, not one command alone. The import writes everything it can translate. Everything it can't, such as the body of a policy method, becomes a numbered task in <code class="whole">MIGRATION.md</code>, with a closed stub in the code until the task is done.</p>
+<p>You know you are done when the Rust application replays every recording of what PHP answered, and gets the same answer.</p>
+<p>For an AI coding agent, <code class="whole">restify:install</code> writes the skill <code class="whole">restify-migrate</code>, which follows this guide step by step.</p>
+<h2 id="how-it-works">How it works <a class="anchor" href="#how-it-works" aria-label="Link to How it works">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">Where</th><th scope="col">Command</th></tr></thead>
+<tbody>
+<tr><td>1. Describe the PHP application</td><td>PHP</td><td><code class="whole">php artisan restify:export</code></td></tr>
+<tr><td>2. Create the Rust application</td><td>Rust</td><td><code>git clone --branch 0.x https://github.com/laravel/rust.git my-api</code></td></tr>
+<tr><td>3. List what won't migrate</td><td>Rust</td><td><code>restify:import &lt;manifest&gt; --check</code></td></tr>
+<tr><td>4. Record what PHP answers</td><td>PHP</td><td><code class="whole">php artisan restify:record</code></td></tr>
+<tr><td>5. Generate the Rust code and its tasks</td><td>Rust</td><td><code class="whole">restify:import &lt;manifest&gt;</code></td></tr>
+<tr><td>6. Do the tasks until the recordings replay</td><td>Rust</td><td><code>cargo test --test restify_parity</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="export-the-php-application">Export the PHP application <a class="anchor" href="#export-the-php-application" aria-label="Link to Export the PHP application">#</a></h2>
+<p>The two PHP commands, <code class="whole">restify:export</code> and <code class="whole">restify:record</code>, come in a small Composer package. Install it in the PHP application, as a development dependency. It needs Restify for PHP 10.4.59 or later, and Laravel 12 or 13:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">composer</span> require <span class="t-c">--dev</span> binarcode/laravel-restify-rust-migrate</code></pre>
+<p>Then run:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:export <span class="t-c">--pretty</span></code></pre>
+<p>It writes <code class="whole">restify-manifest.json</code>: the repositories, their fields, filters, relationships and policies, the models and their database columns, the routes, and the parts of the configuration Restify reads. It never runs your closures and never exports a secret. The package's <code class="whole">docs/manifest.md</code> lists everything in it: https://github.com/BinarCode/laravel-restify-rust/blob/main/php/docs/manifest.md.</p>
+<p>The <code class="whole">issues</code> list at the end of the file names each part the export couldn't read, such as a <code class="whole">fields()</code> method that needs a logged-in user. The import can't translate those parts. Fix them in PHP and export again, or plan to write them by hand.</p>
+<h2 id="create-the-rust-application">Create the Rust application <a class="anchor" href="#create-the-rust-application" aria-label="Link to Create the Rust application">#</a></h2>
+<p>Copy the official starter application. This needs only Git and Rust 1.99 or later:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">git</span> clone <span class="t-c">--depth</span> 1 <span class="t-c">--branch</span> 0.x https://github.com/laravel/rust.git my-api
+<span class="t-m">cd</span> my-api
+<span class="t-m">rm</span> <span class="t-c">-rf</span> .git &amp;&amp; git init
+<span class="t-m">cargo</span> run -- key:generate</code></pre>
+<p><code class="whole">key:generate</code> creates <code class="whole">.env</code> from <code class="whole">.env.example</code> and writes a new <code class="whole">APP_KEY</code>. With the new Laravel CLI installed (the framework's <code class="whole">installation.md</code>), <code class="whole">laravel new my-api --rust</code> does all of this in one step. Laravel Herd's <code class="whole">laravel</code> command is an older installer, without <code class="whole">--rust</code>: <code class="whole">laravel --version</code> must start with <code class="whole">Laravel CLI</code>.</p>
+<p>Then add Restify to <code class="whole">Cargo.toml</code>, with the features the migration uses:</p>
+<pre><code tabindex="0" class="language-toml">[dependencies]
+laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }</code></pre>
+<p>Use the database the PHP application uses. The starter's <code class="whole">laravel-rust</code> line has <code class="whole">database-postgres</code>: replace it with <code class="whole">database-sqlite</code> or <code class="whole">database-mysql</code> (for MySQL and MariaDB) if PHP uses one of those, and set <code class="whole">DB_CONNECTION</code> and <code class="whole">DATABASE_URL</code> in <code class="whole">.env</code>. For MariaDB, start <code class="whole">DATABASE_URL</code> with <code class="whole">mariadb://</code>, so the framework writes MariaDB's SQL. When the feature is missing, <code class="whole">restify:import</code> adds a task that says which one to add.</p>
+<pre><code tabindex="0" class="language-ini"># SQLite: the full path of the PHP application's file. `mode=rw` stops with an
+# error if the path is wrong, instead of creating a new empty file.
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite:///var/www/php-app/database/database.sqlite?mode=rw
+
+# PostgreSQL
+DB_CONNECTION=postgres
+DATABASE_URL=postgres://user:password@127.0.0.1/php_db
+
+# MySQL (for MariaDB, start the URL with mariadb://)
+DB_CONNECTION=mysql
+DATABASE_URL=mysql://user:password@127.0.0.1/php_db</code></pre>
+<p>Restify needs one exact version of the framework, and says so in its <code class="whole">Cargo.toml</code> (<code class="whole">laravel-rust = "=0.1.x"</code>). So adding Restify can move the starter's <code class="whole">laravel-rust</code> to that version, up or down. Cargo does this on its own when it builds. To see the version in use, run <code class="whole">cargo tree -i laravel-rust</code>.</p>
+<p><code>restify:import --migrations</code> keeps MySQL's and MariaDB's column types: an <code class="whole">unsigned</code> integer is read into a Rust type that holds every value it can have (a <code class="whole">tinyint unsigned</code> is an <code class="whole">i16</code>) and stays <code class="whole">unsigned</code> in the migration; an <code class="whole">enum(..)</code> keeps its values in the migration and gets a <code class="whole">one_of</code> rule when PHP has none; a <code class="whole">year</code> is an <code class="whole">i32</code>; a <code class="whole">bit(1)</code> is a <code class="whole">bool</code>; a MariaDB <code class="whole">json</code> column, which MariaDB reports as <code class="whole">longtext</code>, is JSON when the model casts it to <code class="whole">array</code> or <code class="whole">json</code>. An index keeps PHP's name when it isn't the usual one, and a name longer than MySQL's 64 characters is shortened.</p>
+<p>For a PHP application on SQLite, the import adds a task to turn on SQLite's write-ahead log: <code class="whole">journal_mode=wal</code> in <code class="whole">DATABASE_URL</code>, such as <code>sqlite://database/database.sqlite?mode=rwc&amp;journal_mode=wal</code>. It made creating records about three times faster in the benchmark. The setting is stored in the database file, so once the Rust application has opened the file, the PHP application that shares it uses the log too. Read <a href="sanctum.html#many-token-requests-on-sqlite">Many token requests on SQLite</a> before you turn it on: it says what that means for backups, how to check it is on, and how to go back. Leave it out if you'd rather keep the file as it is.</p>
+<p>Register Restify in <code class="whole">src/app.rs</code>, so that the application has Restify's commands. The import later replaces this line with the providers it generates.</p>
+<pre><code tabindex="0" class="language-rust">Application::configure()
+    .with_providers(|providers| {
+        providers.add(restify::Restify::new());
+    })</code></pre>
+<p>Then write the skills for AI coding agents, and the script that prints where these guides are:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> run -- restify:install</code></pre>
+<p>Where the build goes: the starter's <code class="whole">.cargo/config.toml</code> sends most of it to <code>~/.cargo/build/laravel-rust</code>, a cache that every Laravel application on the machine shares (the framework's <code class="whole">development.md</code>, "The shared build cache"). Clean one application with <code class="whole">cargo clean --workspace</code>. A plain <code class="whole">cargo clean</code> deletes the shared cache too. To keep the whole build in <code class="whole">target/</code>, delete the <code class="whole">build-dir</code> line.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Turn it on when</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">sanctum</code></td><td>The PHP routes use <code class="whole">auth:sanctum</code>. API clients keep their tokens (<a href="sanctum.html">Sanctum tokens</a>).</td></tr>
+<tr><td><code class="whole">import</code></td><td>You run <code class="whole">restify:import</code>. Remove it after the migration.</td></tr>
+<tr><td><code class="whole">testing</code></td><td>Only in <code class="whole">[dev-dependencies]</code>: the replay of the recordings.</td></tr>
+<tr><td><code class="whole">mcp</code>, <code class="whole">openapi</code></td><td>On by default (<a href="installation.html#choosing-features">Installation</a>).</td></tr>
+</tbody>
+</table></div>
+<h2 id="check-what-wont-migrate">Check what won't migrate <a class="anchor" href="#check-what-wont-migrate" aria-label="Link to Check what won&#x27;t migrate">#</a></h2>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> run -- restify:import ../php-app/restify-manifest.json <span class="t-c">--check</span></code></pre>
+<p>This prints what the PHP application uses that Restify for Rust doesn't serve the same way, each with the reason, and writes nothing. Read it before you go on: if a line is something the application can't live without, the migration isn't ready yet.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">The PHP application uses</th><th scope="col">Why it doesn't migrate</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Base64File</code> fields, and a <code class="whole">File</code> or <code class="whole">Image</code> field without a nullable text column</td><td><code class="whole">Field::file</code> takes a file sent in a form, and keeps its path in such a column (<a href="files.html">Files and images</a>).</td></tr>
+<tr><td><code class="whole">HasActionLogs</code></td><td>Action logs aren't written.</td></tr>
+<tr><td>Sanctum's <code class="whole">statefulApi()</code></td><td>Single-page apps that log in with the session cookie get <code class="whole">401</code>: only bearer tokens are read (<a href="sanctum.html">Sanctum tokens</a>).</td></tr>
+<tr><td>A user model with a UUID or text key</td><td>Sanctum's <code class="whole">tokenable_id</code> is read as a number, so those users can't log in with a token.</td></tr>
+<tr><td><code class="whole">MorphTo</code> in <code class="whole">related()</code></td><td>It can't be shown with <code class="whole">?related=</code> yet. The model still declares it.</td></tr>
+<tr><td><code class="whole">MorphedByMany</code> in <code class="whole">related()</code></td><td>The import doesn't declare it. Restify serves it: declare it with <code class="whole">#[morphed_by_many]</code> and list it with <code class="whole">Related::many</code> (<a href="relationships.html">Relationships</a>).</td></tr>
+<tr><td>Through relationships in <code class="whole">related()</code></td><td>They can't be shown with <code class="whole">?related=</code> yet (<a href="relationships.html">Relationships</a>).</td></tr>
+<tr><td><code class="whole">canAttach</code>, <code class="whole">canDetach</code>, <code class="whole">canSync</code>, <code class="whole">attachCallback</code>, <code class="whole">detachCallback</code>, <code class="whole">$attachers</code>, <code class="whole">$detachers</code></td><td>Only <code class="whole">authorize</code> decides an attach, a detach or a sync, and the relationship itself does it.</td></tr>
+<tr><td>Laravel Scout</td><td><code class="whole">?search=</code> searches the database columns.</td></tr>
+<tr><td>The repository cache, the policy cache</td><td>Answers aren't cached, and policies are asked every time.</td></tr>
+<tr><td><code>search.use_joins_for_belongs_to</code> or <code>sort.use_joins_for_belongs_to</code></td><td>Not served. Search and sort by a related model's column with a scope (<a href="filtering.html#scopes">Scopes</a>).</td></tr>
+<tr><td>A field class other than plain <code class="whole">field()</code>, such as a relation field in <code class="whole">fields()</code></td><td>Only plain fields are translated. The others are written by hand.</td></tr>
+<tr><td><code class="whole">hidden(fn ..)</code> on a field</td><td>It gets a stub gate that refuses. Nobody sees or sends the field until its task translates the closure.</td></tr>
+<tr><td>A global scope on a model, as the manifest's <code class="whole">global_scopes</code> lists them. A manifest from before that key existed doesn't list them, so the import guesses: a method that calls <code class="whole">addGlobalScope</code>, or a trait it doesn't know</td><td>The repository's <code class="whole">query()</code> stub keeps no rows until its task adds the same filter.</td></tr>
+<tr><td><code class="whole">$id</code> other than <code class="whole">id</code> on a repository</td><td>Rust shows the model's primary key as each resource's <code class="whole">id</code>.</td></tr>
+<tr><td><code class="whole">$with</code> on a repository</td><td>Rust shows a relationship only when the client asks for it with <code class="whole">?related=</code>.</td></tr>
+<tr><td>A <code class="whole">related()</code> entry built by a closure</td><td>Only relationships declared on the model are loaded.</td></tr>
+<tr><td>An order of <code class="whole">$match</code>, <code class="whole">$search</code> and <code class="whole">$sort</code> that no order of <code class="whole">fields()</code> keeps</td><td><code class="whole">GET /filters</code> lists the fields in another order. A client that reads the list by name isn't affected.</td></tr>
+<tr><td>GraphQL</td><td>Only JSON:API and MCP are served.</td></tr>
+<tr><td>A <code class="whole">prefix</code> outside <code class="whole">api/</code></td><td>A repository's prefix is served inside the <code class="whole">api</code> group only.</td></tr>
+<tr><td>Middleware in <code class="whole">restify.middleware</code> other than <code class="whole">api</code> and <code class="whole">auth:sanctum</code></td><td>It gets a stub that answers <code class="whole">501</code> to every request until it is written again as framework middleware. Another <code class="whole">auth:</code> guard means a login is still needed: its inputs refuse guests.</td></tr>
+<tr><td>Password hashing other than bcrypt</td><td>Stored passwords wouldn't verify.</td></tr>
+<tr><td>Overridden repository methods Rust has no hook for</td><td>Each becomes a task that says what to do.</td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">MIGRATION.md</code> repeats the list, and adds the known differences every migration has, such as a <code class="whole">404</code> message that names the PHP model class.</p>
+<h2 id="record-what-php-answers">Record what PHP answers <a class="anchor" href="#record-what-php-answers" aria-label="Link to Record what PHP answers">#</a></h2>
+<p>The recordings prove the migration: each one is a request PHP answered, with its answer. Record against a database with real data, such as a copy of production:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:record <span class="t-c">--generate</span> <span class="t-c">--as</span>=admin@example.com <span class="t-c">--as</span>=member@example.com</code></pre>
+<p>Pass one <code class="whole">--as</code> user for each kind of user that sees different data. <code class="whole">--generate</code> writes these scenarios to <code class="whole">restify-oracle/scenarios</code>, and stops:</p>
+<ul>
+<li>One per repository, with every step sent as each <code class="whole">--as</code> user.
+</li>
+<li><code class="whole">guest</code>: each list, and the first record of each public repository, sent without a token.
+</li>
+<li><code class="whole">auth</code>, when PHP serves <code class="whole">Route::restifyAuth()</code>: logins and registrations that fail, and one registration that succeeds. Its new token is marked <code class="whole">volatile</code>.
+</li></ul>
+<p>Read them. Remove requests that would put private data in a file. Add the requests your clients really send, including writes and a successful login, which needs a real password. Then record:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">php</span> artisan restify:record <span class="t-c">--scenarios</span>=restify-oracle/scenarios <span class="t-c">--allow-writes</span></code></pre>
+<p>To record an upload, give the step's <code class="whole">request</code> a <code class="whole">files</code> key, such as <code>"files": {"avatar": {"path": "../files/photo.png", "name": "photo.png", "type": "image/png"}}</code>. The path starts from the scenario's folder, so keep the files next to <code class="whole">restify-oracle/scenarios</code>, in <code class="whole">restify-oracle/files</code>: the Rust test reads them from there. A stored file gets a random name each time, so list where the response shows it in <code class="whole">hashed</code>, such as <code>"hashed": ["/data/attributes/avatar"]</code>. The name is then compared as <code class="whole">{hash}</code>.</p>
+<p>Each scenario runs in a database transaction that is rolled back, so the database is the same afterwards. Uploads go to the disk the field names, and a rollback doesn't remove them: record against a disk you can empty afterwards. Debug mode is off while recording, whatever <code class="whole">APP_DEBUG</code> says: a debug error page holds a stack trace that no other application can answer. Tokens aren't written to the recordings: a header holds <code>{{token:admin@example.com}}</code>, and the Rust test makes a token for that user when it replays. <code class="whole">--as</code> also applies to a scenario file that sets no <code class="whole">authorization</code> header. The cassettes are in <code class="whole">restify-oracle/cassettes</code>.</p>
+<p>A scenario file, key by key:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">scenario</code></td><td>The name. The cassette is <code class="whole">&lt;name&gt;.json</code>.</td></tr>
+<tr><td><code class="whole">now</code></td><td>The time the clock is frozen at while recording and replaying, such as <code class="whole">2026-01-15T10:00:00Z</code>.</td></tr>
+<tr><td><code class="whole">headers</code></td><td>Headers sent with every step, such as <code>"accept": "application/json"</code>.</td></tr>
+<tr><td><code class="whole">headers.authorization</code></td><td><code>"Bearer {{token:&lt;id or email&gt;}}"</code> sends the steps as that user. <code class="whole">null</code> sends them as a guest.</td></tr>
+<tr><td><code class="whole">steps[].id</code></td><td>The step's name, unique in the scenario.</td></tr>
+<tr><td><code class="whole">steps[].request</code></td><td><code class="whole">method</code>, <code class="whole">path</code> with its query, and optional <code class="whole">headers</code> and <code class="whole">body</code>. A step's <code class="whole">headers</code> override the scenario's, and <code class="whole">null</code> removes one.</td></tr>
+<tr><td><code class="whole">steps[].request.files</code></td><td>Uploads, by field: the file's <code class="whole">path</code> from the scenario's folder, its <code class="whole">name</code> and its <code class="whole">type</code>.</td></tr>
+<tr><td><code class="whole">steps[].hashed</code></td><td>JSON pointers to stored file names, which are random. The replay compares them as <code class="whole">{hash}</code>.</td></tr>
+<tr><td><code class="whole">steps[].volatile</code></td><td>JSON pointers to values that change on every run, such as <code class="whole">["/meta/token"]</code>. The replay checks that each has the same type, not the same value.</td></tr>
+<tr><td><code class="whole">config</code></td><td>Settings changed in PHP while recording, such as <code>{"restify.auth.frontend_app_url": "http://localhost"}</code>. The cassette keeps them. Set the Rust test up the same way.</td></tr>
+<tr><td><code class="whole">{{mail:&lt;step id&gt;}}</code> in a <code class="whole">path</code> or <code class="whole">body</code></td><td>The link that an earlier step emailed, such as a password reset link: its path and query. <code class="whole">{{mail:&lt;step id&gt;:token}}</code> is one value from its query. The cassette records each emailed link in the answer's <code class="whole">mail</code>.</td></tr>
+</tbody>
+</table></div>
+<p>Any method but <code class="whole">GET</code> needs <code class="whole">--allow-writes</code>. The package's <code class="whole">docs/recording.md</code> has the details: https://github.com/BinarCode/laravel-restify-rust/blob/main/php/docs/recording.md.</p>
+<h2 id="import">Import <a class="anchor" href="#import" aria-label="Link to Import">#</a></h2>
+<p>Copy the recordings first: the import writes one parity test for each cassette it finds.</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cp</span> <span class="t-c">-r</span> ../php-app/restify-oracle .
+<span class="t-m">cargo</span> run -- restify:import ../php-app/restify-manifest.json</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">--check</code></td><td>List what won't migrate, and write nothing.</td></tr>
+<tr><td><code class="whole">--migrations</code></td><td>Also write a migration for each table. Use it only when the tests start from an empty database, not from a copy of PHP's.</td></tr>
+<tr><td><code class="whole">--force</code></td><td>Overwrite the files that differ from what the import writes: your changes, or an older import's output.</td></tr>
+<tr><td><code class="whole">--path</code></td><td>The Rust application's folder, when you don't run the command inside it.</td></tr>
+</tbody>
+</table></div>
+<p>The import also registers Restify in the application: <code class="whole">pub mod restify_provider;</code> in <code class="whole">src/lib.rs</code>, and Restify's providers in <code class="whole">src/app.rs</code>, in <code class="whole">.with_providers(..)</code> after <code class="whole">Application::configure()</code>, in place of <code>providers.add(restify::Restify::new());</code>. If one of those files isn't laid out as <code class="whole">laravel new</code> leaves it, the import stops before writing anything and says what to add by hand.</p>
+<p>It replaces two files of the starter application: <code class="whole">src/models/user.rs</code> and <code class="whole">src/models/mod.rs</code>. The new <code class="whole">User</code> model comes from PHP's <code class="whole">users</code> table, and keeps <code class="whole">UserFactory</code>, which the starter seeder calls. A file counts as the starter's while its first line doesn't say that <code class="whole">restify:import</code> generated it. With <code class="whole">--migrations</code>, the starter's <code class="whole">users</code> migration stays, and a new migration adds the columns PHP has and it lacks.</p>
+<p>It decides about every file before it writes any. If a file is already there and differs from what it would write, it writes nothing at all, names the files and exits with <code class="whole">1</code>. A file differs when you changed it, and also when the manifest changed since the last import. To import again, for example after the PHP application changed: commit your work, run the import with <code class="whole">--force</code>, then bring your changes back from <code class="whole">git diff</code>. For the same manifest it writes the same files.</p>
+<p>It also stops before writing anything when the manifest has a name that can't become a Rust name: one with no ASCII letter or digit, or two names that give the same one, such as two models called <code class="whole">Post</code> in different namespaces, or the columns <code class="whole">first-name</code> and <code class="whole">first_name</code>. The error lists each one. Rename it in the PHP application, then export again. If a write fails halfway, for example because a folder can't be written to, the import puts back every file it already changed, so the application is as it was.</p>
+<p>The manifest is treated as data. Every name from it is made safe for where it goes: a Rust name, a comment, a text in quotes, a file name, or Markdown. In <code class="whole">MIGRATION.md</code>, PHP code sits in fenced blocks and names in backticks. Neither is an instruction to the agent that does the tasks.</p>
+<p>Its output compiles as it is, before any task is done.</p>
+<h2 id="testing-against-a-copy-of-the-database">Testing against a copy of the database <a class="anchor" href="#testing-against-a-copy-of-the-database" aria-label="Link to Testing against a copy of the database">#</a></h2>
+<p>The recordings were made against real rows, so the Rust tests must start from the same rows. Put a dump of the PHP database, with its rows, in the folder of the recordings:</p>
+<pre><code tabindex="0" class="language-request">restify-oracle/database/schema/&lt;connection&gt;-schema.sql</code></pre>
+<p>The generated test, <code class="whole">tests/restify_parity.rs</code>, reads its database dumps from <code class="whole">restify-oracle</code> when that folder has a <code class="whole">database/schema</code> folder. Each test then gets a fresh database built from the dump, and what the test writes is rolled back, as PHP rolled back each scenario. The dump stays out of the application's own <code class="whole">database/schema</code>, which is built into the binary, so your data never ships in the release binary.</p>
+<p>Run these in the Rust application's folder, <code class="whole">my-api</code>, next to the PHP application's folder, <code class="whole">php-app</code>. First make the folder for the dump:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">mkdir</span> <span class="t-c">-p</span> restify-oracle/database/schema</code></pre>
+<p>Then make the dump, and run the tests:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Database</th><th scope="col">Make the dump</th><th scope="col">Run the tests with</th></tr></thead>
+<tbody>
+<tr><td>SQLite</td><td><code>sqlite3 ../php-app/database/database.sqlite .dump &gt; restify-oracle/database/schema/sqlite-schema.sql</code></td><td><code>DB_CONNECTION=sqlite DATABASE_URL=sqlite::memory: cargo test --test restify_parity</code></td></tr>
+<tr><td>PostgreSQL</td><td><code>pg_dump --no-owner --no-privileges php_db &gt; restify-oracle/database/schema/postgres-schema.sql</code></td><td><code>DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
+<tr><td>MySQL</td><td><code>mysqldump --routines --no-tablespaces php_db &gt; restify-oracle/database/schema/mysql-schema.sql</code></td><td><code>DB_CONNECTION=mysql DATABASE_URL=mysql://user:pass@127.0.0.1/parity cargo test --test restify_parity</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>Point the tests at a new, empty database, such as <code class="whole">parity</code>, never at the PHP database itself. Laravel for Rust creates numbered copies of it, such as <code class="whole">parity_1</code>, and rebuilds them from the dump.
+</li>
+<li>PostgreSQL and MySQL need the <code class="whole">psql</code> or <code class="whole">mysql</code> client on the <code class="whole">PATH</code> to load the dump. In-memory SQLite loads it without a client.
+</li>
+<li>The dump holds PHP's <code class="whole">migrations</code> table. A Rust migration with a name already in it is skipped, such as <code class="whole">laravel new</code>'s <code>0001_01_01_000000_create_users_table</code>, which has the same name as Laravel 11's. Delete any other starter migration whose tables the dump already has, or the test database can't be built.
+</li>
+<li>Make the dump again whenever you record again, so the rows match the recordings.
+</li></ul>
+<p>What has been proven, and how:</p>
+<ul>
+<li>The import's own check replays recordings made from seeded data, on SQLite and on PostgreSQL.
+</li>
+<li>Recordings made by <code class="whole">restify:record</code> with a token replay against a <code class="whole">sqlite3 .dump</code> of the database they were recorded on, on in-memory SQLite. Without the dump, the same tests fail with "no such table". This was checked by hand on Restify's test application. It isn't part of Restify's test suite yet.
+</li></ul>
+<p>What hasn't been proven: loading a PostgreSQL or a MySQL dump with <code class="whole">psql</code> or <code class="whole">mysql</code>, and a dump that holds something the framework's loader doesn't expect, such as a PostgreSQL extension. If the test database can't be built, the error names the dump.</p>
+<h2 id="working-through-the-tasks">Working through the tasks <a class="anchor" href="#working-through-the-tasks" aria-label="Link to Working through the tasks">#</a></h2>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> build
+<span class="t-m">cargo</span> test <span class="t-c">--test</span> restify_parity</code></pre>
+<p>Each task in <code class="whole">MIGRATION.md</code> has a number, the PHP code to read, the Rust code to change, what to do, and the guide to read. The code has a <code class="whole">// TODO(restify-import #n)</code> marker at the same place. Until a task is done its code stays closed:</p>
+<ul>
+<li>A stubbed policy method or gate refuses. So does the gate of a field PHP hides with a closure.
+</li>
+<li>A stubbed action, getter or middleware answers <code class="whole">501</code>. This includes app-wide middleware from <code class="whole">restify.middleware</code>, and a login guard other than Sanctum.
+</li>
+<li>A stubbed filter keeps no rows. A stubbed sort keeps the order.
+</li>
+<li>A stubbed <code class="whole">query()</code> keeps no rows: for <code class="whole">mainQuery</code>, <code class="whole">indexQuery</code> and <code class="whole">showQuery</code>, and for a model's global scope.
+</li>
+<li>A validation rule the import can't translate refuses the field (<code class="whole">prohibited</code>) until its task writes it. This also applies to an advanced filter's rule object, and to an action's nested keys, such as <code class="whole">items.*.id</code>. The import translates every rule the framework has a rule for that checks the same. It leaves closed the rules that compare a field with a value, such as <code class="whole">required_if:role,admin</code>: PHP compares loosely, so <code class="whole">1</code> matches <code class="whole">true</code>, and the framework compares exactly, so Rust would let through what PHP refuses. In an advanced filter, <code class="whole">date</code> becomes <code class="whole">Rule::date()</code>, which takes a date as <code class="whole">2026-01-31</code> only. PHP also takes other forms, such as <code class="whole">2026-01-31 10:00</code>.
+</li>
+<li>A field list the export couldn't read, such as a <code class="whole">fieldsForStore</code> that threw, shows and writes no field.
+</li></ul>
+<p>So an unfinished migration answers <code class="whole">403</code> or <code class="whole">501</code> where PHP answered, never with data PHP would have hidden.</p>
+<p>Do the tasks one group at a time, in the order <code class="whole">MIGRATION.md</code>'s "Tasks by kind" lists them. After each group, run the parity test. The number of cassettes that replay should go up, and never down. Delete each marker when its task is done: <code>grep -rn "TODO(restify-import" src</code> lists what is left.</p>
+<h2 id="reading-a-replay-failure">Reading a replay failure <a class="anchor" href="#reading-a-replay-failure" aria-label="Link to Reading a replay failure">#</a></h2>
+<p>A cassette that doesn't replay prints the step's name, then what PHP answered and what Rust answered:</p>
+<pre><code tabindex="0" class="language-request">--- PHP:
+{ <span class="t-p">"status"</span>: 200, <span class="t-p">"headers"</span>: { .. }, <span class="t-p">"body"</span>: { <span class="t-p">"data"</span>: [ .. ] } }
+--- Rust:
+{ <span class="t-p">"status"</span>: 403, <span class="t-p">"headers"</span>: { .. }, <span class="t-p">"body"</span>: { <span class="t-p">"message"</span>: <span class="t-s">"Unauthorized to view repository posts. Check \"allowRestify\" policy."</span> } }</code></pre>
+<p>Find the first difference, then:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Rust answers</th><th scope="col">Usually</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">403</code> where PHP answered <code class="whole">200</code></td><td>A policy method or a gate is still a stub.</td></tr>
+<tr><td><code class="whole">501</code></td><td>An action, a getter or a middleware is still a stub.</td></tr>
+<tr><td>An attribute too many or missing</td><td>A field's visibility, <code class="whole">can_see</code>, or a computed value.</td></tr>
+<tr><td>Other rows, or another order</td><td>A scope, a filter, a sort, or <code class="whole">Repository::query</code>.</td></tr>
+<tr><td><code class="whole">422</code> with another message</td><td>A validation rule.</td></tr>
+<tr><td>Another value in one attribute</td><td>A cast, a computed value, or the number of decimals.</td></tr>
+</tbody>
+</table></div>
+<p>Change the Rust code until the answers match. Never edit a cassette.</p>
+<h2 id="when-php-answers-wrongly">When PHP answers wrongly <a class="anchor" href="#when-php-answers-wrongly" aria-label="Link to When PHP answers wrongly">#</a></h2>
+<p>Sometimes the recording shows a PHP bug, such as a <code class="whole">500</code>. Don't copy the bug, and don't fix it on your own: ask the owner. If the owner agrees that Rust may answer differently, add the step to <code>restify-oracle/divergences.json</code>, with the JSON pointer of what differs and the reason:</p>
+<pre><code tabindex="0" class="language-json">[
+    {
+        <span class="t-p">"id"</span>: <span class="t-s">"php-500-on-empty-search"</span>,
+        <span class="t-p">"scenario"</span>: <span class="t-s">"posts-index"</span>,
+        <span class="t-p">"step"</span>: <span class="t-s">"search-with-no-term"</span>,
+        <span class="t-p">"pointer"</span>: <span class="t-s">"/status"</span>,
+        <span class="t-p">"reason"</span>: <span class="t-s">"PHP answers 500 when ?search= is empty. The owner chose a 200 with every post."</span>
+    }
+]</code></pre>
+<p>The replay then ignores that difference, and fails if it ever goes away, so the list never holds a stale line.</p>
+<h3 id="where-restify-for-rust-doesnt-copy-php">Where Restify for Rust doesn't copy PHP <a class="anchor" href="#where-restify-for-rust-doesnt-copy-php" aria-label="Link to Where Restify for Rust doesn&#x27;t copy PHP">#</a></h3>
+<p>Restify for Rust answers these cases differently from PHP on purpose. Most are PHP bugs that Rust fixes instead of copying. Add each one your recordings show to <code class="whole">divergences.json</code>, with the reason.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">PHP answers</th><th scope="col">Rust answers</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">POST /api/logout</code> with a valid token</td><td><code class="whole">500</code> <code class="whole">Server Error</code>, after deleting the token</td><td><code class="whole">200</code> <code>{"message": "Successfully logged out."}</code>, after deleting the token</td></tr>
+<tr><td>A path naming no repository, such as <code class="whole">GET /api/restify/widgets</code></td><td><code class="whole">500</code> <code class="whole">Server Error</code></td><td><code class="whole">404</code> <code>{"message": "Repository widgets not found."}</code></td></tr>
+<tr><td><code class="whole">?filters=</code> that isn't a base64-encoded JSON list</td><td><code class="whole">500</code> <code class="whole">Server Error</code></td><td><code class="whole">422</code>, a validation error of <code class="whole">filters</code> that says what to send</td></tr>
+<tr><td><code>apply-restify-advanced-filters</code> with a <code class="whole">filters</code> body that isn't a list</td><td><code class="whole">500</code> <code class="whole">Server Error</code></td><td><code class="whole">422</code>, a validation error of <code class="whole">filters</code></td></tr>
+<tr><td><code>apply-restify-advanced-filters</code> with <code class="whole">?filters=</code> and no <code class="whole">filters</code> in the body</td><td><code class="whole">500</code> <code class="whole">Server Error</code></td><td>The list filtered by <code class="whole">?filters=</code>, as on <code class="whole">GET</code></td></tr>
+<tr><td><code class="whole">GET /api/restify/search</code> when a globally searchable repository has its own prefix</td><td><code class="whole">403</code> for the whole search</td><td>The results, with each <code class="whole">link</code> under the repository's own prefix</td></tr>
+<tr><td>A bulk create or update item that breaks any rule its field has its own message for, such as <code class="whole">required</code> or <code class="whole">in</code></td><td>The rule's default message, such as "The 1.title field is required." or "The selected 0.status is invalid.": PHP looks the messages up under a wrong key (<code class="whole">*title.required</code>), so it never finds them</td><td>The field's own message, such as "A post needs a title.", as on the single endpoints</td></tr>
+<tr><td>A list with <code class="whole">?related=</code> naming a relationship whose model the user may not see</td><td><code class="whole">403</code> "You are not authorized to see the [App\Models\Task] relationship from the BelongsTo field from the BelongsTo field. Check the [show] method from the [App\Policies\TaskPolicy]"</td><td><code class="whole">403</code> "You are not authorized to see the task relationship: the tasks repository refuses to show it. Check what its <code class="whole">authorize</code> answers for <code class="whole">Action::Show</code>.": Rust has no PHP class or policy to name</td></tr>
+<tr><td>A field with <code class="whole">required</code> and <code class="whole">string</code>, sent as <code class="whole">""</code></td><td><code class="whole">422</code> with two messages, "The title field is required." and "The title field must be a string.": Laravel's <code class="whole">ConvertEmptyStringsToNull</code> middleware turns <code class="whole">""</code> into <code class="whole">null</code> before the rules run, and <code class="whole">null</code> isn't a string</td><td><code class="whole">422</code> with "The title field is required." only</td></tr>
+</tbody>
+</table></div>
+<h2 id="a-difference-that-isnt-fixed-yet">A difference that isn't fixed yet <a class="anchor" href="#a-difference-that-isnt-fixed-yet" aria-label="Link to A difference that isn&#x27;t fixed yet">#</a></h2>
+<p>Some differences are Restify for Rust's, not the migration's, such as the ones in <code class="whole">MIGRATION.md</code>'s "Known differences". A difference may also show only on one database. To keep the parity test green while one of these waits, list it in the test's own line, with the step, the JSON pointer and the reason:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">cassette!</span>(
+    errors,
+    <span class="t-s">"errors"</span>,
+    [(
+        <span class="t-s">"method-not-allowed-on-index"</span>,
+        <span class="t-s">"/body/message"</span>,
+        <span class="t-s">"A 405's message names the route and its methods in PHP; Rust answers `Method Not Allowed`."</span>,
+    )]
+);</code></pre>
+<p><code class="whole">mcp_cassette!</code> takes the same list, after its mode. Like <code class="whole">divergences.json</code>, each listed difference must still differ: when one is fixed, the test fails until you remove it. Use this only for a difference of Restify for Rust or of the database, never to hide a task that isn't done.</p>
+<p>For a difference on one database only, write the test as a function that picks its list:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-a">#[laravel::test(app = app)]</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> index_sort(app: Application) -&gt; laravel::Result&lt;()&gt; {
+    <span class="t-k">let</span> postgres = std::env::var(<span class="t-s">"TEST_DATABASE_URL"</span>).is_ok_and(|url| url.starts_with(<span class="t-s">"postgres"</span>));
+    <span class="t-k">let</span> except: &amp;[(&amp;str, &amp;str, &amp;str)] = <span class="t-k">if</span> postgres {
+        &amp;[
+            (<span class="t-s">"nullable-column"</span>, <span class="t-s">"/body/data"</span>, <span class="t-s">"PostgreSQL sorts NULL last when ascending; SQLite first."</span>),
+            (<span class="t-s">"nullable-column-descending"</span>, <span class="t-s">"/body/data"</span>, <span class="t-s">"PostgreSQL sorts NULL first when descending; SQLite last."</span>),
+        ]
+    } <span class="t-k">else</span> {
+        &amp;[]
+    };
+    replay_cassette(&amp;app, <span class="t-s">"index-sort"</span>, except).<span class="t-k">await</span>
+}</code></pre>
+<h2 id="what-the-import-writes">What the import writes <a class="anchor" href="#what-the-import-writes" aria-label="Link to What the import writes">#</a></h2>
+<p>From the manifest, the import writes:</p>
+<ul>
+<li>A model for each Eloquent model: its columns with their types and casts, its relationships, including polymorphic ones with their <code class="whole">#[morph]</code> enum, and soft deletes.
+</li>
+<li><code class="whole">UserFactory</code> for the user model, which <code class="whole">laravel new</code>'s seeder calls.
+</li>
+<li>A repository for each Restify repository: its fields and their visibility, search, match, sort, group-by, advanced filters with their rules, relationships with their pivot fields, nested routes, <code class="whole">PER_PAGE</code>, <code class="whole">prefix()</code>, <code class="whole">PUBLIC</code>, its own middleware, global search, and the MCP tools of <code class="whole">HasMcpTools</code>, with <code class="whole">fields_for</code> when <code class="whole">fieldsForMcpIndex</code> or <code class="whole">fieldsForMcpShow</code> lists other fields.
+</li>
+<li>The fields in an order that keeps PHP's order of <code class="whole">$match</code>, <code class="whole">$search</code> and <code class="whole">$sort</code>, because <code class="whole">GET /filters</code> lists them in the order of <code class="whole">fields()</code>. When no order keeps all three, <code class="whole">--check</code> says so.
+</li>
+<li>An input for each repository, with the validation rules it can translate. A password arrives as a <code class="whole">String</code>, which the model's <code class="whole">PasswordHash</code> column hashes. A password column is never a response field.
+</li>
+<li>A <code class="whole">date</code> column, as a <code class="whole">Date</code> on every database. Clients write, filter and sort by it. When the model casts it to a date, the field shows it as PHP does, at midnight: <code>2026-01-02T00:00:00.000000Z</code>. A password input is a <code class="whole">Password</code>. Laravel's <code class="whole">boolean</code> rule on an advanced filter becomes <code class="whole">Rule::custom(php::Boolean)</code> (<a href="filtering.html#advanced-filters">Filtering</a>).
+</li>
+<li>A policy for each PHP policy, with one method per PHP method, including attach, detach and sync. A method whose PHP body only returns <code class="whole">true</code> or <code class="whole">false</code> gets that answer, with a comment that names the PHP source. Every other method is a task. A PHP method that also takes the related model, such as <code>attachUsers(User $user, Team $team, User $member)</code>, gets it too: <code class="whole">authorize</code> passes the model being attached, or all of them for a sync.
+</li>
+<li>Actions and getters, each as a stub with its task. PHP offers an action on the list and on each record unless it says otherwise. The import then writes <code class="whole">Custom::index_and_show</code>, which does the same.
+</li>
+<li>Nothing for a method that changes nothing: one that only returns its query, such as the <code class="whole">indexQuery</code>, <code class="whole">showQuery</code> and <code class="whole">mainQuery</code> that <code class="whole">restify:repository</code> writes, or one that only calls its parent's method.
+</li>
+<li><code class="whole">src/restify_provider.rs</code>, with Sanctum when the routes use it. When PHP's settings are stricter than Restify for Rust's defaults, it also writes <code class="whole">php_settings()</code>, registered after <code class="whole">restify()</code>. It sets the MCP server's mode, makes the MCP server read-only, and sets Sanctum's token lifetime (<code class="whole">sanctum.expiration</code>) to PHP's values. Each one applies unless its variable is set in the environment (<code class="whole">RESTIFY_MCP_MODE</code>, <code class="whole">RESTIFY_MCP_READ_ONLY</code>, <code class="whole">SANCTUM_EXPIRATION</code>). A repository whose <code class="whole">mcpAllowsIndex</code> returns <code class="whole">false</code> gets <code class="whole">.index(false)</code> on its <code class="whole">McpTools</code>. When PHP's <code class="whole">restify.middleware</code> has <code class="whole">AuthorizeRestify</code>, it also writes <code class="whole">view_restify</code>, the <code class="whole">viewRestify</code> gate as a middleware. PHP lets every request through in the <code class="whole">local</code> environment and asks the gate everywhere else, and so does <code class="whole">view_restify</code>. If PHP's gate is the package's default, which lets nobody in, <code class="whole">view_restify</code> refuses everyone too. If the PHP application wrote its own gate, <code class="whole">view_restify</code> refuses everyone until its task is done.
+</li>
+<li>The MCP server, at the path of PHP's <code class="whole">Mcp::web(..)</code> server, or <code class="whole">.without_mcp()</code> when PHP serves none. Rust serves one MCP server: <code class="whole">--check</code> lists each other one. This needs Restify's <code class="whole">mcp</code> feature, which is on by default. If <code class="whole">Cargo.toml</code> turns it off, a task says to turn it on and import again.
+</li>
+<li>File and image fields as <code class="whole">Field::file</code> and <code class="whole">Field::image</code>, with the disk, folder, name, name and size columns, <code class="whole">prunable</code> and <code class="whole">deletable</code> of PHP's field, and an <code class="whole">UploadedFile</code> in the input structs with the field's file rules. A closure that names or stores the file, and a temporary URL, become tasks (<a href="files.html">Files and images</a>).
+</li>
+<li><code class="whole">tests/restify_parity.rs</code>, with one test per recording. A recording of MCP requests gets one <code class="whole">mcp_cassette!</code> test for each PHP server it called. When the application has file fields, each test puts their disks in temporary folders first, so a replay never writes to the application's storage.
+</li>
+<li>With <code class="whole">--migrations</code>, a migration for each table, or for the columns PHP has that a starter migration lacks.
+</li></ul>
+<p>It leaves as a task anything that is code in PHP: policy and gate bodies, closures, custom filters, sorts and searches, computed values, hooks, actions, getters, middleware, and rules it can't translate. The fixture application of Restify's own tests gives 60 tasks for 10 repositories: about 6 per repository.</p>
+<h2 id="cutting-over">Cutting over <a class="anchor" href="#cutting-over" aria-label="Link to Cutting over">#</a></h2>
+<p>Switch production to the Rust application when all of these hold:</p>
+<ul>
+<li><code class="whole">cargo test</code> passes, and every recording replays or is listed in <code class="whole">divergences.json</code> with the owner's reason.
+</li>
+<li>No <code class="whole">TODO(restify-import</code> marker is left.
+</li>
+<li>The owner has read the <code class="whole">--check</code> list again and accepted each line.
+</li>
+<li>The Rust application reads the same database as PHP, and runs no migration that changes PHP's tables. Without <code class="whole">--migrations</code>, the import writes none.
+</li>
+<li>A token made by PHP works with Rust (<a href="sanctum.html">Sanctum tokens</a>).
+</li>
+<li>Both applications save files on the same disk, such as the same S3 bucket or the same <code class="whole">storage/app/public</code> folder, so each finds the files the other saved. A path in the database is only a path: the file must be there too. Point the Rust application's disk at PHP's before the switch, and check that a file uploaded through PHP shows in Rust.
+</li>
+<li>The release binary was built without the dump: it lives in <code class="whole">restify-oracle/</code>, not in <code class="whole">database/schema</code>.
+</li>
+<li>The PHP application can still be deployed, so you can switch back.
+</li>
+<li>Every host your clients use is trusted. See the next section.
+</li>
+<li>You went through <a href="production.html">Before you go to production</a>.
+</li>
+<li>The Rust application has PHP's <code class="whole">APP_KEY</code>, and sends email. Links that PHP emailed before the switch keep working: reset links, because the tokens stay in <code class="whole">password_reset_tokens</code>, and verification links, because Rust checks their signature with the same key. See <a href="authentication.html#forgot-and-reset-password">Authentication</a>.
+</li></ul>
+<h3 id="trust-every-host-your-clients-use">Trust every host your clients use <a class="anchor" href="#trust-every-host-your-clients-use" aria-label="Link to Trust every host your clients use">#</a></h3>
+<p>In production, Laravel for Rust answers <code class="whole">400</code> with <code class="whole">Bad request.</code> when a request's <code class="whole">Host</code> header is neither the host of <code class="whole">APP_URL</code> nor one of its subdomains. Laravel for PHP 11 and later checks no host unless the application calls <code class="whole">trustHosts()</code>. So a request that PHP served can fail after the switch, such as one from:</p>
+<ul>
+<li>a second domain, such as <code class="whole">api.example.org</code> when <code class="whole">APP_URL</code> is <code class="whole">https://example.com</code>;
+</li>
+<li>a load balancer's health check that calls the server by its IP address;
+</li>
+<li>a proxy that sends its own host, such as <code class="whole">localhost:8080</code>, instead of the client's.
+</li></ul>
+<p>Before the switch, set <code class="whole">APP_URL</code> to the address clients use. List any other host in <code class="whole">src/app.rs</code>. Include the <code class="whole">APP_URL</code> host too, because the list replaces it:</p>
+<pre><code tabindex="0" class="language-rust">.with_middleware(|middleware, _| {
+    middleware.trust_hosts([<span class="t-s">"example.com"</span>, <span class="t-s">"*.example.com"</span>, <span class="t-s">"example.org"</span>]);
+})</code></pre>
+<p>The <code class="whole">local</code> and <code class="whole">testing</code> environments check no host, so tests and a laptop never show the problem. Before the switch, send one request with each real host to the Rust application running with <code class="whole">APP_ENV=production</code>. See <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/middleware.md#trusting-hosts">Trusting hosts</a> in the framework's guide.</p>
+<p>Then remove the <code class="whole">import</code> feature from <code class="whole">Cargo.toml</code>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="testing.html" rel="prev"><small>Previous</small><b>Testing</b></a>
+      <a class="next" href="sanctum.html" rel="next"><small>Next</small><b>Sanctum tokens</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

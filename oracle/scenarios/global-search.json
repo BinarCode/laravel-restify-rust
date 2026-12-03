@@ -1,0 +1,98 @@
+{
+  "scenario": "global-search",
+  "description": "GET /search: every globally searchable repository the user may use, searched as its list is, each model with its title, subtitle and link.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json",
+    "authorization": "Bearer 1|ada-token"
+  },
+  "steps": [
+    {
+      "id": "search-as-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=rust"
+      }
+    },
+    {
+      "id": "search-as-bob",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=rust",
+        "headers": {
+          "authorization": "Bearer 2|bob-token"
+        }
+      }
+    },
+    {
+      "id": "search-as-cleo",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=e",
+        "headers": {
+          "authorization": "Bearer 4|cleo-token"
+        }
+      }
+    },
+    {
+      "id": "without-term",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search"
+      }
+    },
+    {
+      "id": "empty-term",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search="
+      }
+    },
+    {
+      "id": "nothing-found",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=zzz"
+      }
+    },
+    {
+      "id": "numeric-term-matches-the-key",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=2"
+      }
+    },
+    {
+      "id": "with-match-and-sort",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=r&sort=title&votes=10"
+      }
+    },
+    {
+      "id": "percent-matches-everything",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=%25"
+      }
+    },
+    {
+      "id": "advanced-filters-of-other-repositories",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=rust&filters=W3sia2V5IjogInN0YXR1cyIsICJ2YWx1ZSI6ICJkcmFmdCJ9XQ%3D%3D"
+      }
+    },
+    {
+      "id": "unauthenticated",
+      "request": {
+        "method": "GET",
+        "path": "/api/restify/search?search=rust",
+        "headers": {
+          "authorization": null
+        }
+      }
+    }
+  ]
+}

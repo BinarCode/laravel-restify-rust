@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authentication · Restify for Laravel for Rust</title>
+<meta name="description" content="The register, login, logout, password reset, email verification and profile endpoints of Restify for PHP.">
+<link rel="canonical" href="https://restify-rust.example/docs/authentication.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="authentication.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Authentication</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html" aria-current="page">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Authentication</h1>
+      <p class="lede">the register, login, logout, password reset, email verification and profile endpoints of Restify for PHP.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#register-login-and-logout">Register, login and logout</a></li>
+        <li class="sub"><a href="#too-many-tries">Too many tries</a></li>
+        <li class="sub"><a href="#the-tokens-table">The tokens table</a></li>
+        <li><a href="#forgot-and-reset-password">Forgot and reset password</a></li>
+        <li><a href="#verifying-emails">Verifying emails</a></li>
+        <li><a href="#changing-the-emails">Changing the emails</a></li>
+        <li><a href="#the-profile">The profile</a></li>
+        <li><a href="#fields-and-gates-on-guest-routes">Fields and gates on guest routes</a></li>
+        <li><a href="#settings">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Restify for PHP gives an application a register, login and logout API with <code class="whole">Route::restifyAuth()</code>, forgot and reset password, email verification, and a profile API for the logged-in user. This crate serves the same endpoints, with the same requests and answers, so a frontend keeps working after the move to Rust. Links that PHP emailed before the move keep working too.</p>
+<p>Each part is off until you turn it on. The login endpoints need the <code class="whole">sanctum</code> Cargo feature, because they hand out <a href="sanctum.html">Sanctum tokens</a>.</p>
+<p>The <a href="openapi.html#what-the-document-contains">OpenAPI document</a> lists each part you turn on, with the bodies its endpoints accept.</p>
+<h2 id="register-login-and-logout">Register, login and logout <a class="anchor" href="#register-login-and-logout" aria-label="Link to Register, login and logout">#</a></h2>
+<p>Add the Sanctum guard as a provider, then call <code class="whole">auth</code> with the repository of your user model. This is the example app's <code class="whole">src/lib.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::auth::Authenticate;
+<span class="t-k">use</span> restify::Restify;
+<span class="t-k">use</span> restify::auth::Sanctum;
+
+providers.add(Sanctum::&lt;User&gt;::new());
+
+<span class="t-k">let</span> restify = Restify::new()
+    .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+    .auth::&lt;UserRepository&gt;()
+    .profile::&lt;UserRepository&gt;()
+    .repository::&lt;PostRepository&gt;()
+    .repository::&lt;UserRepository&gt;();</code></pre>
+<p>The user model must derive <code class="whole">Authenticatable</code> and have <code class="whole">name</code>, <code class="whole">email</code> and <code class="whole">password</code> columns, with an integer key. A new application also needs <a href="#the-tokens-table">the tokens table</a>.</p>
+<p>The routes sit directly under <code class="whole">/api</code>, outside Restify's prefix and middleware, so a guest can reach them:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Body</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">POST /api/register</code></td><td><code class="whole">name</code>, <code class="whole">email</code>, <code class="whole">password</code>, <code class="whole">password_confirmation</code></td><td><code class="whole">200</code>, the new user and a token</td></tr>
+<tr><td><code class="whole">POST /api/login</code></td><td><code class="whole">email</code>, <code class="whole">password</code></td><td><code class="whole">200</code>, the user and a token</td></tr>
+<tr><td><code class="whole">POST /api/logout</code></td><td>Nothing; needs the token</td><td><code class="whole">200</code>, after deleting the token</td></tr>
+</tbody>
+</table></div>
+<p>A login or register answer is the user as its repository shows it, with no <code class="whole">data</code> wrapper, and the token in <code class="whole">meta</code>:</p>
+<pre><code tabindex="0" class="language-json">{
+  <span class="t-p">"id"</span>: <span class="t-s">"2"</span>,
+  <span class="t-p">"type"</span>: <span class="t-s">"users"</span>,
+  <span class="t-p">"attributes"</span>: { <span class="t-p">"name"</span>: <span class="t-s">"Bob Writer"</span>, <span class="t-p">"is_admin"</span>: <span class="t-k">false</span>, <span class="t-p">"email_verified_at"</span>: <span class="t-k">null</span>, <span class="t-p">"created_at"</span>: <span class="t-s">"2026-01-01T10:00:00.000000Z"</span> },
+  <span class="t-p">"meta"</span>: { <span class="t-p">"token"</span>: <span class="t-s">"6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19"</span>, <span class="t-p">"expires_in"</span>: <span class="t-k">null</span> }
+}</code></pre>
+<p>The rules are PHP's:</p>
+<ul>
+<li><strong>Register</strong> needs an email that is valid, at most 255 characters, and not in the users table yet, and a password of at least 6 characters with a matching <code class="whole">password_confirmation</code>. The email is stored in lower case. The password is hashed with bcrypt, which PHP verifies too. Register writes only <code class="whole">name</code>, <code class="whole">email</code>, <code class="whole">password</code> and the timestamps, so its answer shows every other column as <code class="whole">null</code>, such as <code class="whole">"is_admin": null</code>, even when the database gave it a default. A field with <code class="whole">.default(..)</code> shows that value instead of <code class="whole">null</code>: a <code class="whole">role</code> field declared <code>Field::new(User::role).default("member")</code> answers <code class="whole">"role": "member"</code>. PHP answers the same way, because its answer is the model it filled, and a field's <code class="whole">-&gt;default()</code> replaces a <code class="whole">null</code>.
+</li>
+<li><strong>Login</strong> finds the user by the exact email, or else by the email in lower case, and checks the password. A wrong email or password answers <code class="whole">401</code> with <code>{"message": "Invalid credentials."}</code>. An email no account has takes as long to answer as a wrong password, because a login for a missing account spends the time of a bcrypt hash too. So the time of an answer doesn't tell which emails have an account.
+</li>
+<li><strong>Logout</strong> deletes the token the request was sent with, so it stops working, and answers <code class="whole">200</code> with <code>{"message": "Successfully logged out."}</code>. The user's other tokens keep working. Restify for PHP deletes the token too, but then answers <code class="whole">500</code> with <code>{"message": "Server Error"}</code>, because of a bug in PHP. A client that ignored the status there works the same here.
+</li></ul>
+<h3 id="too-many-tries">Too many tries <a class="anchor" href="#too-many-tries" aria-label="Link to Too many tries">#</a></h3>
+<p>Register and login use PHP's limits. Going over a limit answers <code class="whole">429 Too Many Requests</code>, with a <code class="whole">Retry-After</code> header that says how many seconds to wait.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Route</th><th scope="col">Limit</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">POST /api/login</code></td><td>6 tries a minute for one email from one IP address, and 30 tries a minute from one IP address, whatever the email</td></tr>
+<tr><td><code class="whole">POST /api/register</code></td><td>6 a minute from one IP address</td></tr>
+</tbody>
+</table></div>
+<p>Every try counts, whether it succeeds or not, as in PHP. The email counts in lower case. The limits use the framework's rate limiter (its <code class="whole">rate-limiting.md</code> guide), which keeps its counts in the default cache store. The <code class="whole">memory</code> store, used when <code class="whole">CACHE_STORE</code> is not set, keeps one count per process, and loses it on restart. With several servers, set <code class="whole">CACHE_STORE</code> to <code class="whole">database</code> or <code class="whole">redis</code>, so that they share one count.</p>
+<p>Two small differences from PHP:</p>
+<ul>
+<li>PHP refills a limit all at once when its minute ends. The framework refills it bit by bit: about one more try every 10 seconds for a limit of 6 a minute.
+</li>
+<li>PHP counts a login try against its email before it checks the input. Here, a login that fails validation, such as one without a password, counts only toward the 30 a minute from its IP address.
+</li></ul>
+<p>PHP lets an application change these limits by defining its own <code class="whole">restify.login</code> or <code class="whole">restify.register</code> limiter. Restify for Rust has no setting for them yet.</p>
+<p>Each token is a row in <code class="whole">personal_access_tokens</code> named <code class="whole">login</code>, in Sanctum's exact format, so a PHP application that shares the database accepts it. To create tokens yourself, see <a href="sanctum.html#creating-tokens">Creating tokens</a>.</p>
+<h3 id="the-tokens-table">The tokens table <a class="anchor" href="#the-tokens-table" aria-label="Link to The tokens table">#</a></h3>
+<p>Register and login store each token in Sanctum's <code class="whole">personal_access_tokens</code> table, and the guard reads it from there. A database that came from PHP has this table. A new application must create it. Add this migration, such as <code>database/migrations/2026_12_03_000001_create_personal_access_tokens_table.rs</code>. It creates the same table as Laravel Sanctum's own migration, as the example app does:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::db::AnyTransaction;
+
+<span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> migrate(tx: &amp;<span class="t-k">mut</span> AnyTransaction&lt;'_&gt;) -&gt; laravel::Result&lt;()&gt; {
+    tx.schema()
+        .create(<span class="t-s">"personal_access_tokens"</span>, |table| {
+            table.id();
+            table.morphs(<span class="t-s">"tokenable"</span>);
+            table.text(<span class="t-s">"name"</span>);
+            table.string(<span class="t-s">"token"</span>).length(64).unique();
+            table.text(<span class="t-s">"abilities"</span>).nullable();
+            table.timestamp(<span class="t-s">"last_used_at"</span>).nullable();
+            table.timestamp(<span class="t-s">"expires_at"</span>).nullable().index();
+            table.timestamps();
+        })
+        .<span class="t-k">await</span>
+}</code></pre>
+<h2 id="forgot-and-reset-password">Forgot and reset password <a class="anchor" href="#forgot-and-reset-password" aria-label="Link to Forgot and reset password">#</a></h2>
+<p>Call <code class="whole">password_reset</code> with the repository of your user model, next to <code class="whole">auth</code>. This is the example app's <code class="whole">src/lib.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">let</span> restify = Restify::new()
+    .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+    .auth::&lt;UserRepository&gt;()
+    .password_reset::&lt;UserRepository&gt;()
+    .profile::&lt;UserRepository&gt;();</code></pre>
+<p>It adds two routes under <code class="whole">/api</code>, which a guest can reach:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Body</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">POST /api/forgotPassword</code></td><td><code class="whole">email</code>, and <code class="whole">url</code> if you want your own link</td><td><code class="whole">200</code>, <code>{"message": "Reset password link sent to your email."}</code></td></tr>
+<tr><td><code class="whole">POST /api/resetPassword</code></td><td><code class="whole">email</code>, <code class="whole">token</code>, <code class="whole">password</code>, <code class="whole">password_confirmation</code></td><td><code class="whole">200</code>, <code>{"message": "Your password has been successfully reset."}</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>Forgot password</strong> emails the user a link with a new token in it. It answers the same <code class="whole">200</code> when no user has that email, so nobody can use it to find out who has an account. A second request for the same email within a minute sends no new email. The link is <code>{frontend}/password/reset?token={token}&amp;email={email}</code> by default, where <code class="whole">{frontend}</code> is <code class="whole">FRONTEND_APP_URL</code>. Change it with <code class="whole">RESTIFY_PASSWORD_RESET_URL</code>. A request may send its own <code class="whole">url</code> with <code class="whole">{token}</code> and <code class="whole">{email}</code> in it, such as <code>https://app.example.com/account/reset?token={token}&amp;email={email}</code>. Its host must be the host of the reset URL or of <code class="whole">FRONTEND_APP_URL</code> (<code class="whole">APP_URL</code> when that is not set), or the answer is <code class="whole">422</code> "The url host is not allowed.", so nobody can send your users a link to another site.</p>
+<p><strong>Reset password</strong> checks the token and sets the new password. A token works once, for 60 minutes. A wrong, used or expired token answers <code class="whole">400</code> with <code>{"message": "Provided invalid token."}</code>. After a reset, every Sanctum token of the user is deleted, so the user is logged out everywhere. Set <code>RESTIFY_REVOKE_TOKENS_ON_RESET=false</code> to keep them. As in PHP, the new password has no minimum length here: add your own check if you need one.</p>
+<p>Both answer in at least 200 milliseconds (<code>RESTIFY_PASSWORD_RESET_TIMEBOX</code>, in microseconds), whatever happened, so the time an answer takes doesn't tell whether an email has an account.</p>
+<p>Tokens are kept in Laravel's <code class="whole">password_reset_tokens</code> table, in PHP's format: the token hashed with bcrypt, one row per email. A PHP application has this table already. A new one needs it, as the example app's migration creates it. Write it like the <a href="#the-tokens-table">tokens table</a>'s migration:</p>
+<pre><code tabindex="0" class="language-rust">tx.schema()
+    .create(<span class="t-s">"password_reset_tokens"</span>, |table| {
+        table.string(<span class="t-s">"email"</span>).primary();
+        table.string(<span class="t-s">"token"</span>);
+        table.timestamp(<span class="t-s">"created_at"</span>).nullable();
+    })
+    .<span class="t-k">await</span></code></pre>
+<p>Because the table and the format are PHP's, a link that PHP emailed before the move still resets the password, and PHP accepts a link that Rust emailed.</p>
+<h2 id="verifying-emails">Verifying emails <a class="anchor" href="#verifying-emails" aria-label="Link to Verifying emails">#</a></h2>
+<p>Call <code class="whole">email_verification</code> with the repository of your user model. The example app's tests turn it on this way:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">let</span> restify = app::restify().email_verification::&lt;UserRepository&gt;();</code></pre>
+<p>Then <code class="whole">POST /api/register</code> also emails the new user a link, and its answer says so in <code class="whole">meta</code>:</p>
+<pre><code tabindex="0" class="language-json"><span class="t-p">"meta"</span>: {
+  <span class="t-p">"email_verification_sent"</span>: <span class="t-k">true</span>,
+  <span class="t-p">"message"</span>: <span class="t-s">"Registration successful. Please check your email to verify your account."</span>
+}</code></pre>
+<p>The link is <code>POST /api/verify/{id}/{hash}?expires=..&amp;signature=..</code>. <code class="whole">{hash}</code> is the SHA-1 of the user's email. The link is signed with <code class="whole">APP_KEY</code> the way Laravel for PHP signs it, and works for 60 minutes. Keep <code class="whole">APP_KEY</code> the same as PHP's, and links PHP emailed keep working.</p>
+<p>Opening the link sets the user's <code class="whole">email_verified_at</code> and sends the browser to your frontend with the outcome in the query, as PHP does:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Case</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td>The link is good</td><td><code class="whole">302</code> to <code>{frontend}/verify/{id}/{emailHash}?success=true&amp;message=Email+verified+successfully.</code></td></tr>
+<tr><td>The link was changed, never signed, or is older than 60 minutes</td><td><code class="whole">302</code>, <code>success=false&amp;message=Invalid+or+expired+verification+link.</code></td></tr>
+<tr><td>The user changed their email since</td><td><code class="whole">302</code>, <code>success=false&amp;message=Invalid+hash</code></td></tr>
+<tr><td>The user doesn't exist anymore</td><td><code class="whole">404</code></td></tr>
+</tbody>
+</table></div>
+<p>Opening a good link again answers the same success. Change the page with <code class="whole">RESTIFY_USER_VERIFY_URL</code>. Set <code class="whole">user_verify_url</code> to an empty string in code to answer JSON instead: the user, with <code class="whole">meta.message</code>, or <code class="whole">403</code> with the message when the link is bad.</p>
+<p>The user model needs an <code class="whole">email_verified_at</code> column. It doesn't need to derive the framework's <code class="whole">MustVerifyEmail</code>: calling <code class="whole">email_verification</code> is how you turn it on. Deriving it also makes the framework ask for a verification page on its session guard, which an API doesn't have.</p>
+<p>Forgot password, reset password and verify each allow 6 requests a minute from one IP address, as in PHP. The seventh answers <code class="whole">429</code>, as described in <a href="#too-many-tries">Too many tries</a>.</p>
+<h2 id="changing-the-emails">Changing the emails <a class="anchor" href="#changing-the-emails" aria-label="Link to Changing the emails">#</a></h2>
+<p>The emails are the framework's: <code class="whole">ResetPasswordEmail</code> for a reset link and <code class="whole">VerificationEmail</code> for a verification link (its <code class="whole">mail.md</code> and <code class="whole">passwords.md</code> guides). They are queued and sent with the framework's mailer, so set its <code class="whole">MAIL_*</code> settings. The framework renders them with MiniJinja: turn on its <code class="whole">minijinja</code> feature in <code class="whole">Cargo.toml</code>, as the example app does:</p>
+<pre><code tabindex="0" class="language-toml">laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "minijinja"] }</code></pre>
+<p>Without it the email can't be rendered. Forgot password still answers <code class="whole">200</code>, as PHP does when its mailer fails, and the error goes to the log.</p>
+<p>The wording is the framework's, not PHP's. To write your own, put the view in your application, where it replaces the framework's:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Email</th><th scope="col">Your view</th><th scope="col">Gets</th></tr></thead>
+<tbody>
+<tr><td>Reset link</td><td><code>resources/views/vendor/laravel/auth/reset-password.html</code></td><td><code class="whole">url</code>, <code class="whole">token</code></td></tr>
+<tr><td>Verification link</td><td><code>resources/views/vendor/laravel/auth/verify-email.html</code></td><td><code class="whole">url</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="the-profile">The profile <a class="anchor" href="#the-profile" aria-label="Link to The profile">#</a></h2>
+<p><code>profile::&lt;UserRepository&gt;()</code> serves the logged-in user at <code class="whole">/api/restify/profile</code>, behind the provider's middleware:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Does</th><th scope="col">Asks <code class="whole">authorize</code> for</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">GET /api/restify/profile</code></td><td>Shows the user, as <code>GET /api/restify/users/{id}</code> does, with <code class="whole">?related=</code></td><td><code class="whole">Show</code></td></tr>
+<tr><td><code class="whole">PUT /api/restify/profile</code></td><td>Changes the user with the repository's <code class="whole">Update</code> input</td><td><code class="whole">Update</code></td></tr>
+<tr><td><code class="whole">POST /api/restify/profile</code></td><td>The same as <code class="whole">PUT</code></td><td><code class="whole">Update</code></td></tr>
+</tbody>
+</table></div>
+<p>All three answer <code class="whole">{ "data": resource }</code> with the show fields. Fields the <code class="whole">Update</code> input doesn't have, such as <code class="whole">is_admin</code>, are ignored, as in PHP.</p>
+<p><code class="whole">PUT</code> and <code class="whole">POST</code> are a full update, as <code>PUT /api/restify/users/{id}</code> is, and as Restify for PHP's profile update is. So a <code class="whole">required</code> rule applies to a key the request leaves out, and each field's <code class="whole">can_update</code> gate is asked. A field that only admins may change with <code class="whole">can_update(is_admin)</code> stays closed to other users here too. <code class="whole">can_patch</code> isn't asked, because the profile has no <code class="whole">PATCH</code>.</p>
+<h2 id="fields-and-gates-on-guest-routes">Fields and gates on guest routes <a class="anchor" href="#fields-and-gates-on-guest-routes" aria-label="Link to Fields and gates on guest routes">#</a></h2>
+<p>Register and login have no guard, because the client has no token yet. On such a route, the framework's <code class="whole">request.user()</code> fails with "no session guard logs in <code class="whole">User</code>". A <code class="whole">can_see</code> gate or a policy that reads the user must check <code class="whole">request.authenticated()</code> first, as the example app's <code class="whole">is_admin</code> does:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">pub</span> <span class="t-k">async</span> <span class="t-k">fn</span> is_admin(request: &amp;Request) -&gt; laravel::Result&lt;bool&gt; {
+    <span class="t-c">// The login and register routes have no guard, and there `request.user()` fails. A guest</span>
+    <span class="t-c">// isn't an admin.</span>
+    <span class="t-k">if</span> !request.authenticated().<span class="t-k">await</span>? {
+        <span class="t-k">return</span> Ok(false);
+    }
+    <span class="t-k">let</span> user: Option&lt;User&gt; = request.user().<span class="t-k">await</span>?;
+
+    Ok(user.is_some_and(|user| user.is_admin))
+}</code></pre>
+<p>PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework has no public way to log a user into a request without a guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own <code class="whole">email</code>, is missing from it.</p>
+<h2 id="settings">Settings <a class="anchor" href="#settings" aria-label="Link to Settings">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Variable</th><th scope="col"><code class="whole">RestifyConfig</code> field</th><th scope="col">Default</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">RESTIFY_TOKEN_TTL</code></td><td><code class="whole">token_ttl</code></td><td>none</td><td>Minutes a new token lasts. Sets its <code class="whole">expires_at</code>, and <code class="whole">meta.expires_in</code> in seconds</td></tr>
+<tr><td><code class="whole">SANCTUM_TOKEN_PREFIX</code></td><td><code>SanctumConfig::token_prefix</code></td><td>empty</td><td>Text put before each new token's secret</td></tr>
+<tr><td><code class="whole">FRONTEND_APP_URL</code></td><td><code class="whole">frontend_app_url</code></td><td>none</td><td>Your frontend's address. Starts the default reset and verify pages, and is a host a reset <code class="whole">url</code> may use. <code class="whole">APP_URL</code> is used for that host when this isn't set</td></tr>
+<tr><td><code class="whole">RESTIFY_PASSWORD_RESET_URL</code></td><td><code class="whole">password_reset_url</code></td><td><code>{frontend}/password/reset?token={token}&amp;email={email}</code></td><td>The link in the reset email</td></tr>
+<tr><td><code class="whole">RESTIFY_USER_VERIFY_URL</code></td><td><code class="whole">user_verify_url</code></td><td><code>{frontend}/verify/{id}/{emailHash}</code></td><td>The page verify sends the browser to. Empty in code: answer JSON</td></tr>
+<tr><td><code>RESTIFY_PASSWORD_RESET_TIMEBOX</code></td><td><code class="whole">password_reset_timebox</code></td><td><code class="whole">200000</code></td><td>The shortest time, in microseconds, forgot and reset password take to answer</td></tr>
+<tr><td><code>RESTIFY_REVOKE_TOKENS_ON_RESET</code></td><td><code class="whole">revoke_tokens_on_reset</code></td><td><code class="whole">true</code></td><td>Whether a reset deletes the user's Sanctum tokens</td></tr>
+<tr><td><code class="whole">SANCTUM_CACHE</code></td><td><code class="whole">SanctumConfig::cache</code></td><td>none</td><td>Seconds the guard remembers an accepted token and its user, without asking the database. See <a href="sanctum.html#remembering-tokens">Remembering tokens</a> for what that changes</td></tr>
+</tbody>
+</table></div>
+<p>These are the names of PHP's <code class="whole">config/restify.php</code>. Link lifetimes are Laravel's defaults and can't be changed yet: 60 minutes for a reset token, with one email a minute, and 60 minutes for a verification link.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="authorization.html" rel="prev"><small>Previous</small><b>Authorization</b></a>
+      <a class="next" href="soft-deletes.html" rel="next"><small>Next</small><b>Soft deletes</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

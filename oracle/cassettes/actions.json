@@ -1,0 +1,607 @@
+{
+    "version": 1,
+    "scenario": "actions",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "list-index-actions-as-admin",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/actions",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "name": "Publish Posts Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "publish-posts-action",
+                            "payload": []
+                        },
+                        {
+                            "name": "Export Posts Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "export-posts-action",
+                            "payload": {
+                                "format": [
+                                    "required",
+                                    "in:csv,json"
+                                ]
+                            }
+                        },
+                        {
+                            "name": "Archive Posts Action",
+                            "description": "",
+                            "destructive": true,
+                            "uriKey": "archive-posts-action",
+                            "payload": []
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "list-index-actions-as-author",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/actions",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "name": "Publish Posts Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "publish-posts-action",
+                            "payload": []
+                        },
+                        {
+                            "name": "Export Posts Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "export-posts-action",
+                            "payload": {
+                                "format": [
+                                    "required",
+                                    "in:csv,json"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "list-show-actions",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/actions",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": [
+                        {
+                            "name": "Publish Post Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "publish-post-action",
+                            "payload": []
+                        },
+                        {
+                            "name": "Export Posts Action",
+                            "description": "",
+                            "destructive": false,
+                            "uriKey": "export-posts-action",
+                            "payload": {
+                                "format": [
+                                    "required",
+                                    "in:csv,json"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-index-action",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=publish-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": [
+                        3,
+                        5
+                    ]
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "published": [
+                            5,
+                            3
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-action-published-the-posts",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts?published_at=null",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": null,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts",
+                        "per_page": 15,
+                        "to": null,
+                        "total": 0
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": []
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-index-action-through-alias",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/action?action=publish-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": [
+                        8
+                    ]
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "published": [
+                            8
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-action-denied-for-one-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=publish-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "repositories": [
+                        1,
+                        4
+                    ]
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Not authorized to run this action."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-action-without-repositories",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=publish-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The repositories field is required.",
+                    "errors": {
+                        "repositories": [
+                            "The repositories field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-action-on-all",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=publish-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": "all"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "published": [
+                            8,
+                            6,
+                            5,
+                            4,
+                            3,
+                            2,
+                            1
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-show-action",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/2/actions?action=publish-post-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Post published."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-show-action-through-alias",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/2/action?action=publish-post-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Post published."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-action-on-missing-model",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/999/actions?action=publish-post-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {}
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "run-standalone-action",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=export-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "format": "json"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "format": "json",
+                        "titles": [
+                            "Laravel for Rust",
+                            "Restify",
+                            "Untitled draft",
+                            "Rust ownership explained",
+                            "Draft about sorting",
+                            "Pagination in practice",
+                            "lowercase rust notes"
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "standalone-action-validates-payload",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=export-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "format": "xml"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The selected format is invalid.",
+                    "errors": {
+                        "format": [
+                            "The selected format is invalid."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "unknown-action",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=does-not-exist",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": [
+                        1
+                    ]
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Action not found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "missing-action-parameter",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": [
+                        1
+                    ]
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Action not found."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "action-hidden-by-can-see",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=archive-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "repositories": [
+                        5
+                    ]
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "You don't have permission to run this action."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "destructive-action-as-admin",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/actions?action=archive-posts-action",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "repositories": [
+                        5
+                    ]
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": []
+            },
+            "volatile": []
+        },
+        {
+            "id": "destructive-action-soft-deleted",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

@@ -1,0 +1,26 @@
+{
+  "scenario": "validation",
+  "description": "Validation messages for the rules a typical repository uses, and the 422 body shape.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "required-with-custom-message", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"body": "No title"}}},
+    {"id": "max-length", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}},
+    {"id": "integer", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Votes", "votes": "many"}}},
+    {"id": "min-value", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Votes", "votes": -1}}},
+    {"id": "numeric", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Rating", "rating": "high"}}},
+    {"id": "between", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Rating", "rating": 11}}},
+    {"id": "date", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Date", "published_at": "not a date"}}},
+    {"id": "boolean", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": "Featured", "featured": "maybe"}}},
+    {"id": "string", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"title": ["not", "a", "string"]}}},
+    {"id": "several-errors-at-once", "request": {"method": "POST", "path": "/api/restify/posts", "body": {"votes": "x", "rating": 99, "published_at": "later"}}},
+    {"id": "min-length", "request": {"method": "POST", "path": "/api/restify/comments", "body": {"post_id": 1, "body": "a"}}},
+    {"id": "exists", "request": {"method": "POST", "path": "/api/restify/comments", "body": {"post_id": 999, "body": "Orphan"}}},
+    {"id": "unique", "request": {"method": "POST", "path": "/api/restify/tags", "body": {"name": "rust"}}},
+    {"id": "email", "request": {"method": "PATCH", "path": "/api/restify/users/2", "body": {"email": "not-an-email"}}},
+    {"id": "patch-validates-sent-keys-only", "request": {"method": "PATCH", "path": "/api/restify/posts/1", "body": {"votes": "x"}}},
+    {"id": "put-validates-every-field", "request": {"method": "PUT", "path": "/api/restify/posts/1", "body": {"votes": 1}}},
+    {"id": "empty-json-body", "request": {"method": "POST", "path": "/api/restify/posts", "body": {}}}
+  ]
+}

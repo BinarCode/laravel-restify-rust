@@ -1,0 +1,13 @@
+{
+  "scenario": "related-plain",
+  "description": "Relations named by a string in related(): the model's relation, serialized as raw models.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "belongs-to-many-with-pivot", "request": {"method": "GET", "path": "/api/restify/posts/1?related=tags"}},
+    {"id": "belongs-to", "request": {"method": "GET", "path": "/api/restify/comments/1?related=post"}},
+    {"id": "on-index", "request": {"method": "GET", "path": "/api/restify/tags?related=posts"}},
+    {"id": "empty-relation", "request": {"method": "GET", "path": "/api/restify/posts/3?related=tags"}}
+  ]
+}

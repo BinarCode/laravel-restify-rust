@@ -1,0 +1,142 @@
+{
+  "scenario": "files",
+  "description": "File and image fields: uploads on create and update, their validation, stored names, URLs, removing one file, and pruning on delete.",
+  "seed": "documents",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": { "accept": "application/json", "authorization": "Bearer 1|ada-token" },
+  "steps": [
+    { "id": "index", "request": { "method": "GET", "path": "/api/restify/documents" } },
+    {
+      "id": "store-attachment-under-a-random-name",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Report" },
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "report.pdf", "type": "application/pdf" } }
+      },
+      "hashed": ["/data/attributes/attachment"]
+    },
+    {
+      "id": "store-cover-under-its-fixed-name",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Poster" },
+        "files": { "cover": { "path": "../files/photo.png", "name": "photo.png", "type": "image/png" } }
+      }
+    },
+    { "id": "show-cover-as-url", "request": { "method": "GET", "path": "/api/restify/documents/4" } },
+    {
+      "id": "store-keeps-only-the-client-file-name",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Nested name" },
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "../../private/minutes.pdf", "type": "application/pdf" } }
+      },
+      "hashed": ["/data/attributes/attachment"]
+    },
+    {
+      "id": "store-attachment-of-the-wrong-type",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Notes" },
+        "files": { "attachment": { "path": "../files/notes.txt", "name": "notes.pdf", "type": "application/pdf" } }
+      }
+    },
+    {
+      "id": "store-attachment-too-large",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Large" },
+        "files": { "attachment": { "path": "../files/large.pdf", "name": "large.pdf", "type": "application/pdf" } }
+      }
+    },
+    {
+      "id": "store-cover-not-an-image",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Not an image" },
+        "files": { "cover": { "path": "../files/small.pdf", "name": "cover.png", "type": "image/png" } }
+      }
+    },
+    {
+      "id": "store-attachment-as-text",
+      "request": { "method": "POST", "path": "/api/restify/documents", "body": { "title": "Text", "attachment": "report.pdf" } }
+    },
+    {
+      "id": "store-title-missing-with-a-file",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": {},
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "report.pdf" } }
+      }
+    },
+    {
+      "id": "update-with-post-replaces-the-attachment",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents/3",
+        "body": { "title": "Report v2" },
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "report-v2.pdf", "type": "application/pdf" } }
+      },
+      "hashed": ["/data/attributes/attachment"]
+    },
+    {
+      "id": "update-with-put-and-a-file",
+      "request": {
+        "method": "PUT", "path": "/api/restify/documents/4",
+        "body": { "title": "Poster v2" },
+        "files": { "cover": { "path": "../files/photo.png", "name": "poster.png", "type": "image/png" } }
+      }
+    },
+    {
+      "id": "update-with-patch-and-a-file",
+      "request": {
+        "method": "PATCH", "path": "/api/restify/documents/3",
+        "body": { "title": "Patched" },
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "patched.pdf", "type": "application/pdf" } }
+      },
+      "hashed": ["/data/attributes/attachment"]
+    },
+    {
+      "id": "update-refused",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents/3",
+        "headers": { "authorization": "Bearer 2|bob-token" },
+        "body": { "title": "Bob's" },
+        "files": { "attachment": { "path": "../files/small.pdf", "name": "bob.pdf" } }
+      }
+    },
+    { "id": "show-after-updates", "request": { "method": "GET", "path": "/api/restify/documents/3" }, "hashed": ["/data/attributes/attachment"] },
+    {
+      "id": "field-delete-refused",
+      "request": { "method": "DELETE", "path": "/api/restify/documents/4/field/cover", "headers": { "authorization": "Bearer 2|bob-token" } }
+    },
+    { "id": "field-delete-cover", "request": { "method": "DELETE", "path": "/api/restify/documents/4/field/cover" } },
+    { "id": "show-after-field-delete", "request": { "method": "GET", "path": "/api/restify/documents/4" } },
+    { "id": "field-delete-cover-again", "request": { "method": "DELETE", "path": "/api/restify/documents/4/field/cover" } },
+    { "id": "field-delete-not-deletable", "request": { "method": "DELETE", "path": "/api/restify/documents/3/field/attachment" } },
+    { "id": "field-delete-not-a-file", "request": { "method": "DELETE", "path": "/api/restify/documents/3/field/title" } },
+    { "id": "field-delete-unknown-field", "request": { "method": "DELETE", "path": "/api/restify/documents/3/field/nothing" } },
+    { "id": "field-delete-missing-document", "request": { "method": "DELETE", "path": "/api/restify/documents/99/field/cover" } },
+    {
+      "id": "bulk-store-ignores-file-fields",
+      "request": { "method": "POST", "path": "/api/restify/documents/bulk", "body": [{ "title": "Bulk", "source": "https://example.com/files/bulk.pdf" }] }
+    },
+    {
+      "id": "bulk-store-with-attachment-text",
+      "request": { "method": "POST", "path": "/api/restify/documents/bulk", "body": [{ "title": "Bulk text", "attachment": "report.pdf" }] }
+    },
+    { "id": "delete-prunes-the-files", "request": { "method": "DELETE", "path": "/api/restify/documents/3" } },
+    { "id": "index-after-delete", "request": { "method": "GET", "path": "/api/restify/documents" }, "hashed": ["/data/1/attributes/attachment"] },
+    {
+      "id": "store-source-url",
+      "request": { "method": "POST", "path": "/api/restify/documents", "body": { "title": "Linked", "source": "https://example.com/files/brochure.pdf" } }
+    },
+    {
+      "id": "store-appendix-with-the-file-rule",
+      "request": {
+        "method": "POST", "path": "/api/restify/documents",
+        "body": { "title": "Appendix" },
+        "files": { "appendix": { "path": "../files/notes.txt", "name": "appendix.txt", "type": "text/plain" } }
+      }
+    }
+  ]
+}

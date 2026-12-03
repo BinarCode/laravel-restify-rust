@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before you go to production · Restify for Laravel for Rust</title>
+<meta name="description" content="The settings to check before the first deploy.">
+<link rel="canonical" href="https://restify-rust.example/docs/production.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="production.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Before you go to production</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html" aria-current="page">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Before You Go to Production</h1>
+      <p class="lede">the settings to check before the first deploy.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#the-checklist">The checklist</a></li>
+        <li><a href="#cap-the-page-size">Cap the page size</a></li>
+        <li><a href="#let-tokens-expire">Let tokens expire</a></li>
+        <li><a href="#share-the-rate-limits-between-servers">Share the rate limits between servers</a></li>
+        <li><a href="#trust-only-your-own-proxies">Trust only your own proxies</a></li>
+        <li><a href="#know-the-registration-limits">Know the registration limits</a></li>
+        <li><a href="#choose-who-may-call-the-api-from-a-browser">Choose who may call the API from a browser</a></li>
+        <li><a href="#turn-debug-mode-off">Turn debug mode off</a></li>
+        <li><a href="#trust-every-host-your-clients-use">Trust every host your clients use</a></li>
+        <li><a href="#limit-how-much-related-loads">Limit how much ?related= loads</a></li>
+        <li><a href="#know-what-your-database-decides">Know what your database decides</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Restify's defaults copy Restify for PHP, so a PHP application's clients keep working after the move. Some of those defaults are open: they suit a laptop, not a public server. Go through this page once before the first deploy, and again before a PHP application switches to Rust.</p>
+<h2 id="the-checklist">The checklist <a class="anchor" href="#the-checklist" aria-label="Link to The checklist">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Set it to</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">RESTIFY_MAX_PER_PAGE</code></td><td>No limit, as in PHP</td><td>The largest page a client needs, such as <code class="whole">100</code></td></tr>
+<tr><td><code class="whole">RESTIFY_TOKEN_TTL</code></td><td>Tokens never expire, as in PHP</td><td>A number of minutes, such as <code class="whole">43200</code> for 30 days</td></tr>
+<tr><td><code class="whole">CACHE_STORE</code></td><td><code class="whole">memory</code>, one store per process</td><td><code class="whole">database</code> or <code class="whole">redis</code></td></tr>
+<tr><td>Trusted proxies</td><td>None</td><td>Your load balancer's addresses</td></tr>
+<tr><td>CORS</td><td>Any origin under <code class="whole">api/*</code>, no cookies</td><td>Your frontend's origins</td></tr>
+<tr><td><code class="whole">APP_DEBUG</code></td><td><code class="whole">true</code> in <code class="whole">.env.example</code></td><td><code class="whole">false</code></td></tr>
+<tr><td>Trusted hosts</td><td>The host of <code class="whole">APP_URL</code></td><td>Every host your clients use</td></tr>
+<tr><td><code class="whole">RESTIFY_RELATED_MAX_DEPTH</code> and <code class="whole">RESTIFY_RELATED_MAX_PATHS</code></td><td><code class="whole">3</code> and <code class="whole">20</code></td><td>Keep them, or lower them</td></tr>
+</tbody>
+</table></div>
+<h2 id="cap-the-page-size">Cap the page size <a class="anchor" href="#cap-the-page-size" aria-label="Link to Cap the page size">#</a></h2>
+<p>A client chooses the page size with <code class="whole">perPage</code> or <code class="whole">page[size]</code>. Without a cap, <code class="whole">perPage=100000</code> loads 100,000 rows in one request. Restify for PHP has no cap by default either, and PHP clients may rely on that, so Restify for Rust keeps it.</p>
+<p>Set the cap in <code class="whole">.env</code>:</p>
+<pre><code tabindex="0" class="language-ini">RESTIFY_MAX_PER_PAGE=100</code></pre>
+<p>A larger <code class="whole">perPage</code> then gets 100 rows. The cap also limits how many related rows a list loads for each relationship. See <a href="filtering.html#pagination">Pagination</a>.</p>
+<h2 id="let-tokens-expire">Let tokens expire <a class="anchor" href="#let-tokens-expire" aria-label="Link to Let tokens expire">#</a></h2>
+<p>A token from <code class="whole">POST /api/login</code> works until the user logs out, as in PHP. A stolen token works forever. Make tokens expire after a number of minutes:</p>
+<pre><code tabindex="0" class="language-ini">RESTIFY_TOKEN_TTL=43200</code></pre>
+<p>See <a href="sanctum.html">Sanctum tokens</a>.</p>
+<h2 id="share-the-rate-limits-between-servers">Share the rate limits between servers <a class="anchor" href="#share-the-rate-limits-between-servers" aria-label="Link to Share the rate limits between servers">#</a></h2>
+<p>Login and registration are throttled as in PHP: 6 logins a minute for one email from one IP address, 30 logins a minute from one IP address, and 6 registrations a minute from one IP address. PHP doesn't let you change these numbers, so Restify doesn't either.</p>
+<p>The counters live in the framework's default cache store. That store is <code class="whole">memory</code> unless <code class="whole">CACHE_STORE</code> says otherwise. The <code class="whole">memory</code> store belongs to one process and is emptied on each restart. With 4 servers, a client gets 4 times the limit, and a deploy resets it. Use a shared store:</p>
+<pre><code tabindex="0" class="language-ini">CACHE_STORE=redis</code></pre>
+<p>See the framework's <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/rate-limiting.md#cache-configuration">rate limiting guide</a>.</p>
+<h2 id="trust-only-your-own-proxies">Trust only your own proxies <a class="anchor" href="#trust-only-your-own-proxies" aria-label="Link to Trust only your own proxies">#</a></h2>
+<p>The rate limits count by IP address. Behind a load balancer, every request seems to come from the load balancer's address, so all clients share one limit. Tell the framework which proxies to trust, in <code class="whole">src/app.rs</code>:</p>
+<pre><code tabindex="0" class="language-rust">.with_middleware(|middleware, _| {
+    middleware.trust_proxies([<span class="t-s">"10.0.0.0/8"</span>]);
+})</code></pre>
+<p>Don't trust <code class="whole">"*"</code> unless your load balancer replaces any <code class="whole">X-Forwarded-For</code> header the client sent. Otherwise a client can pick its own IP address and skip the limits. See the framework's guide on <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/middleware.md#trusting-proxies">trusting proxies</a>.</p>
+<h2 id="know-the-registration-limits">Know the registration limits <a class="anchor" href="#know-the-registration-limits" aria-label="Link to Know the registration limits">#</a></h2>
+<p><code class="whole">POST /api/register</code> checks what PHP's <code class="whole">RestifyRegisterRequest</code> checks:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Key</th><th scope="col">Rules</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">email</code></td><td>Required, an email address, at most 255 characters, not already used</td></tr>
+<tr><td><code class="whole">password</code></td><td>Required, confirmed, at least 6 characters</td></tr>
+<tr><td><code class="whole">name</code></td><td>No rule, as in PHP</td></tr>
+</tbody>
+</table></div>
+<p>Restify keeps these rules so PHP clients keep working. A request body has the framework's size limit, so a <code class="whole">name</code> can't be endless. If your users table needs more, such as a length limit on <code class="whole">name</code>, serve your own register route instead of <code class="whole">Restify::auth</code>. See <a href="authentication.html">Authentication</a>.</p>
+<h2 id="choose-who-may-call-the-api-from-a-browser">Choose who may call the API from a browser <a class="anchor" href="#choose-who-may-call-the-api-from-a-browser" aria-label="Link to Choose who may call the API from a browser">#</a></h2>
+<p>By default, the framework lets JavaScript on any website call routes under <code class="whole">api/*</code>, without cookies. Restify's routes are under <code class="whole">api/</code>, so any website can call them with a token it holds. If only your own frontend should, list its origins in <code class="whole">src/config/cors.rs</code>. See the framework's guide on <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/routing.md#cors">CORS</a>.</p>
+<h2 id="turn-debug-mode-off">Turn debug mode off <a class="anchor" href="#turn-debug-mode-off" aria-label="Link to Turn debug mode off">#</a></h2>
+<p>With <code class="whole">APP_DEBUG=true</code>, a server error shows the error, its causes, the route and the request. Set it to <code class="whole">false</code> in production:</p>
+<pre><code tabindex="0" class="language-ini">APP_DEBUG=false</code></pre>
+<p>See the framework's <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/configuration.md">configuration guide</a>.</p>
+<h2 id="trust-every-host-your-clients-use">Trust every host your clients use <a class="anchor" href="#trust-every-host-your-clients-use" aria-label="Link to Trust every host your clients use">#</a></h2>
+<p>In production, the framework answers <code class="whole">400</code> to a request whose <code class="whole">Host</code> header isn't the host of <code class="whole">APP_URL</code> or one of its subdomains. List every other host your clients use. See <a href="migrating-from-php.html#trust-every-host-your-clients-use">Trust every host your clients use</a>.</p>
+<h2 id="limit-how-much-related-loads">Limit how much <code class="whole">?related=</code> loads <a class="anchor" href="#limit-how-much-related-loads" aria-label="Link to Limit how much ?related= loads">#</a></h2>
+<p>Restify refuses a <code class="whole">?related=</code> or <code class="whole">include</code> chain deeper than <code class="whole">RESTIFY_RELATED_MAX_DEPTH</code> (3) and a request that names more than <code class="whole">RESTIFY_RELATED_MAX_PATHS</code> (20) relationships, with a <code class="whole">422</code>. Restify for PHP has no such limit. <code class="whole">0</code> turns a limit off. See <a href="relationships.html#how-deep-and-how-many">How deep, and how many</a>.</p>
+<h2 id="know-what-your-database-decides">Know what your database decides <a class="anchor" href="#know-what-your-database-decides" aria-label="Link to Know what your database decides">#</a></h2>
+<p>Restify runs on SQLite, PostgreSQL, MySQL and MariaDB. A few answers depend on the database, in Restify for PHP and in Restify for Rust alike, so they don't change when you move from PHP to Rust on the same database. Check them when you change databases:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">What</th><th scope="col">SQLite</th><th scope="col">PostgreSQL</th><th scope="col">MySQL and MariaDB</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">?search=</code> and upper and lower case</td><td>Ignores the case of A to Z</td><td>Ignores case</td><td>Follows the column's collation: the usual ones ignore case and accents, a <code class="whole">_bin</code> one doesn't</td></tr>
+<tr><td>Where <code class="whole">NULL</code> goes when sorting ascending</td><td>First</td><td>Last</td><td>First</td></tr>
+<tr><td>How text sorts</td><td>By the letters' codes: capitals first</td><td>By the database's locale</td><td>By the collation: the usual ones ignore case</td></tr>
+<tr><td><code class="whole">?group_by=</code> a column that isn't the key</td><td>Works</td><td><code class="whole">500</code></td><td><code class="whole">500</code> on MySQL (<code class="whole">ONLY_FULL_GROUP_BY</code>); works on MariaDB</td></tr>
+</tbody>
+</table></div>
+<p>To make the search ignore case on every database, set <code>RESTIFY_SEARCH_CASE_SENSITIVE=false</code>. See <a href="filtering.html#search">Search</a>.</p>
+<p>On MariaDB, start <code class="whole">DATABASE_URL</code> with <code class="whole">mariadb://</code>, not <code class="whole">mysql://</code>, so the framework writes MariaDB's SQL.</p>
+<p>On SQLite, put <code class="whole">journal_mode=wal</code> in the production <code class="whole">DATABASE_URL</code> too, if you turned on the write-ahead log: it is a setting of each environment's <code class="whole">.env</code>, not of the code. After the first write, <code>sqlite3 &lt;file&gt; "PRAGMA journal_mode"</code> answers <code class="whole">wal</code>. See <a href="sanctum.html#many-token-requests-on-sqlite">Many token requests on SQLite</a>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="files.html" rel="prev"><small>Previous</small><b>Files and images</b></a>
+      <a class="next" href="mcp.html" rel="next"><small>Next</small><b>MCP</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

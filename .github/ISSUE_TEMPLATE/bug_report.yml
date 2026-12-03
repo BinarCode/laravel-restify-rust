@@ -1,0 +1,64 @@
+name: Bug report
+description: Restify answers a request wrongly, fails to build, or crashes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A security problem goes to the private form instead: see SECURITY.md.
+  - type: input
+    id: restify-version
+    attributes:
+      label: Restify version
+      description: The `laravel-restify` version, or the Git commit, that your Cargo.lock names.
+    validations:
+      required: true
+  - type: input
+    id: framework-version
+    attributes:
+      label: laravel-rust version
+      description: The `laravel-rust` version in your Cargo.lock.
+      placeholder: "0.1.6"
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - PostgreSQL
+        - MySQL
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: features
+    attributes:
+      label: Features turned on
+      description: The `features` of your `laravel-restify` line, and whether you turned off the default ones.
+      placeholder: 'default-features = false, features = ["mcp", "sanctum"]'
+  - type: textarea
+    id: repository
+    attributes:
+      label: The repository
+      description: The repository involved, cut down to what shows the problem.
+      render: rust
+  - type: textarea
+    id: request
+    attributes:
+      label: The request and the answer
+      description: The request you sent (method, URL, body), or the MCP tool call, and what Restify answered (status and body). For a build error, the full compiler message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: The answer you expected
+    validations:
+      required: true
+  - type: textarea
+    id: php
+    attributes:
+      label: What Restify for PHP answers
+      description: Only if Rust answers differently from PHP. The same request against your PHP application, and its answer. A recording made with `php artisan restify:record` is best.

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actions and getters · Restify for Laravel for Rust</title>
+<meta name="description" content="Operations beyond list, show, create, update and delete, such as publishing a post.">
+<link rel="canonical" href="https://restify-rust.example/docs/actions.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="actions.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Actions and getters</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html" aria-current="page">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Actions and getters</h1>
+      <p class="lede">operations beyond list, show, create, update and delete, such as publishing a post.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#writing-an-action">Writing an action</a></li>
+        <li><a href="#actions-on-the-list">Actions on the list</a></li>
+        <li><a href="#standalone-actions">Standalone actions</a></li>
+        <li><a href="#who-may-see-and-run-one">Who may see and run one</a></li>
+        <li><a href="#what-a-handler-answers">What a handler answers</a></li>
+        <li><a href="#writing-a-getter">Writing a getter</a></li>
+        <li><a href="#listing-them-in-the-repository">Listing them in the repository</a></li>
+        <li><a href="#the-listings">The listings</a></li>
+        <li><a href="#errors">Errors</a></li>
+        <li><a href="#the-mcp-tools">The MCP tools</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A repository's endpoints list, show, create, update and delete. Some operations are none of those, such as "publish these posts" or "count the posts". Write them as actions and getters. Restify serves each one at the same URLs as Restify for PHP, and as an MCP tool, with the same rules.</p>
+<ul>
+<li>An <strong>action</strong> may write. It answers <code class="whole">POST</code>, and the client names it with <code class="whole">?action=</code>.
+</li>
+<li>A <strong>getter</strong> only reads. It takes no input. It answers <code class="whole">GET</code>, and its name is the last part of the path.
+</li></ul>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col"></th><th scope="col">On the list</th><th scope="col">On one model</th></tr></thead>
+<tbody>
+<tr><td>Action</td><td><code>POST /api/restify/posts/actions?action=publish-posts-action</code></td><td><code>POST /api/restify/posts/{id}/actions?action=publish-post-action</code></td></tr>
+<tr><td>Getter</td><td><code>GET /api/restify/posts/getters/stats</code></td><td><code>GET /api/restify/posts/{id}/getters/word-count</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">/action</code> works as well as <code class="whole">/actions</code> for running an action, as in PHP. <code>GET /api/restify/posts/actions</code> and its siblings list what a client may run: see <a href="#the-listings">The listings</a>.</p>
+<p>Both are written with one trait, <code>restify::CustomAction&lt;Post&gt;</code>, where <code class="whole">Post</code> is the repository's model. A repository serves none until it lists them, and each one refuses to run until its <code class="whole">can_run</code> method allows it.</p>
+<h2 id="writing-an-action">Writing an action <a class="anchor" href="#writing-an-action" aria-label="Link to Writing an action">#</a></h2>
+<p>An action is a type that implements <code class="whole">CustomAction</code>. This one publishes the post in the URL:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::model::update;
+<span class="t-k">use</span> laravel::prelude::*;
+<span class="t-k">use</span> restify::{CustomAction, NoInput, Reply};
+
+<span class="t-c">/// Publishes the post in the URL.</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> PublishPostAction;
+
+<span class="t-k">impl</span> CustomAction&lt;Post&gt; <span class="t-k">for</span> PublishPostAction {
+    <span class="t-k">const</span> NAME: &amp;'static str = <span class="t-s">"Publish Post Action"</span>;
+    <span class="t-k">type</span> Target = Post;
+    <span class="t-k">type</span> Input = NoInput;
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_run(_request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;bool&gt; {
+        Ok(true)
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> handle(_input: NoInput, _request: &amp;Request, <span class="t-k">mut</span> post: Post) -&gt; laravel::Result&lt;Reply&gt; {
+        <span class="t-a">update!</span>(post { published_at: laravel::now() }).<span class="t-k">await</span>?;
+
+        Ok(Reply::message(<span class="t-s">"Post published."</span>))
+    }
+}</code></pre>
+<p><code>POST /api/restify/posts/2/actions?action=publish-post-action</code> answers <code>{ "message": "Post published." }</code>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Item</th><th scope="col">Required</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">const NAME</code></td><td>Yes</td><td>The name the listings show, such as <code class="whole">Publish Post Action</code>. PHP writes the class name in words, so use the PHP class name when you port an action</td></tr>
+<tr><td><code class="whole">const DESCRIPTION</code></td><td>No</td><td>What it does, for the listings and for AI agents. Write one: it's all an agent knows about the tool</td></tr>
+<tr><td><code class="whole">const DESTRUCTIVE</code></td><td>No</td><td><code class="whole">true</code> for an action that destroys data, such as deleting. PHP's <code class="whole">DestructiveAction</code></td></tr>
+<tr><td><code class="whole">type Target</code></td><td>Yes</td><td>What <code class="whole">handle</code> gets: <code class="whole">Post</code> for an action on one model, <code class="whole">Builder&lt;Post&gt;</code> for one on the list or a standalone one</td></tr>
+<tr><td><code class="whole">type Input</code></td><td>Yes</td><td>The input: a <code class="whole">#[laravel::input]</code> struct that derives <code class="whole">Schema</code>, or <code class="whole">NoInput</code></td></tr>
+<tr><td><code class="whole">fn uri_key</code></td><td>No</td><td>The name in <code class="whole">?action=</code>. Defaults to <code class="whole">NAME</code> in kebab-case: <code class="whole">publish-post-action</code></td></tr>
+<tr><td><code class="whole">fn can_see</code></td><td>No</td><td>Who sees it at all. Everyone by default</td></tr>
+<tr><td><code class="whole">fn can_run</code></td><td>In practice</td><td>Who may run it. Refuses everyone by default</td></tr>
+<tr><td><code class="whole">fn handle</code></td><td>Yes</td><td>Does the work and returns the answer</td></tr>
+</tbody>
+</table></div>
+<p>An input struct is written like a repository's <code class="whole">Store</code> struct: see <a href="writing.html">Writing</a>. It doesn't need <code class="whole">fills</code>, because <code class="whole">handle</code> decides what to write. It does need <code class="whole">#[validate(authenticated)]</code> or <code class="whole">#[validate(anyone)]</code>, like every input. This one takes a format:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::Schema;
+
+<span class="t-c">/// What a client sends to export the posts.</span>
+<span class="t-a">#[laravel::input]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> Export {
+    <span class="t-c">/// The file format: `csv` or `json`.</span>
+    <span class="t-a">#[validate(required, one_of("csv", "json"))]</span>
+    <span class="t-k">pub</span> format: String,
+}</code></pre>
+<p>Restify validates the input before it calls <code class="whole">handle</code>. A PHP action only validates when its <code class="whole">handle</code> calls <code class="whole">$request-&gt;validate(..)</code>, so a PHP action that never does accepts anything.</p>
+<h2 id="actions-on-the-list">Actions on the list <a class="anchor" href="#actions-on-the-list" aria-label="Link to Actions on the list">#</a></h2>
+<p>An action on the list has <code>type Target = Builder&lt;Post&gt;</code>. The client sends the ids to run it on as <code class="whole">repositories</code>, or <code class="whole">"all"</code>:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"repositories"</span>: [3, 5] }</code></pre>
+<p><code class="whole">handle</code> gets the repository's query narrowed to those posts, newest key first, as PHP's <code class="whole">ActionRequest::builder</code> builds it. The query also has the request's own list parameters, such as <code class="whole">?search=</code> or a filter, next to <code class="whole">?action=</code>. Restify first asks <code class="whole">can_run</code> about each of those posts, and one refusal answers <code class="whole">403</code> before anything runs. The posts are read 200 at a time, like PHP's <code class="whole">Action::$chunkCount</code>, so <code class="whole">"all"</code> on a large table doesn't load the whole table into memory. Before any row is read, <code class="whole">can_see</code> is asked, so a hidden action loads nothing. <code class="whole">can_run</code> is never asked with <code class="whole">None</code> for an action on the list, because many actions refuse <code class="whole">None</code>, as this one does. To refuse a request before any row is read, use <code class="whole">can_see</code>. This one publishes the posts the user may update:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::db::Builder;
+<span class="t-k">use</span> serde_json::json;
+
+<span class="t-c">/// Publishes the posts listed in `repositories`. Each must be one the user may update.</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> PublishPostsAction;
+
+<span class="t-k">impl</span> CustomAction&lt;Post&gt; <span class="t-k">for</span> PublishPostsAction {
+    <span class="t-k">const</span> NAME: &amp;'static str = <span class="t-s">"Publish Posts Action"</span>;
+    <span class="t-k">type</span> Target = Builder&lt;Post&gt;;
+    <span class="t-k">type</span> Input = NoInput;
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_run(request: &amp;Request, post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;bool&gt; {
+        <span class="t-k">match</span> post {
+            Some(post) =&gt; request.can(PostPolicy::update, post).<span class="t-k">await</span>,
+            None =&gt; Ok(false),
+        }
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> handle(_input: NoInput, _request: &amp;Request, posts: Builder&lt;Post&gt;) -&gt; laravel::Result&lt;Reply&gt; {
+        <span class="t-k">let</span> ids = posts.pluck(Post::id).<span class="t-k">await</span>?;
+        <span class="t-a">update!</span>(Post::query().filter(Post::id.is_in(ids.clone())) {
+            published_at: laravel::now(),
+        })
+        .<span class="t-k">await</span>?;
+
+        Ok(Reply::data(<span class="t-a">json!</span>({ <span class="t-s">"published"</span>: ids })))
+    }
+}</code></pre>
+<p><code>POST /api/restify/posts/actions?action=publish-posts-action</code> with <code class="whole">{ "repositories": [3, 5] }</code> answers <code>{ "data": { "published": [5, 3] } }</code>. Without <code class="whole">repositories</code>, it answers <code class="whole">422</code> with "The repositories field is required."</p>
+<p>An id that isn't a post's key, or one the repository's <code class="whole">query</code> leaves out, is skipped. PHP runs a long list in chunks of 200 and calls <code class="whole">handle</code> once for each chunk. Restify calls <code class="whole">handle</code> once with the whole query.</p>
+<p>Every action runs in a database transaction, so an error in <code class="whole">handle</code> undoes what it wrote.</p>
+<h2 id="standalone-actions">Standalone actions <a class="anchor" href="#standalone-actions" aria-label="Link to Standalone actions">#</a></h2>
+<p>A standalone action runs on no post in particular, such as an export. It has <code>type Target = Builder&lt;Post&gt;</code> and is listed with <code class="whole">Custom::standalone</code>. It takes no <code class="whole">repositories</code>, and it shows up both on the list and on one model, as in PHP. <code class="whole">handle</code> gets the repository's query, narrowed only by <code class="whole">Repository::query</code>. <code class="whole">can_run</code> is asked once, with <code class="whole">None</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// Exports the titles of every post. It runs on no post in particular.</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> ExportPostsAction;
+
+<span class="t-k">impl</span> CustomAction&lt;Post&gt; <span class="t-k">for</span> ExportPostsAction {
+    <span class="t-k">const</span> NAME: &amp;'static str = <span class="t-s">"Export Posts Action"</span>;
+    <span class="t-k">type</span> Target = Builder&lt;Post&gt;;
+    <span class="t-k">type</span> Input = Export;
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_run(_request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;bool&gt; {
+        Ok(true)
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> handle(input: Export, _request: &amp;Request, posts: Builder&lt;Post&gt;) -&gt; laravel::Result&lt;Reply&gt; {
+        <span class="t-k">let</span> titles = posts.oldest(Post::id).pluck(Post::title).<span class="t-k">await</span>?;
+
+        Ok(Reply::data(<span class="t-a">json!</span>({ <span class="t-s">"format"</span>: input.format, <span class="t-s">"titles"</span>: titles })))
+    }
+}</code></pre>
+<h2 id="who-may-see-and-run-one">Who may see and run one <a class="anchor" href="#who-may-see-and-run-one" aria-label="Link to Who may see and run one">#</a></h2>
+<p>Two methods decide, as PHP's <code class="whole">canSee</code> and <code class="whole">canRun</code> do:</p>
+<ul>
+<li><code class="whole">can_see(request)</code> decides whether the request sees the action at all. A hidden action is left out of the listings, and running it answers <code class="whole">403</code> with "You don't have permission to run this action." Everyone sees it by default.
+</li>
+<li><code class="whole">can_run(request, model)</code> decides whether the request may run it. The model is each post of <code class="whole">repositories</code> for an action on the list, the post in the URL for an action on one model, and <code class="whole">None</code> otherwise. A <code class="whole">false</code> answers <code class="whole">403</code> with "Not authorized to run this action." It refuses everyone by default, so write it for every action.
+</li></ul>
+<p>This destructive action is for admins only:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// Deletes the posts listed in `repositories`. Only admins see it.</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> ArchivePostsAction;
+
+<span class="t-k">impl</span> CustomAction&lt;Post&gt; <span class="t-k">for</span> ArchivePostsAction {
+    <span class="t-k">const</span> NAME: &amp;'static str = <span class="t-s">"Archive Posts Action"</span>;
+    <span class="t-k">const</span> DESTRUCTIVE: bool = true;
+    <span class="t-k">type</span> Target = Builder&lt;Post&gt;;
+    <span class="t-k">type</span> Input = NoInput;
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_see(request: &amp;Request) -&gt; laravel::Result&lt;bool&gt; {
+        is_admin(request).<span class="t-k">await</span>
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_run(_request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;bool&gt; {
+        Ok(true)
+    }
+
+    <span class="t-c">// ...</span>
+}</code></pre>
+<p><code class="whole">Repository::authorize</code> is asked for <code class="whole">Action::AllowRestify</code> first, as for every request to the repository. Nothing else of it is asked. In particular, the show policy of the post in the URL is not asked, as in PHP: a getter on one model also runs on a post the user can't see, if its <code class="whole">can_run</code> allows it. The post must still be in <code class="whole">Repository::query</code> for <code class="whole">Action::Show</code>. Safe setup: check the user in <code class="whole">can_run</code>, or keep the post out of <code class="whole">query</code> for that user.</p>
+<h2 id="what-a-handler-answers">What a handler answers <a class="anchor" href="#what-a-handler-answers" aria-label="Link to What a handler answers">#</a></h2>
+<p><code class="whole">handle</code> returns a <code class="whole">Reply</code>: a status and a JSON body. Its constructors are PHP's helpers:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Body</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">ok()</code></td><td><code class="whole">Reply::ok()</code></td><td><code class="whole">[]</code></td></tr>
+<tr><td><code class="whole">ok('Post published.')</code></td><td><code>Reply::message("Post published.")</code></td><td><code>{ "message": "Post published." }</code></td></tr>
+<tr><td><code class="whole">data($value)</code></td><td><code class="whole">Reply::data(value)</code></td><td><code class="whole">{ "data": value }</code></td></tr>
+<tr><td><code class="whole">response()-&gt;json($body)</code></td><td><code class="whole">Reply::json(body)</code></td><td><code class="whole">body</code></td></tr>
+</tbody>
+</table></div>
+<p>Each answers <code class="whole">200</code>. Add <code>.status(StatusCode::ACCEPTED)</code> for another status. A model goes in as <code>serde_json::to_value(&amp;post)?</code>. It isn't a JSON:API resource then: a <code class="whole">Post</code> comes back as <code>{ "id": 1, "title": "..", ... }</code>, without <code class="whole">type</code> and <code class="whole">attributes</code>.</p>
+<h2 id="writing-a-getter">Writing a getter <a class="anchor" href="#writing-a-getter" aria-label="Link to Writing a getter">#</a></h2>
+<p>A getter is written the same way, with <code class="whole">type Input = NoInput</code>. It only reads, so don't write in its <code class="whole">handle</code>. A getter on the list gets the repository's query, and <code class="whole">can_run</code> is asked with <code class="whole">None</code>. This one counts the posts:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// Counts the posts, the published ones, and their votes.</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> PostStatsGetter;
+
+<span class="t-k">impl</span> CustomAction&lt;Post&gt; <span class="t-k">for</span> PostStatsGetter {
+    <span class="t-k">const</span> NAME: &amp;'static str = <span class="t-s">"Post Stats Getter"</span>;
+    <span class="t-k">type</span> Target = Builder&lt;Post&gt;;
+    <span class="t-k">type</span> Input = NoInput;
+
+    <span class="t-k">fn</span> uri_key() -&gt; String {
+        <span class="t-s">"stats"</span>.to_owned()
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> can_run(_request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;bool&gt; {
+        Ok(true)
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> handle(_input: NoInput, _request: &amp;Request, posts: Builder&lt;Post&gt;) -&gt; laravel::Result&lt;Reply&gt; {
+        <span class="t-k">let</span> total = posts.count().<span class="t-k">await</span>?;
+        <span class="t-k">let</span> published = posts.clone().filter(Post::published_at.is_not_null()).count().<span class="t-k">await</span>?;
+        <span class="t-k">let</span> votes: Option&lt;i64&gt; = posts.sum(Post::votes).<span class="t-k">await</span>?;
+
+        Ok(Reply::json(<span class="t-a">json!</span>({
+            <span class="t-s">"data"</span>: { <span class="t-s">"total"</span>: total, <span class="t-s">"published"</span>: published, <span class="t-s">"votes"</span>: votes.unwrap_or(0) },
+        })))
+    }
+}</code></pre>
+<p><code>GET /api/restify/posts/getters/stats</code> answers <code>{ "data": { "total": 7, "published": 5, "votes": 95 } }</code>. A getter ignores the list parameters, so <code class="whole">?featured=true</code> changes nothing. A getter on one model has <code class="whole">type Target = Post</code>, like an action on one model.</p>
+<p>A getter with an input other than <code class="whole">NoInput</code> stops the application from starting, because a <code class="whole">GET</code> request has no body to send it in. Make it an action instead.</p>
+<h2 id="listing-them-in-the-repository">Listing them in the repository <a class="anchor" href="#listing-them-in-the-repository" aria-label="Link to Listing them in the repository">#</a></h2>
+<p>A repository serves the actions it lists in <code class="whole">actions</code> and the getters it lists in <code class="whole">getters</code>. Where each one is listed decides which URLs run it:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Rust</th><th scope="col">PHP</th><th scope="col">Runs at</th><th scope="col"><code class="whole">Target</code></th></tr></thead>
+<tbody>
+<tr><td><code>Custom::index_and_show::&lt;A&gt;()</code></td><td>Nothing: PHP's default</td><td>The list, where an action takes <code class="whole">repositories</code>, and one model</td><td><code class="whole">Builder&lt;Post&gt;</code></td></tr>
+<tr><td><code class="whole">Custom::index::&lt;A&gt;()</code></td><td><code class="whole">-&gt;onlyOnIndex()</code></td><td>The list. An action takes <code class="whole">repositories</code></td><td><code class="whole">Builder&lt;Post&gt;</code></td></tr>
+<tr><td><code class="whole">Custom::show::&lt;A&gt;()</code></td><td><code class="whole">-&gt;onlyOnShow()</code></td><td>One model</td><td><code class="whole">Post</code></td></tr>
+<tr><td><code class="whole">Custom::standalone::&lt;A&gt;()</code></td><td><code class="whole">-&gt;standalone()</code></td><td>The list and one model. No <code class="whole">repositories</code></td><td><code class="whole">Builder&lt;Post&gt;</code></td></tr>
+</tbody>
+</table></div>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::Custom;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-k">fn</span> actions() -&gt; Vec&lt;Custom&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Custom::index::&lt;PublishPostsAction&gt;(),
+            Custom::show::&lt;PublishPostAction&gt;(),
+            Custom::standalone::&lt;ExportPostsAction&gt;(),
+            Custom::index::&lt;ArchivePostsAction&gt;(),
+        ]
+    }
+
+    <span class="t-k">fn</span> getters() -&gt; Vec&lt;Custom&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Custom::index::&lt;PostStatsGetter&gt;(),
+            Custom::show::&lt;PostWordCountGetter&gt;(),
+        ]
+    }
+}</code></pre>
+<p><code class="whole">Custom::show</code> needs <code class="whole">type Target = Post</code>, and the others <code>type Target = Builder&lt;Post&gt;</code>. The compiler says so when they don't match.</p>
+<p>A PHP action or getter that calls none of <code class="whole">onlyOnIndex</code>, <code class="whole">onlyOnShow</code> and <code class="whole">standalone</code> is offered on the list and on each model. <code class="whole">Custom::index_and_show</code> does the same with one type. On the list it works like <code class="whole">Custom::index</code>. On one model, such as <code>POST /api/restify/posts/4/actions?action=publish</code>, it asks <code class="whole">can_run</code> about that post, and <code class="whole">handle</code> gets the query narrowed to it. Its MCP tool takes <code class="whole">repositories</code>, as PHP's tool does. <code class="whole">restify:import</code> writes <code class="whole">Custom::index_and_show</code> for such a PHP action.</p>
+<p>A getter in both places gets that narrowed query on one model too, such as <code>GET /api/restify/posts/4/getters/stats</code>. PHP's getter gets no query there, so when its <code class="whole">handle</code> counts with its own <code class="whole">Post::query()</code>, it counts every post on both URLs. To answer the same, start a new <code class="whole">Post::query()</code> in <code class="whole">handle</code> instead of counting with the query it gets.</p>
+<p>Keep small actions in the model's file, next to the repository. When there are several, move them to a file of their own, such as <code class="whole">src/models/post_actions.rs</code>, and re-export them from <code class="whole">src/models/mod.rs</code>.</p>
+<p>Each key must be kebab-case and unique among a repository's actions, and among its getters. Otherwise the application refuses to start and says which one to change.</p>
+<h2 id="the-listings">The listings <a class="anchor" href="#the-listings" aria-label="Link to The listings">#</a></h2>
+<p>Four <code class="whole">GET</code> requests list what a request sees, without what <code class="whole">can_see</code> hides:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Lists</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/restify/posts/actions</code></td><td>The actions on the list, those on the list and one model, and the standalone ones</td></tr>
+<tr><td><code>GET /api/restify/posts/{id}/actions</code></td><td>The actions on one model, those on the list and one model, and the standalone ones</td></tr>
+<tr><td><code>GET /api/restify/posts/getters</code></td><td>The getters on the list, and those on the list and one model</td></tr>
+<tr><td><code>GET /api/restify/posts/{id}/getters</code></td><td>The getters on one model, and those on the list and one model</td></tr>
+</tbody>
+</table></div>
+<p>With an <code class="whole">{id}</code>, a missing model answers <code class="whole">404</code>. An action is listed as PHP's <code class="whole">Action::jsonSerialize</code> writes it:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"data"</span>: [
+    { <span class="t-p">"name"</span>: <span class="t-s">"Export Posts Action"</span>, <span class="t-p">"description"</span>: <span class="t-s">""</span>, <span class="t-p">"destructive"</span>: <span class="t-k">false</span>, <span class="t-p">"uriKey"</span>: <span class="t-s">"export-posts-action"</span>,
+      <span class="t-p">"payload"</span>: { <span class="t-p">"format"</span>: [<span class="t-s">"required"</span>, <span class="t-s">"in:csv,json"</span>] } }
+] }</code></pre>
+<p><code class="whole">payload</code> is the input's <code class="whole">#[validate(..)]</code> rules as Laravel writes them: <code class="whole">one_of</code> becomes <code class="whole">in</code>, <code class="whole">max_length</code> and <code class="whole">max_value</code> become <code class="whole">max</code>, <code class="whole">min_length</code> and <code class="whole">min_value</code> become <code class="whole">min</code>, and the others keep their names. A rule with its own message, such as <code class="whole">required.message("..")</code>, is listed by its name alone, <code class="whole">required</code>. It is <code class="whole">[]</code> when the input has no rules. A getter is listed as <code>{ "name": "Post Stats Getter", "uriKey": "stats" }</code>.</p>
+<h2 id="errors">Errors <a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+<p>Restify runs the steps in PHP's order, and stops at the first that fails:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Status</th><th scope="col">Message</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">403</code></td><td>The repository's</td><td><code class="whole">Repository::authorize</code> refused <code class="whole">Action::AllowRestify</code></td></tr>
+<tr><td><code class="whole">404</code></td><td>No query results for model ..</td><td>The URL has an <code class="whole">{id}</code> and no post has it, or the repository's <code class="whole">query</code> leaves it out</td></tr>
+<tr><td><code class="whole">404</code></td><td><code class="whole">Action not found.</code> or <code class="whole">Getter not found.</code></td><td>Nothing listed there has the key, or <code class="whole">?action=</code> is missing</td></tr>
+<tr><td><code class="whole">403</code></td><td><code>You don't have permission to run this action.</code> (or <code class="whole">getter</code>)</td><td><code class="whole">can_see</code> hides it</td></tr>
+<tr><td><code class="whole">422</code></td><td><code>The repositories field is required.</code></td><td>An action on the list without <code class="whole">repositories</code>. <code class="whole">null</code>, <code class="whole">""</code> and <code class="whole">[]</code> count as missing</td></tr>
+<tr><td><code class="whole">403</code></td><td><code>Not authorized to run this action.</code> (or <code class="whole">getter</code>)</td><td><code class="whole">can_run</code> refused one of the posts, or refused with <code class="whole">None</code></td></tr>
+<tr><td><code class="whole">422</code></td><td>The input's</td><td>The input is invalid</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-mcp-tools">The MCP tools <a class="anchor" href="#the-mcp-tools" aria-label="Link to The MCP tools">#</a></h2>
+<p>When the repository's <code class="whole">const MCP</code> allows <code class="whole">actions</code> or <code class="whole">getters</code>, each one is a tool too. It is named after the repository, the key and the kind, as in Restify for PHP: <code>posts-publish-posts-action-action-tool</code>, <code>posts-export-posts-action-action-tool</code>, <code class="whole">posts-stats-getter-tool</code> and <code>posts-word-count-getter-tool</code>.</p>
+<ul>
+<li>A tool on one model takes an <code class="whole">id</code>, next to the input's fields.
+</li>
+<li>An action on the list takes the ids in <code class="whole">repositories</code>. Its schema asks for <code class="whole">resources</code>, as PHP's does, but the tool ignores that argument.
+</li>
+<li>A getter's tool is marked <code class="whole">readOnlyHint</code>. An action's is marked <code class="whole">openWorldHint</code>, and <code class="whole">destructiveHint</code> is its <code class="whole">DESTRUCTIVE</code>: <code class="whole">true</code> or <code class="whole">false</code>. PHP leaves <code class="whole">destructiveHint</code> out, which agents read as <code class="whole">true</code>.
+</li>
+<li>A user whose <code class="whole">can_see</code> refuses the action doesn't get its tool.
+</li></ul>
+<p>The tool runs the same code as the endpoint. It returns <code>{ "success": true, "action": "publish-posts-action", "result": { ... } }</code>, with the body <code class="whole">handle</code> answered as <code class="whole">result</code>. When <code class="whole">can_run</code> refuses, it returns <code>{ "error": "...", "action": "publish-posts-action" }</code> instead. See <a href="mcp.html#what-a-tool-returns">MCP</a>. <code class="whole">laravel restify:list</code> shows each one with its endpoint and its tool.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="writing.html" rel="prev"><small>Previous</small><b>Writing</b></a>
+      <a class="next" href="authorization.html" rel="next"><small>Next</small><b>Authorization</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

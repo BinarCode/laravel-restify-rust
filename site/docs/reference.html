@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Restify for Laravel for Rust</title>
+<meta name="description" content="Every endpoint, parameter, response shape and status code.">
+<link rel="canonical" href="https://restify-rust.example/docs/reference.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="reference.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Reference</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html" aria-current="page">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Reference</b></p>
+      <h1>Reference</h1>
+      <p class="lede">every endpoint, parameter, response shape and status code.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#endpoints">Endpoints</a></li>
+        <li><a href="#list-parameters">List parameters</a></li>
+        <li><a href="#a-resource">A resource</a></li>
+        <li><a href="#a-page">A page</a></li>
+        <li><a href="#errors">Errors</a></li>
+        <li><a href="#commands">Commands</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<p>Paths below are for a repository named <code class="whole">posts</code> with the default prefix.</p>
+<h2 id="endpoints">Endpoints <a class="anchor" href="#endpoints" aria-label="Link to Endpoints">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Action</th><th scope="col">Success</th><th scope="col">Body</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">GET /api/restify/posts</code></td><td><code class="whole">Index</code></td><td><code class="whole">200</code></td><td><a href="#a-page">A page</a></td></tr>
+<tr><td><code>GET /api/restify/posts/{id}</code></td><td><code class="whole">Show</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code class="whole">POST /api/restify/posts</code></td><td><code class="whole">Store</code></td><td><code class="whole">201</code>, with a <code class="whole">Location</code> header</td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code>PUT /api/restify/posts/{id}</code></td><td><code class="whole">Update</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code>POST /api/restify/posts/{id}</code></td><td><code class="whole">Update</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code>, as <code class="whole">PUT</code></td></tr>
+<tr><td><code>PATCH /api/restify/posts/{id}</code></td><td><code class="whole">Update</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code>DELETE /api/restify/posts/{id}</code></td><td><code class="whole">Delete</code></td><td><code class="whole">204</code></td><td>Empty</td></tr>
+<tr><td><code>DELETE /api/restify/documents/{id}/field/{field}</code></td><td><code class="whole">Update</code></td><td><code class="whole">204</code>, or <code class="whole">404</code> when <code class="whole">{field}</code> isn't a deletable file field</td><td>Empty. Deletes one file field's file. See <a href="files.html#replacing-and-deleting-files">Files and images</a></td></tr>
+<tr><td><code>GET /api/restify/posts/actions</code> and <code class="whole">/{id}/actions</code></td><td>The action's <code class="whole">can_see</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": [action, ..] }</code></td></tr>
+<tr><td><code>POST /api/restify/posts/actions?action={key}</code> (or <code class="whole">/action</code>)</td><td>The action's <code class="whole">can_run</code></td><td><code class="whole">200</code></td><td>What <code class="whole">handle</code> returned</td></tr>
+<tr><td><code>POST /api/restify/posts/{id}/actions?action={key}</code> (or <code class="whole">/{id}/action</code>)</td><td>The action's <code class="whole">can_run</code></td><td><code class="whole">200</code></td><td>What <code class="whole">handle</code> returned</td></tr>
+<tr><td><code>GET /api/restify/posts/getters</code> and <code class="whole">/{id}/getters</code></td><td>The getter's <code class="whole">can_see</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": [getter, ..] }</code></td></tr>
+<tr><td><code>GET /api/restify/posts/getters/{key}</code></td><td>The getter's <code class="whole">can_run</code></td><td><code class="whole">200</code></td><td>What <code class="whole">handle</code> returned</td></tr>
+<tr><td><code>GET /api/restify/posts/{id}/getters/{key}</code></td><td>The getter's <code class="whole">can_run</code></td><td><code class="whole">200</code></td><td>What <code class="whole">handle</code> returned</td></tr>
+<tr><td><code>GET /api/restify/posts/filters</code></td><td><code class="whole">AllowRestify</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": [filter, ..] }</code>. See <a href="filtering.html#listing-the-filters">Listing the filters</a></td></tr>
+<tr><td><code>POST /api/restify/posts/apply-restify-advanced-filters</code></td><td><code class="whole">Index</code></td><td><code class="whole">200</code></td><td><a href="#a-page">A page</a>, filtered by the body's <code class="whole">filters</code>. See <a href="filtering.html#advanced-filters">Advanced filters</a></td></tr>
+<tr><td><code>GET /api/restify/search?search=..</code></td><td><code class="whole">AllowRestify</code> and <code class="whole">Show</code>, in each repository added with <code class="whole">global_search</code></td><td><code class="whole">200</code></td><td><code class="whole">{ "data": [result, ..] }</code>. See <a href="filtering.html#global-search">Global search</a></td></tr>
+<tr><td><code>POST /api/restify/posts/bulk</code></td><td><code class="whole">StoreBulk</code>, once</td><td><code class="whole">200</code></td><td><code class="whole">{ "data": [model, ..] }</code>, each model's own JSON</td></tr>
+<tr><td><code>POST /api/restify/posts/bulk/update</code></td><td><code class="whole">UpdateBulk</code>, per item</td><td><code class="whole">200</code></td><td><code class="whole">{}</code></td></tr>
+<tr><td><code>DELETE /api/restify/posts/bulk/delete</code></td><td><code class="whole">DeleteBulk</code>, per item</td><td><code class="whole">200</code></td><td><code class="whole">[]</code></td></tr>
+<tr><td><code>GET /api/restify/posts/{id}/comments</code> and <code class="whole">/{id}/comments/{commentId}</code></td><td><code class="whole">Show</code> on the post, then the comments' own action</td><td>As <code class="whole">GET /comments</code> and <code class="whole">GET /comments/{id}</code></td><td>Only the post's comments. See <a href="relationships.html#nested-routes">Relationships</a></td></tr>
+<tr><td><code class="whole">POST</code>, <code class="whole">PUT</code>, <code class="whole">PATCH</code>, <code class="whole">DELETE</code> under <code>/api/restify/posts/{id}/comments</code></td><td><code class="whole">Show</code> and <code class="whole">Update</code> on the post, then the comments' own action</td><td>As the comments' own routes</td><td>The post's key is set on a new comment</td></tr>
+<tr><td><code>POST /api/restify/teams/{id}/attach/users</code></td><td><code class="whole">Attach("users")</code>, per user</td><td><code class="whole">201</code></td><td><code class="whole">{ "data": [join row, ..] }</code></td></tr>
+<tr><td><code>POST /api/restify/teams/{id}/detach/users</code></td><td><code class="whole">Detach("users")</code>, per user</td><td><code class="whole">204</code></td><td>Empty</td></tr>
+<tr><td><code>POST /api/restify/teams/{id}/sync/users</code></td><td><code class="whole">Sync("users")</code>, once</td><td><code class="whole">200</code></td><td><code class="whole">[]</code></td></tr>
+<tr><td><code class="whole">POST /mcp/restify</code></td><td></td><td><code class="whole">200</code>, or <code class="whole">202</code> for a notification</td><td>A JSON-RPC message</td></tr>
+<tr><td><code class="whole">GET /api/restify/profile</code></td><td><code class="whole">Show</code>, on the logged-in user</td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code class="whole">PUT</code> or <code class="whole">POST /api/restify/profile</code></td><td><code class="whole">Update</code>, on the logged-in user</td><td><code class="whole">200</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code class="whole">POST /api/register</code></td><td>None</td><td><code class="whole">200</code></td><td>resource, with <code class="whole">meta.token</code></td></tr>
+<tr><td><code class="whole">POST /api/login</code></td><td>None</td><td><code class="whole">200</code></td><td>resource, with <code class="whole">meta.token</code></td></tr>
+<tr><td><code class="whole">POST /api/logout</code></td><td>None</td><td><code class="whole">200</code></td><td><code>{ "message": "Successfully logged out." }</code></td></tr>
+<tr><td><code class="whole">POST /api/forgotPassword</code></td><td>None</td><td><code class="whole">200</code></td><td><code>{ "message": "Reset password link sent to your email." }</code></td></tr>
+<tr><td><code class="whole">POST /api/resetPassword</code></td><td>None</td><td><code class="whole">200</code></td><td><code>{ "message": "Your password has been successfully reset." }</code></td></tr>
+<tr><td><code>POST /api/verify/{id}/{hash}</code></td><td>None; the link's signature</td><td><code class="whole">302</code></td><td>Empty; <code class="whole">location</code> is your frontend's page</td></tr>
+</tbody>
+</table></div>
+<p>These routes are only there when the application turns them on: <code class="whole">profile</code> adds the profile, <code class="whole">auth</code> adds register, login and logout, <code class="whole">password_reset</code> adds forgot and reset password, and <code class="whole">email_verification</code> adds verify. See <a href="authentication.html">Authentication</a>.</p>
+<p>Every request is first asked for <code class="whole">Action::AllowRestify</code>, without a model. See <a href="authorization.html">Authorization</a>.</p>
+<p>Create and update take a JSON object of the input struct's fields, at the top level: <code class="whole">{ "title": "Hello" }</code>. So does an action, and an action on the list also takes <code class="whole">repositories</code>. See <a href="actions.html">Actions and getters</a>.</p>
+<p>The three bulk endpoints take a JSON array: of <code class="whole">Store</code> inputs, of <code class="whole">{ "id": .., ..fields }</code>, or of ids. See <a href="bulk.html">Bulk operations</a>.</p>
+<h2 id="list-parameters">List parameters <a class="anchor" href="#list-parameters" aria-label="Link to List parameters">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Parameter</th><th scope="col">Example</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">search</code></td><td><code class="whole">?search=rust</code></td><td>Keeps rows where a search column contains the text</td></tr>
+<tr><td>A filter column or scope</td><td><code class="whole">?votes=10</code>, <code class="whole">?filter[votes]=10</code>, <code class="whole">?body=null</code></td><td>Keeps rows that match, as the field's kind of match compares. See <a href="filtering.html#filters">Filtering</a></td></tr>
+<tr><td><code class="whole">-</code> and a filter column or scope</td><td><code class="whole">?-votes=10</code>, <code class="whole">?filter[-votes]=10</code></td><td>Keeps rows that don't match</td></tr>
+<tr><td><code class="whole">sort</code></td><td><code class="whole">?sort=-votes,title</code></td><td>Sorts; a leading <code class="whole">-</code> is descending. The key breaks ties</td></tr>
+<tr><td><code class="whole">page</code> or <code class="whole">page[number]</code></td><td><code class="whole">?page=2</code></td><td>The page; default <code class="whole">1</code></td></tr>
+<tr><td><code class="whole">perPage</code> or <code class="whole">page[size]</code></td><td><code class="whole">?perPage=50</code></td><td>The page size; default <code class="whole">PER_PAGE</code>, at most <code class="whole">RESTIFY_MAX_PER_PAGE</code> when the application sets it</td></tr>
+<tr><td><code class="whole">related</code></td><td><code>?related=user,comments.user</code>, <code class="whole">?related=user[name]</code></td><td>Loads the relationships the repository lists, with a dot for nested ones and <code class="whole">[a|b]</code> to pick columns. Other names are ignored. Show takes it too. See <a href="relationships.html">Relationships</a></td></tr>
+<tr><td><code class="whole">include</code></td><td><code class="whole">?include=user</code></td><td>The same as <code class="whole">related</code>, read only when <code class="whole">related</code> is absent</td></tr>
+<tr><td><code class="whole">relatablePerPage</code></td><td><code class="whole">?relatablePerPage=5</code></td><td>How many related models a list relationship loads for each record. See <a href="relationships.html#limiting-lists-with-relatableperpage">Relationships</a></td></tr>
+<tr><td><code class="whole">filters</code></td><td><code class="whole">?filters=&lt;base64 JSON&gt;</code></td><td>The <a href="filtering.html#advanced-filters">advanced filters</a></td></tr>
+<tr><td><code class="whole">group_by</code></td><td><code class="whole">?group_by=user_id</code></td><td>Groups by <code class="whole">groupable</code> columns. See <a href="filtering.html#grouping">Grouping</a></td></tr>
+<tr><td><code class="whole">withMeta</code></td><td><code class="whole">?withMeta=true</code></td><td>Adds each listed record's <code class="whole">meta</code>. See <a href="authorization.html#what-the-user-may-do-with-a-record">Authorization</a></td></tr>
+</tbody>
+</table></div>
+<p>Any other parameter is ignored, as are filters and sorts on columns the repository doesn't mark.</p>
+<h2 id="a-resource">A resource <a class="anchor" href="#a-resource" aria-label="Link to A resource">#</a></h2>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"id"</span>: <span class="t-s">"2"</span>,
+    <span class="t-p">"type"</span>: <span class="t-s">"posts"</span>,
+    <span class="t-p">"attributes"</span>: {
+        <span class="t-p">"user_id"</span>: 1,
+        <span class="t-p">"title"</span>: <span class="t-s">"Restify"</span>,
+        <span class="t-p">"body"</span>: <span class="t-s">"APIs for humans and agents"</span>,
+        <span class="t-p">"excerpt"</span>: <span class="t-s">"APIs for humans and..."</span>,
+        <span class="t-p">"votes"</span>: 30,
+        <span class="t-p">"featured"</span>: 0,
+        <span class="t-p">"rating"</span>: <span class="t-s">"3.00"</span>,
+        <span class="t-p">"published_at"</span>: <span class="t-s">"2026-01-03T12:30:00.000000Z"</span>,
+        <span class="t-p">"created_at"</span>: <span class="t-s">"2026-01-03T12:00:00.000000Z"</span>
+    }
+}</code></pre>
+<p><code class="whole">id</code> is the model's key as a string. <code class="whole">type</code> is the repository's <code class="whole">resource_type</code>, the model's table by default. <code class="whole">attributes</code> holds the repository's <a href="fields.html">fields</a>, in the order it lists them: the ones the view shows and the request may see. This is the example app's post as an admin sees it; a list leaves <code class="whole">body</code> out, and another user doesn't get <code class="whole">featured</code>.</p>
+<p>A shown resource also has <code class="whole">meta</code>, with what the user may do with it. See <a href="authorization.html#what-the-user-may-do-with-a-record">Authorization</a>. A listed resource has it only with <code class="whole">?withMeta=true</code>, and leaves <code class="whole">attributes</code> out when it shows no field.</p>
+<p>A request with <code class="whole">?related=</code> adds a <code class="whole">relationships</code> key. Each loaded relationship is a resource of the related repository, a list of them, or the related model's own JSON for one declared with <code class="whole">Related::raw</code>. See <a href="relationships.html#what-a-response-contains">Relationships</a>.</p>
+<h2 id="a-page">A page <a class="anchor" href="#a-page" aria-label="Link to A page">#</a></h2>
+<pre><code tabindex="0" class="language-json">{
+    <span class="t-p">"meta"</span>: {
+        <span class="t-p">"current_page"</span>: 1,
+        <span class="t-p">"from"</span>: 1,
+        <span class="t-p">"last_page"</span>: 3,
+        <span class="t-p">"path"</span>: <span class="t-s">"https://example.com/api/restify/posts"</span>,
+        <span class="t-p">"per_page"</span>: 15,
+        <span class="t-p">"to"</span>: 15,
+        <span class="t-p">"total"</span>: 42
+    },
+    <span class="t-p">"links"</span>: {
+        <span class="t-p">"first"</span>: <span class="t-s">"https://example.com/api/restify/posts?page=1"</span>,
+        <span class="t-p">"next"</span>: <span class="t-s">"https://example.com/api/restify/posts?page=2"</span>,
+        <span class="t-p">"path"</span>: <span class="t-s">"https://example.com/api/restify/posts"</span>,
+        <span class="t-p">"prev"</span>: <span class="t-k">null</span>,
+        <span class="t-p">"filters"</span>: <span class="t-s">"/api/restify/posts/filters"</span>
+    },
+    <span class="t-p">"data"</span>: [resource, resource]
+}</code></pre>
+<p>As in Restify for PHP, there is no <code class="whole">last</code> link, a page link carries the page number alone, and <code class="whole">filters</code> is a path without the host.</p>
+<h2 id="errors">Errors <a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Status</th><th scope="col">When</th><th scope="col">Body</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">401</code></td><td>The middleware found no user</td><td><code>{ "message": "Unauthenticated." }</code></td></tr>
+<tr><td><code class="whole">403</code></td><td><code class="whole">authorize</code>, a policy, or the input's own check refused</td><td><code>{ "message": "This action is unauthorized." }</code>, or another text of <a href="authorization.html#what-a-refusal-looks-like">Authorization</a></td></tr>
+<tr><td><code class="whole">404</code></td><td>No model has the key, or <code class="whole">query</code> leaves it out</td><td><code>{ "message": "No query results for model [Post]." }</code></td></tr>
+<tr><td><code class="whole">404</code></td><td>No action or getter has the key, or no route has the path</td><td><code class="whole">{ "message": ".." }</code>, such as <code class="whole">Action not found.</code></td></tr>
+<tr><td><code class="whole">404</code></td><td>The path's first part names no repository, such as <code class="whole">/api/restify/widgets</code></td><td><code>{ "message": "Repository widgets not found." }</code> (Restify for PHP answers <code class="whole">500</code>: a PHP bug)</td></tr>
+<tr><td><code class="whole">422</code></td><td>The input is invalid</td><td><code>{ "message": "..", "errors": { "field": [".."] } }</code></td></tr>
+<tr><td><code class="whole">422</code></td><td><code class="whole">?group_by=</code> names a column that isn't <code class="whole">groupable</code></td><td><code>{ "message": "The column [..] is not allowed for grouping. Allowed columns are: .." }</code></td></tr>
+<tr><td><code class="whole">422</code></td><td><code class="whole">?filters=</code> isn't base64 of a JSON list or object</td><td><code>{ "message": "..", "errors": { "filters": [".."] } }</code> (Restify for PHP answers <code class="whole">500</code>: a PHP bug)</td></tr>
+</tbody>
+</table></div>
+<p>A bulk request's field errors name the item by its position, such as <code class="whole">1.title</code>. See <a href="bulk.html#errors">Bulk operations</a>.</p>
+<p>An MCP tool returns an error as a tool result with <code class="whole">isError: true</code>, in the words of Laravel's MCP server. See <a href="mcp.html#when-a-call-fails">MCP</a>.</p>
+<h2 id="commands">Commands <a class="anchor" href="#commands" aria-label="Link to Commands">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Command</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">laravel restify:list</code></td><td>Prints each repository, its endpoint and its columns, then its actions and getters</td></tr>
+<tr><td><code>laravel restify:list --json</code></td><td>Prints the same as JSON, with the MCP tool names. An action or getter the MCP server doesn't serve, such as one of a repository with no <code class="whole">const MCP</code>, has no tool: <code class="whole">-</code> in the table, <code class="whole">null</code> in the JSON</td></tr>
+<tr><td><code class="whole">laravel restify:install</code></td><td>Writes the two skills for AI coding agents to <code class="whole">.agents/skills</code></td></tr>
+<tr><td><code>laravel restify:install --path &lt;dir&gt;</code></td><td>Writes them to another application directory</td></tr>
+<tr><td><code class="whole">laravel restify:openapi</code></td><td>Prints the <a href="openapi.html">OpenAPI document</a> as JSON</td></tr>
+<tr><td><code>laravel restify:openapi --output &lt;path&gt;</code></td><td>Writes it to a file</td></tr>
+<tr><td><code>laravel restify:import &lt;manifest&gt;</code></td><td>Writes an application's Restify code from a PHP application's <code class="whole">restify:export</code> file (feature <code class="whole">import</code>). Takes <code class="whole">--check</code>, <code class="whole">--migrations</code>, <code class="whole">--force</code> and <code class="whole">--path</code>. See <a href="migrating-from-php.html#import">Migrating from Restify for PHP</a></td></tr>
+</tbody>
+</table></div>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="sanctum.html" rel="prev"><small>Previous</small><b>Sanctum tokens</b></a>
+      <a class="next" href="troubleshooting.html" rel="next"><small>Next</small><b>Troubleshooting</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

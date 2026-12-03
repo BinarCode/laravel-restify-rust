@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft deletes · Restify for Laravel for Rust</title>
+<meta name="description" content="Hide deleted rows, and mark rows deleted instead of removing them.">
+<link rel="canonical" href="https://restify-rust.example/docs/soft-deletes.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="soft-deletes.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Soft deletes</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html" aria-current="page">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Soft Deletes</h1>
+      <p class="lede">hide deleted rows, and mark rows deleted instead of removing them.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#turning-soft-deletes-on">Turning soft deletes on</a></li>
+        <li><a href="#what-changes">What changes</a></li>
+        <li><a href="#relationships-on-other-models">Relationships on other models</a></li>
+        <li><a href="#what-isnt-served">What isn't served</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A soft-deleted row stays in its table, with the time it was deleted in a column such as <code class="whole">deleted_at</code>. In Laravel for PHP, a model with the <code class="whole">SoftDeletes</code> trait works this way, and Restify for PHP hides those rows from every request.</p>
+<p>The framework has no soft deletes of its own, so a repository declares the column, and Restify does the rest.</p>
+<h2 id="turning-soft-deletes-on">Turning soft deletes on <a class="anchor" href="#turning-soft-deletes-on" aria-label="Link to Turning soft deletes on">#</a></h2>
+<p>Give the model a nullable timestamp column, then return it from <code class="whole">soft_deletes</code>. This is the example app's <code class="whole">PostRepository</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::model::Column;
+<span class="t-k">use</span> laravel::time::Timestamp;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-c">// ...</span>
+
+    <span class="t-c">/// Deleted posts stay in the table with a `deleted_at`, and no request reaches them.</span>
+    <span class="t-k">fn</span> soft_deletes() -&gt; Option&lt;Column&lt;Post, Option&lt;Timestamp&gt;&gt;&gt; {
+        Some(Post::deleted_at)
+    }
+}</code></pre>
+<p>The migration adds the column with <code class="whole">table.soft_deletes()</code>.</p>
+<h2 id="what-changes">What changes <a class="anchor" href="#what-changes" aria-label="Link to What changes">#</a></h2>
+<p>With the column declared:</p>
+<ul>
+<li>Every request leaves out the rows where the column is set. The list doesn't show them. Show, update, delete, actions and getters answer <code class="whole">404</code> for them, as for a row that doesn't exist. The MCP tools do the same.
+</li>
+<li><code>DELETE /api/restify/posts/{id}</code> answers <code class="whole">204</code> as before, but sets <code class="whole">deleted_at</code> to now instead of removing the row. It is an update, so <code class="whole">updated_at</code> changes too, as in PHP. The model's <code class="whole">Updated</code> event fires, not <code class="whole">Deleted</code>, and the repository's <code class="whole">deleted</code> hook still runs.
+</li>
+<li><code class="whole">Repository::query</code> receives the query with the deleted rows already left out.
+</li></ul>
+<p>Without the column, a delete removes the row.</p>
+<h2 id="relationships-on-other-models">Relationships on other models <a class="anchor" href="#relationships-on-other-models" aria-label="Link to Relationships on other models">#</a></h2>
+<p><code class="whole">soft_deletes</code> covers the queries Restify runs for the repository. A relationship declared on another model, such as <code class="whole">User::posts</code>, is loaded by the framework and doesn't pass through the repository. In PHP, Eloquent left the deleted rows out of those too. Give the relationship a <code class="whole">filter</code> to do the same, as the example app's <code class="whole">User</code> model does:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// The user's posts, without the soft-deleted ones, as Eloquent's `SoftDeletes` leaves them</span>
+<span class="t-c">/// out of PHP's `$user-&gt;posts`.</span>
+<span class="t-a">#[has_many(filter = Post::deleted_at.is_null())]</span>
+<span class="t-k">pub</span> posts: HasMany&lt;Post&gt;,</code></pre>
+<p>Without the filter, <code class="whole">?related=posts</code> would show deleted posts. Your own code outside Restify also sees deleted rows unless it filters them.</p>
+<h2 id="what-isnt-served">What isn't served <a class="anchor" href="#what-isnt-served" aria-label="Link to What isn&#x27;t served">#</a></h2>
+<p>Restify for PHP has no route that lists, restores or permanently deletes a soft-deleted row, so neither does this crate. Write your own route if you need one.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="authentication.html" rel="prev"><small>Previous</small><b>Authentication</b></a>
+      <a class="next" href="bulk.html" rel="next"><small>Next</small><b>Bulk operations</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

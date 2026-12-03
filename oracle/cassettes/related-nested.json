@@ -1,0 +1,308 @@
+{
+    "version": 1,
+    "scenario": "related-nested",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "comments-with-their-user",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1?related=comments.user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "posts",
+                        "attributes": {
+                            "user_id": 1,
+                            "title": "Laravel for Rust",
+                            "body": "A new framework for Rust developers.",
+                            "excerpt": "A new framework for...",
+                            "votes": 10,
+                            "featured": 1,
+                            "rating": "4.50",
+                            "published_at": "2026-01-02T09:00:00.000000Z",
+                            "created_at": "2026-01-02T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "comments": [
+                                {
+                                    "id": "1",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Great read",
+                                        "created_at": "2026-01-02T10:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "user": {
+                                            "id": "2",
+                                            "type": "users",
+                                            "attributes": {
+                                                "name": "Bob Writer",
+                                                "email": "bob@example.com",
+                                                "is_admin": false,
+                                                "created_at": "2026-01-01T10:00:00.000000Z"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Thanks!",
+                                        "created_at": "2026-01-02T11:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "user": {
+                                            "id": "1",
+                                            "type": "users",
+                                            "attributes": {
+                                                "name": "Ada Admin",
+                                                "email": "ada@example.com",
+                                                "is_admin": true,
+                                                "created_at": "2026-01-01T09:00:00.000000Z"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "id": "3",
+                                    "type": "comments",
+                                    "attributes": {
+                                        "post_id": 1,
+                                        "body": "Buy cheap watches",
+                                        "created_at": "2026-01-02T12:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "user": {
+                                            "id": "3",
+                                            "type": "users",
+                                            "attributes": {
+                                                "name": "Cleo Reader",
+                                                "email": "cleo@example.com",
+                                                "is_admin": false,
+                                                "created_at": "2026-01-01T11:00:00.000000Z"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "user-posts-with-comments",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/1?include=posts.comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Ada Admin",
+                            "email": "ada@example.com",
+                            "is_admin": true,
+                            "email_verified_at": "2026-01-01T09:05:00.000000Z",
+                            "created_at": "2026-01-01T09:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "posts": [
+                                {
+                                    "id": "1",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 1,
+                                        "title": "Laravel for Rust",
+                                        "excerpt": "A new framework for...",
+                                        "votes": 10,
+                                        "featured": 1,
+                                        "rating": "4.50",
+                                        "published_at": "2026-01-02T09:00:00.000000Z",
+                                        "created_at": "2026-01-02T09:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "comments": [
+                                            {
+                                                "id": "1",
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "post_id": 1,
+                                                    "body": "Great read",
+                                                    "created_at": "2026-01-02T10:00:00.000000Z"
+                                                }
+                                            },
+                                            {
+                                                "id": "2",
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "post_id": 1,
+                                                    "body": "Thanks!",
+                                                    "created_at": "2026-01-02T11:00:00.000000Z"
+                                                }
+                                            },
+                                            {
+                                                "id": "3",
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "post_id": 1,
+                                                    "body": "Buy cheap watches",
+                                                    "created_at": "2026-01-02T12:00:00.000000Z"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "id": "2",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 1,
+                                        "title": "Restify",
+                                        "excerpt": "APIs for humans and...",
+                                        "votes": 30,
+                                        "featured": 0,
+                                        "rating": "3.00",
+                                        "published_at": "2026-01-03T12:30:00.000000Z",
+                                        "created_at": "2026-01-03T12:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "comments": [
+                                            {
+                                                "id": "4",
+                                                "type": "comments",
+                                                "attributes": {
+                                                    "post_id": 2,
+                                                    "body": "Looking forward to it",
+                                                    "created_at": "2026-01-03T13:00:00.000000Z"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "id": "6",
+                                    "type": "posts",
+                                    "attributes": {
+                                        "user_id": 1,
+                                        "title": "Pagination in practice",
+                                        "excerpt": "Pages, sizes and lin...",
+                                        "votes": 0,
+                                        "featured": 0,
+                                        "rating": "3.50",
+                                        "published_at": "2026-01-10T18:45:30.000000Z",
+                                        "created_at": "2026-01-10T18:00:00.000000Z"
+                                    },
+                                    "relationships": {
+                                        "comments": []
+                                    }
+                                }
+                            ]
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": false
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "plain-nested",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/1?related=post.user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "1",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 1,
+                            "body": "Great read",
+                            "created_at": "2026-01-02T10:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "post": {
+                                "id": 1,
+                                "user_id": 1,
+                                "title": "Laravel for Rust",
+                                "body": "A new framework for Rust developers.",
+                                "votes": 10,
+                                "featured": 1,
+                                "rating": "4.50",
+                                "internal_notes": null,
+                                "published_at": "2026-01-02T09:00:00.000000Z",
+                                "created_at": "2026-01-02T09:00:00.000000Z",
+                                "updated_at": "2026-01-02T09:00:00.000000Z",
+                                "deleted_at": null
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": false,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

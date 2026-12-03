@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://restify-rust.example/</loc></url>
+  <url><loc>https://restify-rust.example/read.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/</loc></url>
+  <url><loc>https://restify-rust.example/docs/overview.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/installation.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/repositories.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/fields.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/filtering.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/relationships.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/writing.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/files.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/actions.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/authorization.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/sanctum.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/authentication.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/soft-deletes.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/bulk.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/mcp.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/openapi.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/reference.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/testing.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/production.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/troubleshooting.html</loc></url>
+  <url><loc>https://restify-rust.example/docs/migrating-from-php.html</loc></url>
+</urlset>

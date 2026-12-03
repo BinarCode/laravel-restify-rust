@@ -1,0 +1,21 @@
+{
+  "scenario": "index-search",
+  "description": "The search parameter: declared columns, case, numeric keys, and combined with other parameters.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {"accept": "application/json", "authorization": "Bearer 1|ada-token"},
+  "steps": [
+    {"id": "search-capitalised", "request": {"method": "GET", "path": "/api/restify/posts?search=Rust"}},
+    {"id": "search-lowercase", "request": {"method": "GET", "path": "/api/restify/posts?search=rust"}},
+    {"id": "search-numeric-matches-key", "request": {"method": "GET", "path": "/api/restify/posts?search=4"}},
+    {"id": "search-body", "request": {"method": "GET", "path": "/api/restify/posts?search=agents"}},
+    {"id": "search-no-results", "request": {"method": "GET", "path": "/api/restify/posts?search=zzz"}},
+    {"id": "search-empty", "request": {"method": "GET", "path": "/api/restify/posts?search=&perPage=2"}},
+    {"id": "search-percent-sign", "request": {"method": "GET", "path": "/api/restify/posts?search=%25"}},
+    {"id": "search-with-match", "request": {"method": "GET", "path": "/api/restify/posts?search=Rust&featured=true"}},
+    {"id": "search-with-sort-and-page", "request": {"method": "GET", "path": "/api/restify/posts?search=r&sort=title&perPage=2&page=2"}},
+    {"id": "users-search-name", "request": {"method": "GET", "path": "/api/restify/users?search=bob"}},
+    {"id": "users-search-email", "request": {"method": "GET", "path": "/api/restify/users?search=example.com"}},
+    {"id": "comments-search", "request": {"method": "GET", "path": "/api/restify/comments?search=read"}}
+  ]
+}

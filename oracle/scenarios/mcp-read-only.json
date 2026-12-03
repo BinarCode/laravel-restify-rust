@@ -1,0 +1,205 @@
+{
+  "scenario": "mcp-read-only",
+  "description": "The MCP server with restify.mcp.read_only on: only the tools that read.",
+  "seed": "blog",
+  "now": "2026-01-15T10:00:00Z",
+  "headers": {
+    "accept": "application/json, text/event-stream",
+    "authorization": "Bearer 1|ada-token",
+    "content-type": "application/json",
+    "mcp-protocol-version": "2025-06-18"
+  },
+  "steps": [
+    {
+      "id": "list-tools",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/list"
+        }
+      }
+    },
+    {
+      "id": "index-still-works",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-index-tool",
+            "arguments": {
+              "perPage": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "store-is-not-served",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-store-tool",
+            "arguments": {
+              "title": "Refused"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "action-is-not-served",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "posts-export-posts-action-action-tool",
+            "arguments": {
+              "format": "csv"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-list-tools",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/list"
+        }
+      }
+    },
+    {
+      "id": "wrapper-discover",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "discover-repositories"
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-operations",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "get-repository-operations",
+            "arguments": {
+              "repository": "posts"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-details-of-a-write",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "get-operation-details",
+            "arguments": {
+              "repository": "posts",
+              "operation_type": "store"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-details-of-a-read",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "get-operation-details",
+            "arguments": {
+              "repository": "posts",
+              "operation_type": "index"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-execute-a-write",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "execute-operation",
+            "arguments": {
+              "repository": "posts",
+              "operation_type": "store",
+              "parameters": {
+                "title": "Refused"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapper-execute-a-read",
+      "request": {
+        "method": "POST",
+        "path": "/mcp/restify-wrapper-read-only",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "execute-operation",
+            "arguments": {
+              "repository": "posts",
+              "operation_type": "getter",
+              "operation_name": "stats"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

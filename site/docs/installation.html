@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation · Restify for Laravel for Rust</title>
+<meta name="description" content="Add Restify to an application and serve a first model.">
+<link rel="canonical" href="https://restify-rust.example/docs/installation.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="installation.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Installation</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html" aria-current="page">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Start here</b></p>
+      <h1>Installation</h1>
+      <p class="lede">add Restify to an application and serve a first model.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#requirements">Requirements</a></li>
+        <li><a href="#adding-the-crate">Adding the crate</a></li>
+        <li class="sub"><a href="#choosing-features">Choosing features</a></li>
+        <li><a href="#registering-the-provider">Registering the provider</a></li>
+        <li><a href="#installing-the-agent-skill">Installing the agent skill</a></li>
+        <li><a href="#serving-a-first-model">Serving a first model</a></li>
+        <li><a href="#configuring-the-provider">Configuring the provider</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="requirements">Requirements <a class="anchor" href="#requirements" aria-label="Link to Requirements">#</a></h2>
+<ul>
+<li>A Laravel for Rust application on <code class="whole">laravel-rust</code> 0.1, with the database driver feature for your database: <code class="whole">database-postgres</code>, <code class="whole">database-mysql</code> (MySQL and MariaDB) or <code class="whole">database-sqlite</code>. Restify is tested on PostgreSQL 18, MySQL 8.4, MariaDB 12.3 and SQLite. For MariaDB, start <code class="whole">DATABASE_URL</code> with <code class="whole">mariadb://</code>, so the framework writes MariaDB's SQL.
+</li>
+<li>Rust 1.99 or later.
+</li></ul>
+<h2 id="adding-the-crate">Adding the crate <a class="anchor" href="#adding-the-crate" aria-label="Link to Adding the crate">#</a></h2>
+<p>Add it from <a href="https://crates.io/crates/laravel-restify">crates.io</a>:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">cargo</span> add laravel-restify</code></pre>
+<p>The package is named <code class="whole">laravel-restify</code>, and your code imports it as <code class="whole">restify</code>.</p>
+<h3 id="choosing-features">Choosing features <a class="anchor" href="#choosing-features" aria-label="Link to Choosing features">#</a></h3>
+<p>The MCP server and the OpenAPI document are Cargo features, both on by default. Turn off the ones your application doesn't use, and their code and dependencies leave your binary:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Adds</th><th scope="col">Default</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">mcp</code></td><td>The MCP server and its tools, <code class="whole">.mcp(..)</code> and <code class="whole">.without_mcp()</code>, and the <code class="whole">rmcp</code> crate</td><td>On</td></tr>
+<tr><td><code class="whole">openapi</code></td><td>The OpenAPI document, <code class="whole">.openapi(..)</code>, <code class="whole">.openapi_version(..)</code> and the <code class="whole">restify:openapi</code> command</td><td>On</td></tr>
+</tbody>
+</table></div>
+<p>The JSON:API endpoints, the <code class="whole">restify:install</code> and <code class="whole">restify:list</code> commands, actions, getters, bulk endpoints and relationships are always there.</p>
+<p>To keep only the endpoints, turn off the default features:</p>
+<pre><code tabindex="0" class="language-toml">[dependencies]
+laravel-restify = { version = "0.1", default-features = false }</code></pre>
+<p>To keep the endpoints and the MCP server, without the OpenAPI document:</p>
+<pre><code tabindex="0" class="language-toml">laravel-restify = { version = "0.1", default-features = false, features = ["mcp"] }</code></pre>
+<p>With <code class="whole">mcp</code> off, <code class="whole">Registry::mcp</code> is <code class="whole">None</code>, <code class="whole">RepositoryInfo::tools</code> is empty, and <code class="whole">restify:list</code> says the MCP server is turned off. With <code class="whole">openapi</code> off, <code class="whole">Registry::openapi</code> is <code class="whole">None</code> and the <code class="whole">restify:openapi</code> command doesn't exist. A call to <code class="whole">.without_mcp()</code> or <code class="whole">.openapi(..)</code> with its feature off doesn't compile: turn the feature on, or remove the call. What each feature costs in build time and binary size is measured in <code class="whole">bench/README.md</code> in the <a href="https://github.com/BinarCode/laravel-restify-rust">Restify for Rust repository</a>.</p>
+<h2 id="registering-the-provider">Registering the provider <a class="anchor" href="#registering-the-provider" aria-label="Link to Registering the provider">#</a></h2>
+<p>Register the <code class="whole">Restify</code> service provider in <code class="whole">src/app.rs</code> right away, even before it serves a repository. Restify's commands, such as <code class="whole">restify:install</code>, come with the provider: until it is registered, the application says the command is unknown.</p>
+<pre><code tabindex="0" class="language-rust">Application::configure()
+    .with_providers(|providers| {
+        providers.add(restify::Restify::new());
+    })</code></pre>
+<p>If <code class="whole">src/app.rs</code> already calls <code class="whole">.with_providers(..)</code>, add the <code class="whole">providers.add(..)</code> line inside it.</p>
+<h2 id="installing-the-agent-skill">Installing the agent skill <a class="anchor" href="#installing-the-agent-skill" aria-label="Link to Installing the agent skill">#</a></h2>
+<p>If AI coding agents work on your application, install the Restify skill once, after <a href="#registering-the-provider">registering the provider</a>:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:install</code></pre>
+<p>The command writes two skills to <code class="whole">.agents/skills/</code>, and lists them in your <code class="whole">AGENTS.md</code> when you have one. <code class="whole">building-apis-with-restify</code> tells an agent the rules of a repository and where to find these guides for your installed version. <code class="whole">restify-migrate</code> takes an agent through moving a Restify for PHP application to this one (<a href="migrating-from-php.html">Migrating from Restify for PHP</a>). Running the command again updates the skill and changes nothing else. Run it again after you upgrade Restify.</p>
+<h2 id="serving-a-first-model">Serving a first model <a class="anchor" href="#serving-a-first-model" aria-label="Link to Serving a first model">#</a></h2>
+<p>Restify needs three things for a model: an input struct for creating it, an input struct for updating it, and a repository that lists the fields to show. This example serves a <code class="whole">Post</code> model with a <code class="whole">title</code> and a nullable <code class="whole">body</code>.</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">// src/models/post.rs</span>
+<span class="t-k">use</span> laravel::prelude::*;
+<span class="t-k">use</span> laravel::validation::Sometimes;
+<span class="t-k">use</span> restify::{Action, Field, Repository, Schema};
+
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost {
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: String,
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+}
+
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(anyone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> EditPost {
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: Sometimes&lt;String&gt;,
+    <span class="t-k">pub</span> body: Sometimes&lt;Option&lt;String&gt;&gt;,
+}
+
+<span class="t-k">pub</span> <span class="t-k">struct</span> PostRepository;
+
+<span class="t-k">impl</span> Repository <span class="t-k">for</span> PostRepository {
+    <span class="t-k">type</span> Model = Post;
+    <span class="t-k">type</span> Store = NewPost;
+    <span class="t-k">type</span> Update = EditPost;
+
+    <span class="t-c">/// What a post shows. A column without a field stays private.</span>
+    <span class="t-k">fn</span> fields() -&gt; Vec&lt;Field&lt;Post&gt;&gt; {
+        <span class="t-a">vec!</span>[
+            Field::new(Post::title).searchable().sortable(),
+            Field::new(Post::body).searchable().hide_from_index(),
+            Field::new(Post::created_at),
+        ]
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(action: Action, _request: &amp;Request, _post: Option&lt;&amp;Post&gt;) -&gt; laravel::Result&lt;()&gt; {
+        <span class="t-c">// Anyone may read. Nobody may write yet.</span>
+        <span class="t-k">match</span> action {
+            Action::AllowRestify | Action::Index | Action::Show =&gt; Ok(()),
+            _ =&gt; Err(laravel::abort(403)),
+        }
+    }
+}</code></pre>
+<p>Register the repository with the <code class="whole">Restify</code> provider in <code class="whole">src/app.rs</code>, in place of the bare <code class="whole">Restify::new()</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> restify::Restify;
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(Restify::new().repository::&lt;PostRepository&gt;());
+    })</code></pre>
+<p>The application now serves <code class="whole">GET /api/restify/posts</code>, <code>GET /api/restify/posts/{id}</code>, and an MCP server at <code class="whole">POST /mcp/restify</code>. The MCP server has no tools for posts until <code class="whole">PostRepository</code> sets <code class="whole">const MCP</code>. See <a href="mcp.html#letting-agents-use-a-repository">MCP</a>. To see everything it serves:</p>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:list</code></pre>
+<p>A repository refuses every request until its <code class="whole">authorize</code> method allows it, and shows nothing of the model until <code class="whole">fields</code> lists it. This is deliberate: an API that nobody decided to open stays closed. To let users write, see <a href="authorization.html">Authorization</a>. For what a field can do, see <a href="fields.html">Fields</a>.</p>
+<h2 id="configuring-the-provider">Configuring the provider <a class="anchor" href="#configuring-the-provider" aria-label="Link to Configuring the provider">#</a></h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Does</th><th scope="col">Default</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">.repository::&lt;R&gt;()</code></td><td>Serves a repository's endpoints and tools</td><td>None</td></tr>
+<tr><td><code class="whole">.authenticate(m)</code></td><td>Runs the middleware that authenticates users before every endpoint and MCP request, except the reads of a public repository</td><td>None</td></tr>
+<tr><td><code class="whole">.middleware(m)</code></td><td>Runs a middleware before every endpoint and MCP request</td><td>None</td></tr>
+<tr><td><code class="whole">.prefix("/v1")</code></td><td>Changes the path of the endpoints, inside the <code class="whole">api</code> group</td><td><code class="whole">/restify</code></td></tr>
+<tr><td><code class="whole">.mcp("/mcp/shop")</code></td><td>Changes the path of the MCP server (feature <code class="whole">mcp</code>)</td><td><code class="whole">/mcp/restify</code></td></tr>
+<tr><td><code class="whole">.without_mcp()</code></td><td>Serves no MCP server (feature <code class="whole">mcp</code>)</td><td>Served</td></tr>
+<tr><td><code class="whole">.openapi("/openapi.json")</code></td><td>Serves the <a href="openapi.html">OpenAPI document</a> at a path inside the prefix (feature <code class="whole">openapi</code>)</td><td>Not served</td></tr>
+<tr><td><code class="whole">.openapi_version("2.0.0")</code></td><td>Changes the document's <code class="whole">info.version</code> (feature <code class="whole">openapi</code>)</td><td><code class="whole">1.0.0</code></td></tr>
+<tr><td><code class="whole">.auth::&lt;R&gt;()</code></td><td>Serves register, login and logout for the users of repository <code class="whole">R</code>; see <a href="authentication.html">Authentication</a>. A new application needs the <a href="authentication.html#the-tokens-table">tokens table's migration</a></td><td>Not served</td></tr>
+<tr><td><code class="whole">.password_reset::&lt;R&gt;()</code></td><td>Serves forgot and reset password; see <a href="authentication.html#forgot-and-reset-password">Authentication</a></td><td>Not served</td></tr>
+<tr><td><code class="whole">.email_verification::&lt;R&gt;()</code></td><td>Emails a link at registration, and serves the link; see <a href="authentication.html#verifying-emails">Authentication</a></td><td>Not served</td></tr>
+<tr><td><code class="whole">.profile::&lt;R&gt;()</code></td><td>Serves the logged-in user's profile; see <a href="authentication.html#the-profile">Authentication</a></td><td>Not served</td></tr>
+</tbody>
+</table></div>
+<p>The framework opens 10 database connections at most (<code class="whole">DB_MAX_CONNECTIONS</code>). In the benchmark, with the database on the same machine, a larger pool served no more requests: the server ran out of processor first. Raise it when requests wait for the database instead, such as when the database is on another machine.</p>
+<p>An application refuses to start when two repositories have the same name. Override <code class="whole">Repository::uri_key</code> on one of them.</p>
+<p>Before the first deploy, read <a href="production.html">Before you go to production</a>.</p>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="overview.html" rel="prev"><small>Previous</small><b>Overview</b></a>
+      <a class="next" href="repositories.html" rel="next"><small>Next</small><b>Repositories</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

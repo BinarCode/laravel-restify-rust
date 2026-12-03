@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAPI · Restify for Laravel for Rust</title>
+<meta name="description" content="The OpenAPI 3.1 document of the endpoints, for API clients and SDK generators.">
+<link rel="canonical" href="https://restify-rust.example/docs/openapi.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="openapi.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ OpenAPI</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html" aria-current="page">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Agents and tooling</b></p>
+      <h1>OpenAPI</h1>
+      <p class="lede">the OpenAPI 3.1 document of the endpoints, for API clients and SDK generators.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#printing-the-document">Printing the document</a></li>
+        <li><a href="#serving-the-document">Serving the document</a></li>
+        <li><a href="#describing-a-models-attributes">Describing a model's attributes</a></li>
+        <li><a href="#what-the-document-contains">What the document contains</a></li>
+        <li><a href="#what-it-leaves-out">What it leaves out</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>Restify can describe its HTTP endpoints as an <a href="https://spec.openapis.org/oas/v3.1.0">OpenAPI 3.1</a> document. API clients, SDK generators and AI agents read it to learn every endpoint, parameter, request body and response.</p>
+<p>The document is built from the same facts as the MCP tools and <code class="whole">restify:list</code>: the repositories, their fields, and the <code class="whole">#[derive(Schema)]</code> of their input structs. There is no second description to keep in sync.</p>
+<p>The document is the crate's <code class="whole">openapi</code> feature, on by default. Without it, <code class="whole">.openapi(..)</code> and the <code class="whole">restify:openapi</code> command don't exist: see <a href="installation.html#choosing-features">Choosing features</a>.</p>
+<h2 id="printing-the-document">Printing the document <a class="anchor" href="#printing-the-document" aria-label="Link to Printing the document">#</a></h2>
+<pre><code tabindex="0" class="language-shell"><span class="t-m">laravel</span> restify:openapi
+<span class="t-m">laravel</span> restify:openapi <span class="t-c">--output</span> openapi.json</code></pre>
+<p>The first command prints the document as JSON. The second writes it to a file instead. Both work whether or not the application serves the document.</p>
+<h2 id="serving-the-document">Serving the document <a class="anchor" href="#serving-the-document" aria-label="Link to Serving the document">#</a></h2>
+<p>The document isn't served by default. To serve it, name a path inside the prefix:</p>
+<pre><code tabindex="0" class="language-rust">Restify::new()
+    .authenticate(Authenticate::via::&lt;Sanctum&lt;User&gt;&gt;())
+    .openapi(<span class="t-s">"/openapi.json"</span>)
+    .openapi_version(<span class="t-a">env!</span>(<span class="t-s">"CARGO_PKG_VERSION"</span>))
+    .repository::&lt;PostRepository&gt;()</code></pre>
+<p>The application then answers <code>GET /api/restify/openapi.json</code>. The provider's middleware runs first, as it does for every other endpoint, so with the example above a client needs an API token to read it.</p>
+<p>The document's settings come from the application:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">info.title</code></td><td><code class="whole">APP_NAME</code></td></tr>
+<tr><td><code class="whole">info.version</code></td><td><code class="whole">.openapi_version(..)</code>. Default <code class="whole">1.0.0</code></td></tr>
+<tr><td><code class="whole">servers</code></td><td><code class="whole">APP_URL</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="describing-a-models-attributes">Describing a model's attributes <a class="anchor" href="#describing-a-models-attributes" aria-label="Link to Describing a model&#x27;s attributes">#</a></h2>
+<p>There is nothing to write. The document lists a resource's <code class="whole">attributes</code> from the repository's <a href="fields.html">fields</a>: each field's name, and the JSON Schema of its column's type.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">In <code class="whole">Repository::fields</code></th><th scope="col">In <code class="whole">attributes</code></th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Field::new(Post::title)</code></td><td>A property with the column's type</td></tr>
+<tr><td>A column of <code class="whole">Option&lt;T&gt;</code></td><td>The type or <code class="whole">null</code></td></tr>
+<tr><td><code>Field::computed("excerpt", ..)</code>, <code class="whole">Field::computed_with(..)</code></td><td>A property with the type the function returns</td></tr>
+<tr><td><code class="whole">.label("headline")</code></td><td>The property's name</td></tr>
+<tr><td><code class="whole">.description("..")</code></td><td><code class="whole">description</code></td></tr>
+<tr><td><code class="whole">.as_integer()</code>, <code class="whole">.decimals(2)</code></td><td>The type the field then writes: an integer, a string</td></tr>
+<tr><td><code class="whole">Field::query_only(..)</code></td><td>Left out</td></tr>
+<tr><td>A column no field lists</td><td>Left out</td></tr>
+</tbody>
+</table></div>
+<p>A field of a type the document doesn't know needs <code class="whole">restify::Property</code>. See <a href="fields.html#how-each-type-is-written">Fields</a>.</p>
+<p><code class="whole">attributes</code> requires no field. A list shows fewer fields than one record, and a field with <code class="whole">can_see</code> is left out for the requests that don't pass it, so the document lists every field that any HTTP view shows and promises none. A client may rely on a field's type whenever the field is there.</p>
+<h2 id="what-the-document-contains">What the document contains <a class="anchor" href="#what-the-document-contains" aria-label="Link to What the document contains">#</a></h2>
+<p>For a repository named <code class="whole">posts</code>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Operation</th><th scope="col"><code class="whole">operationId</code></th><th scope="col">Request</th><th scope="col">Success</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">GET /api/restify/posts</code></td><td><code class="whole">posts.index</code></td><td>The list parameters</td><td><code class="whole">200</code>, <code class="whole">posts.page</code></td></tr>
+<tr><td><code class="whole">POST /api/restify/posts</code></td><td><code class="whole">posts.store</code></td><td><code class="whole">posts.store</code></td><td><code class="whole">201</code>, <code class="whole">posts.document</code>, with a <code class="whole">Location</code> header</td></tr>
+<tr><td><code>GET /api/restify/posts/{id}</code></td><td><code class="whole">posts.show</code></td><td></td><td><code class="whole">200</code>, <code class="whole">posts.document</code></td></tr>
+<tr><td><code>PUT /api/restify/posts/{id}</code></td><td><code class="whole">posts.update</code></td><td><code class="whole">posts.update</code></td><td><code class="whole">200</code>, <code class="whole">posts.document</code></td></tr>
+<tr><td><code>PATCH /api/restify/posts/{id}</code></td><td><code class="whole">posts.patch</code></td><td><code class="whole">posts.update</code></td><td><code class="whole">200</code>, <code class="whole">posts.document</code></td></tr>
+<tr><td><code>DELETE /api/restify/posts/{id}</code></td><td><code class="whole">posts.delete</code></td><td></td><td><code class="whole">204</code></td></tr>
+</tbody>
+</table></div>
+<p>Every repository has the bulk endpoints. Its actions and getters appear when it lists them:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">When the repository</th><th scope="col">Operation</th><th scope="col"><code class="whole">operationId</code></th><th scope="col">Request</th><th scope="col">Success</th></tr></thead>
+<tbody>
+<tr><td>Lists any action</td><td><code>GET /api/restify/posts/actions</code> and <code class="whole">/{id}/actions</code></td><td><code class="whole">posts.actions.index</code>, <code class="whole">posts.actions.show</code></td><td></td><td><code class="whole">200</code>, the listing</td></tr>
+<tr><td>Lists an action on the list, or a standalone one</td><td><code>POST /api/restify/posts/actions</code></td><td><code class="whole">posts.actions.perform</code></td><td><code class="whole">?action=</code> and one of the actions' bodies</td><td><code class="whole">200</code>, <code class="whole">Output</code></td></tr>
+<tr><td>Lists an action on one model, or a standalone one</td><td><code>POST /api/restify/posts/{id}/actions</code></td><td><code class="whole">posts.actions.perform-show</code></td><td><code class="whole">?action=</code> and one of the actions' bodies</td><td><code class="whole">200</code>, <code class="whole">Output</code></td></tr>
+<tr><td>Lists any getter</td><td><code>GET /api/restify/posts/getters</code> and <code class="whole">/{id}/getters</code></td><td><code class="whole">posts.getters.index</code>, <code class="whole">posts.getters.show</code></td><td></td><td><code class="whole">200</code>, the listing</td></tr>
+<tr><td>Lists the getter <code class="whole">stats</code> on the list</td><td><code>GET /api/restify/posts/getters/stats</code></td><td><code class="whole">posts.getter.stats</code></td><td></td><td><code class="whole">200</code>, <code class="whole">Output</code></td></tr>
+<tr><td>Lists the getter <code class="whole">word-count</code> on one model</td><td><code>GET /api/restify/posts/{id}/getters/word-count</code></td><td><code class="whole">posts.getter.word-count</code></td><td></td><td><code class="whole">200</code>, <code class="whole">Output</code></td></tr>
+<tr><td>Always</td><td><code>POST /api/restify/posts/bulk</code></td><td><code class="whole">posts.bulk-store</code></td><td>An array of <code class="whole">posts.store</code></td><td><code class="whole">200</code>, <code class="whole">{ "data": [..] }</code> of models</td></tr>
+<tr><td>Always</td><td><code>POST /api/restify/posts/bulk/update</code></td><td><code class="whole">posts.bulk-update</code></td><td>An array of <code class="whole">posts.update</code>, each with an <code class="whole">id</code></td><td><code class="whole">200</code>, <code class="whole">{}</code></td></tr>
+<tr><td>Always</td><td><code>DELETE /api/restify/posts/bulk/delete</code></td><td><code class="whole">posts.bulk-delete</code></td><td>An array of ids</td><td><code class="whole">200</code>, <code class="whole">[]</code></td></tr>
+</tbody>
+</table></div>
+<p>The document also has these, each with its own <code class="whole">operationId</code>:</p>
+<ul>
+<li><code>GET /api/restify/posts/filters</code> and <code>POST /api/restify/posts/apply-restify-advanced-filters</code>, for every repository. See <a href="filtering.html#advanced-filters">Advanced filters</a>.
+</li>
+<li><code>DELETE /api/restify/posts/{id}/field/{field}</code>, when the repository's update input takes a file. See <a href="files.html">Files and images</a>.
+</li>
+<li>The nested routes of each relationship shown with <code class="whole">through</code> or <code class="whole">many</code>, such as <code>GET /api/restify/posts/{id}/comments/{relatedId}</code>, and the attach, detach and sync routes of each <code class="whole">Related::many</code>. See <a href="relationships.html#nested-routes">Relationships</a>.
+</li>
+<li><code class="whole">GET /api/restify/search</code>, once, when a repository was added with <code class="whole">global_search</code>. See <a href="filtering.html#global-search">Global search</a>.
+</li></ul>
+<p>The account endpoints appear when the provider serves them, with the tag <code class="whole">accounts</code>. Their bodies come from the input structs their handlers check, so the document shows the same fields and rules, and <code class="whole">password_confirmation</code> where the <code class="whole">confirmed</code> rule asks for it. See <a href="authentication.html">Authentication</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">When the provider calls</th><th scope="col">Operation</th><th scope="col"><code class="whole">operationId</code></th><th scope="col">Success</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">Restify::auth</code></td><td><code class="whole">POST /api/register</code>, <code class="whole">POST /api/login</code></td><td><code class="whole">register</code>, <code class="whole">login</code></td><td><code class="whole">200</code>, the user with <code class="whole">meta.token</code></td></tr>
+<tr><td><code class="whole">Restify::auth</code></td><td><code class="whole">POST /api/logout</code></td><td><code class="whole">logout</code></td><td><code class="whole">200</code>, <code class="whole">{ "message" }</code></td></tr>
+<tr><td><code class="whole">Restify::password_reset</code></td><td><code class="whole">POST /api/forgotPassword</code>, <code class="whole">POST /api/resetPassword</code></td><td><code class="whole">forgotPassword</code>, <code class="whole">resetPassword</code></td><td><code class="whole">200</code>, <code class="whole">{ "message" }</code></td></tr>
+<tr><td><code>Restify::email_verification</code></td><td><code>POST /api/verify/{id}/{hash}</code></td><td><code class="whole">verify</code></td><td><code class="whole">200</code>, the user with <code class="whole">meta.message</code>, or a <code class="whole">302</code> to the frontend</td></tr>
+<tr><td><code class="whole">Restify::profile</code></td><td><code class="whole">GET</code> and <code class="whole">PUT /api/restify/profile</code></td><td><code class="whole">profile.show</code>, <code class="whole">profile.update</code></td><td><code class="whole">200</code>, <code class="whole">users.document</code></td></tr>
+</tbody>
+</table></div>
+<p>The answers refer to the user repository's schemas, such as <code class="whole">users.attributes</code>, when the provider serves that repository too. Register is the exception: it answers the new user as it was built, before the database filled in its defaults, so such a column shows <code class="whole">null</code>, as in Restify for PHP. Its <code class="whole">attributes</code> are described as any object. Each throttled route also lists its <code class="whole">429</code>.</p>
+<p>Each operation has the tag <code class="whole">posts</code> and lists the errors it can answer, as in <a href="reference.html#errors">Reference</a>:</p>
+<ul>
+<li>Every operation can answer <code class="whole">401</code> and <code class="whole">403</code>.
+</li>
+<li>An operation on one record, with <code class="whole">{id}</code> in its path, can answer <code class="whole">404</code>. So can a bulk update or delete, when an item's id isn't found.
+</li>
+<li>An operation that reads input or list parameters can answer <code class="whole">422</code>. A getter takes no input, so it never does.
+</li></ul>
+<p><code class="whole">?action=</code> lists the keys of the actions that run there. The request body is <code class="whole">anyOf</code> the actions' inputs, from their <code class="whole">#[derive(Schema)]</code>, with a required <code class="whole">repositories</code> for an action on the list. The body is never marked required, because an action whose input has no required field accepts an empty body. The operation's <code class="whole">description</code> lists each action's key with its <code class="whole">DESCRIPTION</code>. The <code class="whole">/action</code> paths, PHP's other name for <code class="whole">/actions</code>, aren't listed.</p>
+<p>A bulk body is an array of 1 to <code class="whole">MAX_BULK</code> items (<code class="whole">minItems</code> and <code class="whole">maxItems</code>). Its <code class="whole">422</code> response says how the errors name an item: by its position, from <code class="whole">0</code>, such as <code class="whole">1.title</code>, and <code class="whole">items</code> for errors about the array itself. See <a href="bulk.html#errors">Bulk operations</a>.</p>
+<p>The list parameters are: <code class="whole">search</code> when the repository has searchable fields, <code class="whole">sort</code> with the columns and scopes it may sort by, <code class="whole">page</code>, <code class="whole">perPage</code>, <code class="whole">related</code> when the repository lists relationships, and each filter column and scope with and without a leading <code class="whole">-</code>. Show takes <code class="whole">related</code> too.</p>
+<p>The schemas live in <code class="whole">components.schemas</code>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Schema</th><th scope="col">Holds</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">posts.store</code>, <code class="whole">posts.update</code></td><td>The <code class="whole">#[derive(Schema)]</code> of <code class="whole">Store</code> and <code class="whole">Update</code></td></tr>
+<tr><td><code class="whole">posts.attributes</code></td><td>The repository's fields, none required</td></tr>
+<tr><td><code class="whole">posts.resource</code></td><td><code class="whole">id</code> (a string), <code class="whole">type</code> (the repository's <code class="whole">resource_type</code>), <code class="whole">attributes</code>, and <code class="whole">relationships</code> when the repository lists relationships</td></tr>
+<tr><td><code class="whole">posts.document</code></td><td><code class="whole">{ "data": resource }</code></td></tr>
+<tr><td><code class="whole">posts.page</code></td><td><code class="whole">meta</code>, <code class="whole">links</code> and <code class="whole">data</code>, as in <a href="reference.html#a-page">Reference</a></td></tr>
+<tr><td><code class="whole">posts.list</code></td><td><code class="whole">{ "data": [resource, ..] }</code>, what a bulk create or update answers</td></tr>
+<tr><td><code class="whole">Relationship</code></td><td>One <code class="whole">RelatedResource</code>, a list of them, or <code class="whole">null</code></td></tr>
+<tr><td><code class="whole">RelatedResource</code></td><td>A related model: <code class="whole">id</code>, <code class="whole">type</code> (its table) and <code class="whole">attributes</code></td></tr>
+<tr><td><code class="whole">Output</code></td><td>What an action or getter answered. Restify can't see what <code class="whole">handle</code> returns, so it may be any JSON</td></tr>
+<tr><td><code class="whole">Error</code>, <code class="whole">ValidationError</code></td><td><code class="whole">{ "message" }</code> and <code class="whole">{ "message", "errors" }</code></td></tr>
+</tbody>
+</table></div>
+<p><code class="whole">relationships</code> lists each name from <code class="whole">Repository::related</code>, and none is required, because a response has only the ones the request named. Restify doesn't know whether a relationship holds one record or many, so each is a <code class="whole">Relationship</code>: one record, a list, or <code class="whole">null</code>. See <a href="relationships.html#what-a-response-contains">Relationships</a>.</p>
+<p>The example app's tests check the document against the official OpenAPI 3.1 schema, and check real responses against the document's own schemas.</p>
+<h2 id="what-it-leaves-out">What it leaves out <a class="anchor" href="#what-it-leaves-out" aria-label="Link to What it leaves out">#</a></h2>
+<ul>
+<li><strong>The MCP server.</strong> It speaks JSON-RPC, not REST. MCP clients read its tools with <code class="whole">tools/list</code>. See <a href="mcp.html">MCP</a>.
+</li>
+<li><strong>Authentication.</strong> Restify can't see what a middleware checks, so the document has no <code class="whole">securitySchemes</code>.
+</li>
+<li><strong>Filter value types.</strong> A filter is described as text, the way the query string carries it.
+</li>
+<li><strong>What an action or getter returns.</strong> <code class="whole">handle</code> returns a <code class="whole">Reply</code> of any JSON, which has no schema.
+</li>
+<li><strong>Numeric ids in bulk bodies.</strong> A bulk update or delete also accepts an id as a number, but the document lists ids as strings.
+</li>
+<li><strong>Extra fields in a body.</strong> The input schemas refuse properties they don't declare. An HTTP endpoint and an MCP tool ignore such fields instead.
+</li></ul>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="mcp.html" rel="prev"><small>Previous</small><b>MCP</b></a>
+      <a class="next" href="testing.html" rel="next"><small>Next</small><b>Testing</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>

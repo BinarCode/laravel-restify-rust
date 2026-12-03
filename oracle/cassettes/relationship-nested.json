@@ -1,0 +1,1111 @@
+{
+    "version": 1,
+    "scenario": "relationship-nested",
+    "seed": "teams",
+    "now": "2026-01-15T10:00:00Z",
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "index-through-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts/1/comments?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Buy cheap watches",
+                                "created_at": "2026-01-02T12:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Thanks!",
+                                "created_at": "2026-01-02T11:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Great read",
+                                "created_at": "2026-01-02T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-parent-hides-what-policy-hides",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts/1/comments?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "2",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Thanks!",
+                                "created_at": "2026-01-02T11:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Great read",
+                                "created_at": "2026-01-02T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-parent-with-search-and-sort",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/comments?search=read&perPage=1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "per_page": 1,
+                        "to": 1,
+                        "total": 1
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts/1/comments?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts/1/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 1,
+                                "body": "Great read",
+                                "created_at": "2026-01-02T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-parent-the-policy-hides",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/3/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-missing-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/99/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-soft-deleted-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/7/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Post]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-plain-relationship",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/tags",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Eager field missing from the parent [posts] related fields."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-many-to-many",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams/1/users",
+                        "per_page": 15,
+                        "to": 3,
+                        "total": 3
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams/1/users?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams/1/users",
+                        "prev": null,
+                        "filters": "/api/restify/users/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "3",
+                            "type": "users",
+                            "attributes": {
+                                "name": "Cleo Reader",
+                                "email": "cleo@example.com",
+                                "is_admin": false,
+                                "created_at": "2026-01-01T11:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "2",
+                            "type": "users",
+                            "attributes": {
+                                "name": "Bob Writer",
+                                "email": "bob@example.com",
+                                "is_admin": false,
+                                "created_at": "2026-01-01T10:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "users",
+                            "attributes": {
+                                "name": "Ada Admin",
+                                "email": "ada@example.com",
+                                "is_admin": true,
+                                "created_at": "2026-01-01T09:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-morph-many",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1/notes",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams/1/notes",
+                        "per_page": 15,
+                        "to": 1,
+                        "total": 1
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams/1/notes?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams/1/notes",
+                        "prev": null,
+                        "filters": "/api/restify/notes/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "1",
+                            "type": "notes",
+                            "attributes": {
+                                "notable_type": "team",
+                                "notable_id": 1,
+                                "body": "Kickoff on Monday"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-of-user-posts",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/2/posts",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 4|cleo-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/users/2/posts",
+                        "per_page": 15,
+                        "to": 4,
+                        "total": 4
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/users/2/posts?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/users/2/posts",
+                        "prev": null,
+                        "filters": "/api/restify/posts/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "8",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "lowercase rust notes",
+                                "excerpt": "Case sensitivity",
+                                "votes": 10,
+                                "rating": "1.00",
+                                "published_at": "2026-01-12T07:15:00.000000Z",
+                                "created_at": "2026-01-12T07:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "4",
+                            "type": "posts",
+                            "attributes": {
+                                "user_id": 2,
+                                "title": "Rust ownership explained",
+                                "excerpt": "Borrowing, moving an...",
+                                "votes": 20,
+                                "rating": "4.75",
+                                "published_at": "2026-01-05T08:00:00.000000Z",
+                                "created_at": "2026-01-05T07:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-through-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/comments/2?related=user",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "2",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 1,
+                            "body": "Thanks!",
+                            "created_at": "2026-01-02T11:00:00.000000Z"
+                        },
+                        "relationships": {
+                            "user": {
+                                "id": "1",
+                                "type": "users",
+                                "attributes": {
+                                    "name": "Ada Admin",
+                                    "email": "ada@example.com",
+                                    "is_admin": true,
+                                    "created_at": "2026-01-01T09:00:00.000000Z"
+                                }
+                            }
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-through-other-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/2/comments/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Comment]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-parent",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/4/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "Nested hello"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/comments/6"
+                },
+                "body": {
+                    "data": {
+                        "id": "6",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 4,
+                            "body": "Nested hello",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "show-stored-through-parent",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/comments/6",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "6",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 4,
+                            "body": "Nested hello",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": true,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-parent-the-user-cannot-update",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/1/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "Not mine"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-parent-with-other-parent-key",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/4/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "Elsewhere",
+                    "post_id": 2
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The post_id must match the parent in the URL.",
+                    "errors": {
+                        "post_id": [
+                            "The post_id must match the parent in the URL."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-parent-with-same-parent-key",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/4/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "Same place",
+                    "post_id": "4"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/comments/7"
+                },
+                "body": {
+                    "data": {
+                        "id": "7",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 4,
+                            "body": "Same place",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-parent-invalid",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/4/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "x"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The body field must be at least 2 characters.",
+                    "errors": {
+                        "body": [
+                            "The body field must be at least 2 characters."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-many-to-many",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/users",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "Dan",
+                    "email": "dan@example.com"
+                }
+            },
+            "response": {
+                "status": 400,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Creating [users] through [teams] is only supported for has-one and has-many relations. Use the attach endpoint for many-to-many relations."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "store-through-morph-many",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/teams/1/notes",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "From the nested route"
+                }
+            },
+            "response": {
+                "status": 201,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": "/api/restify/notes/4"
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "notes",
+                        "attributes": {
+                            "notable_type": "team",
+                            "notable_id": 1,
+                            "body": "From the nested route"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "notes-after-store",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/teams/1/notes",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/teams/1/notes",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/teams/1/notes?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/teams/1/notes",
+                        "prev": null,
+                        "filters": "/api/restify/notes/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "4",
+                            "type": "notes",
+                            "attributes": {
+                                "notable_type": "team",
+                                "notable_id": 1,
+                                "body": "From the nested route"
+                            }
+                        },
+                        {
+                            "id": "1",
+                            "type": "notes",
+                            "attributes": {
+                                "notable_type": "team",
+                                "notable_id": 1,
+                                "body": "Kickoff on Monday"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-through-parent",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/4/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "Edited through the post"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The post id field is required.",
+                    "errors": {
+                        "post_id": [
+                            "The post id field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-through-parent-with-post",
+            "request": {
+                "method": "POST",
+                "path": "/api/restify/posts/4/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "Edited again"
+                }
+            },
+            "response": {
+                "status": 422,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "The post id field is required.",
+                    "errors": {
+                        "post_id": [
+                            "The post id field is required."
+                        ]
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-through-parent-with-parent-key",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/4/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "post_id": 4,
+                    "body": "Edited through the post"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "5",
+                        "type": "comments",
+                        "attributes": {
+                            "post_id": 4,
+                            "body": "Edited through the post",
+                            "created_at": "2026-01-05T09:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-through-other-parent",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/1/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "body": "Wrong parent"
+                }
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Comment]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "update-through-parent-refused-by-parent",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/posts/1/comments/1",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 2|bob-token"
+                },
+                "body": {
+                    "body": "Mine, on Ada's post"
+                }
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "This action is unauthorized."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-through-other-parent",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/1/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\Comment]."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "delete-through-parent",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/posts/4/comments/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "comments-after-delete",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/4/comments",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "meta": {
+                        "current_page": 1,
+                        "from": 1,
+                        "last_page": 1,
+                        "path": "http://localhost/api/restify/posts/4/comments",
+                        "per_page": 15,
+                        "to": 2,
+                        "total": 2
+                    },
+                    "links": {
+                        "first": "http://localhost/api/restify/posts/4/comments?page=1",
+                        "next": null,
+                        "path": "http://localhost/api/restify/posts/4/comments",
+                        "prev": null,
+                        "filters": "/api/restify/comments/filters"
+                    },
+                    "data": [
+                        {
+                            "id": "7",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 4,
+                                "body": "Same place",
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        },
+                        {
+                            "id": "6",
+                            "type": "comments",
+                            "attributes": {
+                                "post_id": 4,
+                                "body": "Nested hello",
+                                "created_at": "2026-01-15T10:00:00.000000Z"
+                            }
+                        }
+                    ]
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "index-through-parent-as-guest",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/posts/1/comments",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 401,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Unauthenticated."
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

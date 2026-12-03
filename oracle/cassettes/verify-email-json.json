@@ -1,0 +1,434 @@
+{
+    "version": 1,
+    "scenario": "verify-email-json",
+    "seed": "blog",
+    "now": "2026-01-15T10:00:00Z",
+    "config": {
+        "restify.auth.user_model": "Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\VerifiableUser",
+        "restify.auth.user_verify_url": null
+    },
+    "recorded": {
+        "restify": "10.5.13",
+        "laravel": "13.45.0",
+        "php": "8.4"
+    },
+    "steps": [
+        {
+            "id": "register-dan",
+            "request": {
+                "method": "POST",
+                "path": "/api/register",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "name": "Dan New",
+                    "email": "dan@example.com",
+                    "password": "secret-password",
+                    "password_confirmation": "secret-password"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "id": "4",
+                    "type": "users",
+                    "attributes": {
+                        "name": "Dan New",
+                        "is_admin": null,
+                        "email_verified_at": null,
+                        "created_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    "meta": {
+                        "authorizedToShow": false,
+                        "authorizedToStore": false,
+                        "authorizedToUpdate": false,
+                        "authorizedToDelete": false,
+                        "token": "5|6WRjdbZBzwg5U8Yn6WNBc9bKT17atXWMtuyD4Quo8c8c8aa3",
+                        "expires_in": null,
+                        "email_verification_sent": true,
+                        "message": "Registration successful. Please check your email to verify your account."
+                    }
+                },
+                "mail": [
+                    {
+                        "to": [
+                            "dan@example.com"
+                        ],
+                        "url": "http://localhost/api/verify/4/97b3daf2226ef5d6b6ab7d8ecda3085bac049235?expires=1768474800&signature=1b25979fe6b10757ace3e336e3b0c08cb079f0944ef7846bca9debdfdd20319d"
+                    }
+                ]
+            },
+            "volatile": [
+                "/meta/token"
+            ]
+        },
+        {
+            "id": "verify-changed-link",
+            "request": {
+                "method": "POST",
+                "path": "/api/verify/4/97b3daf2226ef5d6b6ab7d8ecda3085bac049235?expires=1768474800&signature=0000000000000000000000000000000000000000000000000000000000000000",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Invalid or expired verification link."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "verify-without-signature",
+            "request": {
+                "method": "POST",
+                "path": "/api/verify/4/97b3daf2226ef5d6b6ab7d8ecda3085bac049235",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Invalid or expired verification link."
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "verify-dan",
+            "request": {
+                "method": "POST",
+                "path": "{{mail:register-dan}}",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "id": "4",
+                    "type": "users",
+                    "attributes": {
+                        "name": "Dan New",
+                        "is_admin": false,
+                        "email_verified_at": "2026-01-15T10:00:00.000000Z",
+                        "created_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    "meta": {
+                        "authorizedToShow": false,
+                        "authorizedToStore": false,
+                        "authorizedToUpdate": false,
+                        "authorizedToDelete": false,
+                        "message": "Email verified successfully."
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "dan-is-verified",
+            "request": {
+                "method": "GET",
+                "path": "/api/restify/users/4",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "4",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Dan New",
+                            "email": "dan@example.com",
+                            "is_admin": false,
+                            "email_verified_at": "2026-01-15T10:00:00.000000Z",
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        },
+                        "meta": {
+                            "authorizedToShow": true,
+                            "authorizedToStore": false,
+                            "authorizedToUpdate": true,
+                            "authorizedToDelete": true
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "verify-dan-again",
+            "request": {
+                "method": "POST",
+                "path": "{{mail:register-dan}}",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "id": "4",
+                    "type": "users",
+                    "attributes": {
+                        "name": "Dan New",
+                        "is_admin": false,
+                        "email_verified_at": "2026-01-15T10:00:00.000000Z",
+                        "created_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    "meta": {
+                        "authorizedToShow": false,
+                        "authorizedToStore": false,
+                        "authorizedToUpdate": false,
+                        "authorizedToDelete": false,
+                        "message": "Email verified successfully."
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "register-eve",
+            "request": {
+                "method": "POST",
+                "path": "/api/register",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "name": "Eve New",
+                    "email": "eve@example.com",
+                    "password": "secret-password",
+                    "password_confirmation": "secret-password"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "id": "5",
+                    "type": "users",
+                    "attributes": {
+                        "name": "Eve New",
+                        "is_admin": null,
+                        "email_verified_at": null,
+                        "created_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    "meta": {
+                        "authorizedToShow": false,
+                        "authorizedToStore": false,
+                        "authorizedToUpdate": false,
+                        "authorizedToDelete": false,
+                        "token": "6|O2a2UXszTbDOoBF7A3h9X2aEjkr4rab6p4k26men2fa69418",
+                        "expires_in": null,
+                        "email_verification_sent": true,
+                        "message": "Registration successful. Please check your email to verify your account."
+                    }
+                },
+                "mail": [
+                    {
+                        "to": [
+                            "eve@example.com"
+                        ],
+                        "url": "http://localhost/api/verify/5/988a5b1f9aed3dab8d7e69fb4174787bfcc25f1c?expires=1768474800&signature=41b5164dd7956ec3705750f5fe7f78621fab62434e04c5270fd806252654581c"
+                    }
+                ]
+            },
+            "volatile": [
+                "/meta/token"
+            ]
+        },
+        {
+            "id": "eve-email-changed",
+            "request": {
+                "method": "PUT",
+                "path": "/api/restify/users/5",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": {
+                    "name": "Eve New",
+                    "email": "eve.new@example.com"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "data": {
+                        "id": "5",
+                        "type": "users",
+                        "attributes": {
+                            "name": "Eve New",
+                            "email": "eve.new@example.com",
+                            "is_admin": false,
+                            "created_at": "2026-01-15T10:00:00.000000Z"
+                        }
+                    }
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "verify-eve-old-email",
+            "request": {
+                "method": "POST",
+                "path": "{{mail:register-eve}}",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 403,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "Invalid hash"
+                }
+            },
+            "volatile": []
+        },
+        {
+            "id": "register-fay",
+            "request": {
+                "method": "POST",
+                "path": "/api/register",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": {
+                    "name": "Fay New",
+                    "email": "fay@example.com",
+                    "password": "secret-password",
+                    "password_confirmation": "secret-password"
+                }
+            },
+            "response": {
+                "status": 200,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "id": "6",
+                    "type": "users",
+                    "attributes": {
+                        "name": "Fay New",
+                        "is_admin": null,
+                        "email_verified_at": null,
+                        "created_at": "2026-01-15T10:00:00.000000Z"
+                    },
+                    "meta": {
+                        "authorizedToShow": false,
+                        "authorizedToStore": false,
+                        "authorizedToUpdate": false,
+                        "authorizedToDelete": false,
+                        "token": "7|tPR8XFpxNXAs3udrP62eVMXGPmKVpKIUhtPoZHobcfd69ad4",
+                        "expires_in": null,
+                        "email_verification_sent": true,
+                        "message": "Registration successful. Please check your email to verify your account."
+                    }
+                },
+                "mail": [
+                    {
+                        "to": [
+                            "fay@example.com"
+                        ],
+                        "url": "http://localhost/api/verify/6/71fe610f0bcd8cde295951f52fb86f6734ac9485?expires=1768474800&signature=f6d31b1483855d60766136267a7e1befd350b3b74f51b6ca65cf406fe7a80b0e"
+                    }
+                ]
+            },
+            "volatile": [
+                "/meta/token"
+            ]
+        },
+        {
+            "id": "fay-deleted",
+            "request": {
+                "method": "DELETE",
+                "path": "/api/restify/users/6",
+                "headers": {
+                    "accept": "application/json",
+                    "authorization": "Bearer 1|ada-token"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 204,
+                "headers": {
+                    "content-type": null,
+                    "location": null
+                },
+                "body": null
+            },
+            "volatile": []
+        },
+        {
+            "id": "verify-deleted-fay",
+            "request": {
+                "method": "POST",
+                "path": "{{mail:register-fay}}",
+                "headers": {
+                    "accept": "application/json"
+                },
+                "body": null
+            },
+            "response": {
+                "status": 404,
+                "headers": {
+                    "content-type": "application/json",
+                    "location": null
+                },
+                "body": {
+                    "message": "No query results for model [Binaryk\\LaravelRestify\\Tests\\Oracle\\App\\Models\\VerifiableUser] 6"
+                }
+            },
+            "volatile": []
+        }
+    ]
+}

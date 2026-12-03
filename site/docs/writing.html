@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing · Restify for Laravel for Rust</title>
+<meta name="description" content="The input that creates and updates a model, validation, and hooks.">
+<link rel="canonical" href="https://restify-rust.example/docs/writing.html">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" href="writing.md" type="text/markdown" title="This page as Markdown">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../js/site.js"></script>
+<script type="module" src="../js/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="corner">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <nav aria-label="Site">
+    <a href="../?film">The film</a>
+    <a href="../read.html">Read</a>
+    <a href="./" aria-current="page">Docs</a>
+  </nav>
+</header>
+<div class="shell">
+  <button class="drawer-open" type="button" aria-controls="guides" aria-expanded="false">Guides <span>/ Writing</span></button>
+  <aside class="rail" id="guides" aria-label="Guides">
+    <button class="rail-close" type="button">Close</button>
+    <a class="home" href="./">The guides</a>
+    <div class="search js-only" data-search="search.json">
+      <input type="search" placeholder="Filter guides and headings" aria-label="Filter the guides and their headings" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+      <ol class="results" aria-live="polite"></ol>
+    </div>
+    <nav class="rail-nav" aria-label="All guides">
+      <h2>Start here</h2>
+      <ul>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="installation.html">Installation</a></li>
+        <li><a href="repositories.html">Repositories</a></li>
+      </ul>
+      <h2>Building</h2>
+      <ul>
+        <li><a href="fields.html">Fields</a></li>
+        <li><a href="filtering.html">Filtering</a></li>
+        <li><a href="relationships.html">Relationships</a></li>
+        <li><a href="writing.html" aria-current="page">Writing</a></li>
+        <li><a href="actions.html">Actions and getters</a></li>
+        <li><a href="authorization.html">Authorization</a></li>
+        <li><a href="authentication.html">Authentication</a></li>
+        <li><a href="soft-deletes.html">Soft deletes</a></li>
+        <li><a href="bulk.html">Bulk operations</a></li>
+        <li><a href="files.html">Files and images</a></li>
+        <li><a href="production.html">Before you go to production</a></li>
+      </ul>
+      <h2>Agents and tooling</h2>
+      <ul>
+        <li><a href="mcp.html">MCP</a></li>
+        <li><a href="openapi.html">OpenAPI</a></li>
+        <li><a href="testing.html">Testing</a></li>
+      </ul>
+      <h2>Migrating from PHP</h2>
+      <ul>
+        <li><a href="migrating-from-php.html">Migrating from Restify for PHP</a></li>
+        <li><a href="sanctum.html">Sanctum tokens</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="reference.html">Reference</a></li>
+        <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main id="content" class="article">
+    <header>
+      <p class="crumb"><a href="./">Docs</a> / <b>Building</b></p>
+      <h1>Writing</h1>
+      <p class="lede">the input that creates and updates a model, validation, and hooks.</p>
+    </header>
+    <nav class="toc" aria-label="On this page" data-spy>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#the-create-input">The create input</a></li>
+        <li><a href="#the-update-input">The update input</a></li>
+        <li class="sub"><a href="#a-unique-value-on-update">A unique value on update</a></li>
+        <li><a href="#describing-fields-for-ai-agents">Describing fields for AI agents</a></li>
+        <li><a href="#setting-columns-the-client-cant">Setting columns the client can't</a></li>
+        <li><a href="#fields-only-some-users-may-write">Fields only some users may write</a></li>
+        <li><a href="#dates-from-restify-for-php-clients">Dates from Restify for PHP clients</a></li>
+        <li><a href="#after-a-write">After a write</a></li>
+        <li><a href="#field-types">Field types</a></li>
+      </ul>
+    </nav>
+    <div class="prose">
+<h2 id="introduction">Introduction <a class="anchor" href="#introduction" aria-label="Link to Introduction">#</a></h2>
+<p>A repository names two input structs: <code class="whole">Store</code> for creating a model and <code class="whole">Update</code> for changing one. They are the framework's own fill structs, so they validate the input and decide which columns a client can write. Restify adds one thing: <code class="whole">#[derive(Schema)]</code>, which describes the struct to AI agents.</p>
+<p>A client can only write the fields these structs declare. A <code class="whole">POST</code> with <code class="whole">"is_admin": true</code> changes nothing unless <code class="whole">Store</code> has an <code class="whole">is_admin</code> field.</p>
+<h2 id="the-create-input">The create input <a class="anchor" href="#the-create-input" aria-label="Link to The create input">#</a></h2>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::prelude::*;
+<span class="t-k">use</span> restify::Schema;
+
+<span class="t-c">/// What a client sends to create a post. Only these fields can be written.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> NewPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required.message("A post needs a title."), max_length(255))]</span>
+    <span class="t-k">pub</span> title: String,
+    <span class="t-c">/// The post's text.</span>
+    <span class="t-k">pub</span> body: Option&lt;String&gt;,
+    <span class="t-a">#[validate(min_value(0))]</span>
+    <span class="t-k">pub</span> votes: Sometimes&lt;i64&gt;,
+    <span class="t-c">/// Whether the post is featured. Only an admin may set it: see the field's `can_store`.</span>
+    <span class="t-k">pub</span> featured: Sometimes&lt;bool&gt;,
+    <span class="t-c">/// Readers' average rating, from 0 to 10.</span>
+    <span class="t-a">#[validate(between(0, 10), invalid = "The :attribute field must be a number.")]</span>
+    <span class="t-k">pub</span> rating: Option&lt;Decimal&gt;,
+    <span class="t-c">/// When the post was published. `creating` sets the column.</span>
+    <span class="t-a">#[fill(skip)]</span>
+    <span class="t-a">#[validate(invalid = "The :attribute field must be a valid date.")]</span>
+    <span class="t-k">pub</span> published_at: Option&lt;EloquentTimestamp&gt;,
+}</code></pre>
+<ul>
+<li><code>#[laravel::input(fills = Post)]</code> makes the struct fill a <code class="whole">Post</code> and validate its fields. See the framework's <code class="whole">validation.md</code> and <code class="whole">models.md</code> guides for every rule and attribute.
+</li>
+<li><code class="whole">#[validate(authenticated)]</code> lets any logged-in user submit it. Use <code class="whole">#[validate(anyone)]</code> when guests may. The framework requires one of them.
+</li>
+<li>A field that isn't an <code class="whole">Option</code>, a <code class="whole">Sometimes</code> or <code class="whole">#[serde(default)]</code> is required.
+</li>
+<li><code class="whole">published_at</code> is explained in <a href="#dates-from-restify-for-php-clients">Dates from Restify for PHP clients</a>.
+</li></ul>
+<p><code class="whole">POST /api/restify/posts</code> with this input answers <code class="whole">201</code>. The <code class="whole">Location</code> header holds the new post's path, such as <code class="whole">/api/restify/posts/9</code>, and the body holds the new post with the fields a list shows. Invalid input answers <code class="whole">422</code> with a message for each field, and the top-level <code class="whole">message</code> is the first of them, followed by "(and 2 more errors)" when there are more.</p>
+<p>The answer shows what the request sent, as Restify for PHP does: a column the input could have set but the request left out shows <code class="whole">null</code>, even when the database filled in a default. A field with <code class="whole">.default(..)</code> shows that value instead, as it does everywhere. Read the post again with <code class="whole">GET</code> to see the stored values.</p>
+<h2 id="the-update-input">The update input <a class="anchor" href="#the-update-input" aria-label="Link to The update input">#</a></h2>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::validation::Sometimes;
+
+<span class="t-c">/// What a client sends to change a post. `PATCH` changes the fields it sends; `PUT` must also send</span>
+<span class="t-c">/// the title.</span>
+<span class="t-a">#[laravel::input(fills = Post)]</span>
+<span class="t-a">#[validate(authenticated)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> EditPost {
+    <span class="t-c">/// The post's headline.</span>
+    <span class="t-a">#[validate(required.message("A post needs a title."), max_length(255))]</span>
+    <span class="t-k">pub</span> title: Sometimes&lt;String&gt;,
+    <span class="t-c">/// The post's text. Send `null` to clear it.</span>
+    <span class="t-k">pub</span> body: Sometimes&lt;Option&lt;String&gt;&gt;,
+    <span class="t-a">#[validate(min_value(0))]</span>
+    <span class="t-k">pub</span> votes: Sometimes&lt;i64&gt;,
+    <span class="t-c">// `featured`, `rating` and `published_at` as in `NewPost`, each in a `Sometimes`.</span>
+}</code></pre>
+<p>Declare every field of an update as <code class="whole">Sometimes&lt;T&gt;</code>. A field the request leaves out then keeps its value. With <code class="whole">Sometimes&lt;Option&lt;T&gt;&gt;</code>, an explicit <code class="whole">null</code> clears the column.</p>
+<p>The three update routes differ in which rules they check, as in Restify for PHP:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Checks</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">PATCH /api/restify/posts/1</code></td><td>The rules of the fields the request sends. <code class="whole">{"votes": 11}</code> changes only <code class="whole">votes</code>.</td></tr>
+<tr><td><code class="whole">PUT /api/restify/posts/1</code></td><td>Every field's rules. A field marked <code class="whole">required</code> must be sent, so <code class="whole">{"votes": 11}</code> answers <code class="whole">422</code> with "A post needs a title."</td></tr>
+<tr><td><code class="whole">POST /api/restify/posts/1</code></td><td>The same as <code class="whole">PUT</code>.</td></tr>
+</tbody>
+</table></div>
+<p>A field left out of a <code class="whole">PUT</code> still keeps its value when no rule requires it. The MCP <code class="whole">posts-update-tool</code> updates like <code class="whole">PUT</code>, as in Restify for PHP, so its schema marks <code class="whole">title</code> as required.</p>
+<h3 id="a-unique-value-on-update">A unique value on update <a class="anchor" href="#a-unique-value-on-update" aria-label="Link to A unique value on update">#</a></h3>
+<p>A <code class="whole">unique</code> rule on an update input must skip the record being changed, or the record can't keep its own value: renaming a milestone to its current title would fail with "The title has already been taken.". <code>restify::updating::&lt;M&gt;(request)</code> is the record an update changes, and <code class="whole">None</code> for a create. Read it in the input's <code class="whole">rules</code> function, and give its key to <code class="whole">ignore</code>. This is the example app's <code class="whole">EditMilestone</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::validation::{DatabaseRules, Rule, Rules, Sometimes, ValidatesRequest};
+
+<span class="t-c">/// What a client sends to change a milestone.</span>
+<span class="t-a">#[laravel::input(fills = Milestone)]</span>
+<span class="t-a">#[derive(Schema)]</span>
+<span class="t-k">pub</span> <span class="t-k">struct</span> EditMilestone {
+    <span class="t-c">/// The milestone's title, which no other milestone has.</span>
+    <span class="t-a">#[validate(required, max_length(255))]</span>
+    <span class="t-k">pub</span> title: Sometimes&lt;String&gt;,
+}
+
+<span class="t-k">impl</span> ValidatesRequest <span class="t-k">for</span> EditMilestone {
+    <span class="t-k">async</span> <span class="t-k">fn</span> authorize(request: &amp;Request) -&gt; laravel::Result&lt;bool&gt; {
+        request.authenticated().<span class="t-k">await</span>
+    }
+
+    <span class="t-k">async</span> <span class="t-k">fn</span> rules(&amp;<span class="t-k">self</span>, request: &amp;Request, rules: Rules) -&gt; laravel::Result&lt;Rules&gt; {
+        <span class="t-k">let</span> changed = restify::updating::&lt;Milestone&gt;(request).map(|milestone| milestone.id);
+
+        Ok(rules.field(<span class="t-s">"title"</span>, [Rule::unique(Milestone::title).ignore(changed)]))
+    }
+}</code></pre>
+<p>The <code class="whole">rules</code> function replaces <code class="whole">#[validate(authenticated)]</code>, so <code class="whole">authorize</code> says who may send the input. This works for <code class="whole">PUT</code>, <code class="whole">PATCH</code>, the MCP update tool and each item of a bulk update.</p>
+<p>Restify's own route parameter is <code class="whole">{key}</code>, as in <code>/api/restify/milestones/{key}</code>. The framework's <code>unique(.., ignore = route("key"))</code> reads it, but only on the endpoints: an MCP tool has no URL, so the same rule fails there with a server error. Use <code class="whole">restify::updating</code> instead.</p>
+<h2 id="describing-fields-for-ai-agents">Describing fields for AI agents <a class="anchor" href="#describing-fields-for-ai-agents" aria-label="Link to Describing fields for AI agents">#</a></h2>
+<p><code class="whole">#[derive(Schema)]</code> builds the JSON Schema that the <code class="whole">posts-store-tool</code> and <code class="whole">posts-update-tool</code> MCP tools show an agent. It reads the struct at compile time:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">In the struct</th><th scope="col">In the schema</th></tr></thead>
+<tbody>
+<tr><td>The field's type</td><td><code class="whole">type</code>: <code class="whole">string</code>, <code class="whole">integer</code>, <code class="whole">number</code>, <code class="whole">boolean</code>, <code class="whole">array</code></td></tr>
+<tr><td><code class="whole">Option&lt;T&gt;</code></td><td>The type or <code class="whole">null</code>, and not required</td></tr>
+<tr><td><code class="whole">Sometimes&lt;T&gt;</code> or <code class="whole">#[serde(default)]</code></td><td>Not required</td></tr>
+<tr><td>A doc comment on the field</td><td><code class="whole">description</code></td></tr>
+<tr><td><code>#[validate(max_length(255))]</code>, <code class="whole">min_length</code></td><td><code class="whole">maxLength</code>, <code class="whole">minLength</code></td></tr>
+<tr><td><code class="whole">#[validate(min_value(0))]</code>, <code class="whole">max_value</code></td><td><code class="whole">minimum</code>, <code class="whole">maximum</code></td></tr>
+<tr><td><code class="whole">#[validate(email)]</code>, <code class="whole">#[validate(url)]</code></td><td><code class="whole">format</code></td></tr>
+<tr><td><code class="whole">#[serde(rename = "..")]</code>, <code>#[serde(rename_all = "..")]</code> on the struct</td><td>The property's name</td></tr>
+<tr><td><code class="whole">#[serde(skip)]</code></td><td>Left out</td></tr>
+</tbody>
+</table></div>
+<p>Write a doc comment on every field. An agent decides what to send from those descriptions, so say what the field means and any rule the type doesn't show.</p>
+<p>A key the struct doesn't declare is ignored, by the endpoints and the MCP tools alike, as in Restify for PHP. The schema lists only the fields the struct declares, so an agent knows what it may send.</p>
+<h2 id="setting-columns-the-client-cant">Setting columns the client can't <a class="anchor" href="#setting-columns-the-client-cant" aria-label="Link to Setting columns the client can&#x27;t">#</a></h2>
+<p>Some columns must come from the server: the owner of a new record, a tenant, a status. Set them in <code class="whole">creating</code> and <code class="whole">updating</code>, which run after the input has filled the write and before it runs. Each gets the write, the validated input and the request:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::model::CreateBuilder;
+
+<span class="t-c">/// A new post belongs to the user who creates it, whatever the input says.</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> creating(
+    create: CreateBuilder&lt;Post&gt;,
+    _input: &amp;NewPost,
+    request: &amp;Request,
+) -&gt; laravel::Result&lt;CreateBuilder&lt;Post&gt;&gt; {
+    <span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;
+
+    Ok(create.set(Post::user_id, user.id))
+}</code></pre>
+<p><code class="whole">updating</code> has the same shape, with an <code class="whole">UpdateBuilder&lt;'a, Post&gt;</code> and the <code class="whole">Update</code> input. Both hooks may return an error to stop the write. The model's own hooks and events run as they do for any create or update.</p>
+<p>The input's fields must be <code class="whole">Clone</code>, because the input fills the write and is then lent to the hook. Every type <code class="whole">#[derive(Schema)]</code> knows is.</p>
+<h2 id="fields-only-some-users-may-write">Fields only some users may write <a class="anchor" href="#fields-only-some-users-may-write" aria-label="Link to Fields only some users may write">#</a></h2>
+<p>A field's write gates decide who may set it. Each takes a gate, as <code class="whole">can_see</code> does:</p>
+<pre><code tabindex="0" class="language-rust">Field::new(Post::featured)
+    .as_integer()
+    .matchable()
+    .can_see(is_admin)
+    .can_store(is_admin)
+    .can_update(is_admin),</code></pre>
+<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead><tr><th scope="col">Gate</th><th scope="col">Asked by</th></tr></thead>
+<tbody>
+<tr><td><code class="whole">can_store</code></td><td>A create, <code class="whole">POST /api/restify/posts</code>, and each item of a bulk create, <code>POST /api/restify/posts/bulk</code></td></tr>
+<tr><td><code class="whole">can_update</code></td><td>A full update, <code class="whole">PUT</code> or <code class="whole">POST /api/restify/posts/1</code>, the MCP <code class="whole">posts-update-tool</code>, and each item of a bulk update, <code>POST /api/restify/posts/bulk/update</code></td></tr>
+<tr><td><code class="whole">can_patch</code></td><td>A partial update, <code class="whole">PATCH /api/restify/posts/1</code></td></tr>
+<tr><td><code class="whole">readonly_when</code></td><td>Every create and update, bulk ones included. When it passes, the field is ignored.</td></tr>
+</tbody>
+</table></div>
+<p>Restify checks them in Restify for PHP's order. It validates the whole input first, so an invalid value answers <code class="whole">422</code> even from a user who may not set the field. Then it drops the keys a gate refuses, and writes the rest. A refused key is not an error: the request succeeds without it.</p>
+<p>A bulk create or update asks the same gates as a single one. Restify for PHP asks a separate <code class="whole">canUpdateBulk</code> gate in bulk, and doesn't ask <code class="whole">canStore</code> or <code class="whole">canUpdate</code> there. So in PHP, a user allowed to use bulk could set a field that only admins may set. Restify for Rust doesn't copy that: a field closed to a user stays closed in bulk too.</p>
+<p><code class="whole">can_update</code> doesn't stop a <code class="whole">PATCH</code>, as in Restify for PHP. A field that only an admin may change needs both <code class="whole">can_update</code> and <code class="whole">can_patch</code>.</p>
+<p>A gated field must be optional in the input, such as <code class="whole">Sometimes&lt;bool&gt;</code>, because a refused request continues without it. The application refuses to start otherwise; see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<h2 id="dates-from-restify-for-php-clients">Dates from Restify for PHP clients <a class="anchor" href="#dates-from-restify-for-php-clients" aria-label="Link to Dates from Restify for PHP clients">#</a></h2>
+<p>Clients written against Restify for PHP send dates in several forms, such as <code class="whole">2026-01-15</code>, <code class="whole">2026-01-15 10:00:00</code> and <code>2026-02-01T12:34:56.789+02:00</code>. The framework's <code class="whole">Timestamp</code> only reads the last. <code class="whole">restify::EloquentTimestamp</code> reads them all and stores them as Eloquent does: it keeps the clock time as written, drops the offset and the fraction of a second, and stores the result as UTC. So <code>2026-02-01T12:34:56.789+02:00</code> is stored as <code class="whole">2026-02-01T12:34:56Z</code>.</p>
+<p>A column is filled only from its own type, so skip the field when filling, and set the column in <code class="whole">creating</code> and <code class="whole">updating</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// A new post belongs to the user who creates it, whatever the input says.</span>
+<span class="t-k">async</span> <span class="t-k">fn</span> creating(
+    create: CreateBuilder&lt;Post&gt;,
+    input: &amp;NewPost,
+    request: &amp;Request,
+) -&gt; laravel::Result&lt;CreateBuilder&lt;Post&gt;&gt; {
+    <span class="t-k">let</span> user: User = request.user().<span class="t-k">await</span>?.or_abort(401)?;
+    <span class="t-k">let</span> published_at = input.published_at.map(EloquentTimestamp::timestamp);
+
+    Ok(create.set(Post::user_id, user.id).set(Post::published_at, published_at))
+}
+
+<span class="t-k">async</span> <span class="t-k">fn</span> updating&lt;'a&gt;(
+    update: UpdateBuilder&lt;'a, Post&gt;,
+    input: &amp;EditPost,
+    _request: &amp;Request,
+) -&gt; laravel::Result&lt;UpdateBuilder&lt;'a, Post&gt;&gt; {
+    Ok(<span class="t-k">match</span> input.published_at {
+        Sometimes::Present(published_at) =&gt; {
+            update.set(Post::published_at, published_at.map(EloquentTimestamp::timestamp))
+        }
+        Sometimes::Missing =&gt; update,
+    })
+}</code></pre>
+<p>A new client can use <code class="whole">Timestamp</code> and fill the column directly.</p>
+<h2 id="after-a-write">After a write <a class="anchor" href="#after-a-write" aria-label="Link to After a write">#</a></h2>
+<p><code class="whole">stored</code>, <code class="whole">updated</code> and <code class="whole">deleted</code> run after the database has the change, with the model and the request. Use them for what follows a write, such as sending a notification. An error one returns becomes the response, but the write has already happened unless the request is a <a href="bulk.html">bulk request</a>, whose transaction it rolls back.</p>
+<h2 id="field-types">Field types <a class="anchor" href="#field-types" aria-label="Link to Field types">#</a></h2>
+<p><code class="whole">#[derive(Schema)]</code> knows <code class="whole">String</code>, the integer and float types, <code class="whole">bool</code>, <code class="whole">Decimal</code>, <code class="whole">Uuid</code>, <code class="whole">Ulid</code>, <code class="whole">Timestamp</code>, <code class="whole">civil::Date</code>, <code class="whole">restify::EloquentTimestamp</code>, <code class="whole">laravel::hash::Password</code>, <code class="whole">serde_json::Value</code>, and <code class="whole">Vec</code>, <code class="whole">Option</code> and <code class="whole">Sometimes</code> of them.</p>
+<ul>
+<li>A <code class="whole">civil::Date</code> takes a day, such as <code class="whole">2026-11-20</code>. Anything else, such as <code class="whole">2026-02-30</code> or <code class="whole">later</code>, fails validation with the field's <code class="whole">invalid</code> message.
+</li>
+<li>A <code class="whole">Password</code> is a string clients send and no answer shows. Its schema says <code class="whole">"format": "password"</code> and <code class="whole">"writeOnly": true</code>. Filling a <code class="whole">PasswordHash</code> column from it hashes it.
+</li></ul>
+<p>For another type, such as an enum, implement <code class="whole">restify::Property</code>:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">impl</span> restify::Property <span class="t-k">for</span> Status {
+    <span class="t-k">fn</span> property() -&gt; serde_json::Value {
+        serde_json::<span class="t-a">json!</span>({ <span class="t-s">"type"</span>: <span class="t-s">"string"</span>, <span class="t-s">"enum"</span>: [<span class="t-s">"draft"</span>, <span class="t-s">"published"</span>] })
+    }
+}</code></pre>
+    </div>
+    <nav class="pager" aria-label="The guide before and the guide after">
+      <a class="prev" href="relationships.html" rel="prev"><small>Previous</small><b>Relationships</b></a>
+      <a class="next" href="actions.html" rel="next"><small>Next</small><b>Actions and getters</b></a>
+    </nav>
+  </main>
+</div>
+<div class="scrim"></div>
+<footer class="foot">
+  <a class="mark" href="../">Restify <span>for Laravel for Rust</span></a>
+  <p>These guides ship inside the <code>laravel-restify</code> crate, so they match the version an application has installed.</p>
+  <nav aria-label="More"><a href="../?film">Watch the film</a> <a href="../read.html">Read</a> <a href="./">The guides</a> <a href="../llms.txt">llms.txt</a> <a href="../llms-full.txt">llms-full.txt</a></nav>
+</footer>
+</body>
+</html>
