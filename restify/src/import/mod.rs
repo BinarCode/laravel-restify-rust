@@ -514,8 +514,9 @@ impl<'a> Generator<'a> {
                 "Add `journal_mode=wal` to `DATABASE_URL` in `.env`, such as \
                  `sqlite://database/database.sqlite?mode=rwc&journal_mode=wal`, and in every environment that runs \
                  the application. Creating records was about three times faster with it in the benchmark. It \
-                 switches the database file itself, so the PHP application uses the log too: read the guide's \
-                 section before you turn it on.",
+                 switches the database file itself, so the PHP application uses the log too, and backups must \
+                 change. The owner decides: tell them what the guide's section says, and leave it off until they \
+                 answer.",
             )
             .rust(provider::FILE, "restify")
             .guide("`sanctum.md`, \"Many token requests on SQLite\"");
