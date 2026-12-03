@@ -74,7 +74,12 @@ pub(super) fn allow(
 
 /// A hint when the status differs and this step's only divergences are under `/body`: a pointer covers what
 /// is under it and nothing beside it, which is easy to miss. `problems` are the lines [`differences`] wrote.
-pub(super) fn status_hint(divergences: &[Divergence], scenario: &str, step: &str, problems: &[String]) -> Option<String> {
+pub(super) fn status_hint(
+    divergences: &[Divergence],
+    scenario: &str,
+    step: &str,
+    problems: &[String],
+) -> Option<String> {
     if !problems.iter().any(|problem| problem.starts_with("/status:")) {
         return None;
     }

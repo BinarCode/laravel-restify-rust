@@ -137,7 +137,11 @@ async fn an_async_policy_reads_a_related_model(app: Application) -> laravel::Res
             .await
             .assert_created()
             .json();
-        let milestone_id: u64 = milestone["data"]["id"].as_str().unwrap_or_default().parse().unwrap_or_default();
+        let milestone_id: u64 = milestone["data"]["id"]
+            .as_str()
+            .unwrap_or_default()
+            .parse()
+            .unwrap_or_default();
         let task = app
             .post("/api/restify/tasks")
             .acting_as(&taylor)
@@ -145,7 +149,10 @@ async fn an_async_policy_reads_a_related_model(app: Application) -> laravel::Res
             .await
             .assert_created()
             .json();
-        tasks.push(format!("/api/restify/tasks/{}", task["data"]["id"].as_str().unwrap_or_default()));
+        tasks.push(format!(
+            "/api/restify/tasks/{}",
+            task["data"]["id"].as_str().unwrap_or_default()
+        ));
     }
     let (past, open) = (&tasks[0], &tasks[1]);
 

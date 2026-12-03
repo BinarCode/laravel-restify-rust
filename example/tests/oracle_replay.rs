@@ -118,10 +118,5 @@ async fn a_body_divergence_does_not_cover_the_status(app: Application) {
     cassette.steps[0].response.status = 403;
     cassette.steps[0].response.body = serde_json::json!({ "message": "Please sign in." });
 
-    replay(
-        &app,
-        &cassette,
-        &[divergence("unauthenticated-without-token", "/body")],
-    )
-    .await;
+    replay(&app, &cassette, &[divergence("unauthenticated-without-token", "/body")]).await;
 }

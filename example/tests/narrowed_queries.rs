@@ -29,8 +29,16 @@ async fn an_exists_subquery_narrows_the_list(app: Application) -> laravel::Resul
     let abigail = common::user("Abigail").await?;
     let dayle = common::user("Dayle").await?;
     let otwell = common::user("Otwell").await?;
-    create!(Post { user: &abigail, title: "Kept" }).await?;
-    let mut deleted = create!(Post { user: &dayle, title: "Deleted" }).await?;
+    create!(Post {
+        user: &abigail,
+        title: "Kept"
+    })
+    .await?;
+    let mut deleted = create!(Post {
+        user: &dayle,
+        title: "Deleted"
+    })
+    .await?;
     update!(deleted {
         deleted_at: laravel::now()
     })
