@@ -60,10 +60,10 @@ impl Input {
 
     /// Changes the input before it is read, such as to remove a key the request may not write.
     ///
-    /// Since `laravel-rust` 0.1.5, `Request::transform_input` doesn't change a request that has
-    /// no input at all, such as one with the body `{}`, even after the body was read. When that
-    /// happens, the edit is made to an empty object, which becomes the input to read. Nothing is
-    /// lost: a request with no input has no file either.
+    /// Since `laravel-rust` 0.1.5, and still in 0.2.0, `Request::transform_input` doesn't change a
+    /// request that has no input at all, such as one with the body `{}`, even after the body was
+    /// read. When that happens, the edit is made to an empty object, which becomes the input to
+    /// read. Nothing is lost: a request with no input has no file either.
     pub(crate) fn edit(
         &mut self,
         request: &mut Request,

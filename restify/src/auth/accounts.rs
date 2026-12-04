@@ -161,7 +161,7 @@ where
         None => {
             // Hashing with the configured rounds takes as long as checking, so the time of the
             // answer doesn't tell which emails have an account. It is what the framework's own
-            // `hash::check_login` does, which `laravel-rust` 0.1 doesn't make public.
+            // `hash::check_login` does, which `laravel-rust` 0.2 doesn't make public.
             let _ = hash::make(&credentials.password).await;
             false
         }

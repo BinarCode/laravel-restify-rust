@@ -4,8 +4,8 @@
  [workspace]
  
  [dependencies]
--laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
-+laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql", "minijinja"] }
+-laravel-rust = { version = "=0.2.0", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
++laravel-rust = { version = "=0.2.0", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql", "minijinja"] }
  laravel-restify = { path = "../restify", default-features = false, features = ["sanctum", "import", "mcp"] }
  serde = { version = "1", features = ["derive"] }
  serde_json = "1"
@@ -576,8 +576,8 @@
  - **Read:** `fields.md`, "Showing a field to some users"
 --- a/src/app.rs
 +++ b/src/app.rs
-@@ -4,10 +4,15 @@
- use crate::models::User;
+@@ -6,10 +6,15 @@
+ laravel::db::migrations!(fn migrations = "database/migrations");
  
  pub fn configure() -> ApplicationBuilder {
 +    configure_with(crate::restify_provider::restify())
@@ -591,7 +591,7 @@
 -            providers.add(crate::restify_provider::restify());
 +            providers.add(restify);
          })
-         .with_migrations(laravel::db::migrations!("database/migrations"))
+         .with_migrations(migrations())
          .with_schema(laravel::db::schema!("database/schema"))
 --- a/src/lib.rs
 +++ b/src/lib.rs

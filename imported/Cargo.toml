@@ -16,7 +16,7 @@ name = "app"
 [workspace]
 
 [dependencies]
-laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel-rust = { version = "=0.2.0", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
 laravel-restify = { path = "../restify", default-features = false, features = ["sanctum", "import", "mcp"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
