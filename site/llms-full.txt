@@ -4951,6 +4951,10 @@ An action listed with `Custom::index` runs on the posts the client names: send `
 
 The request isn't one the MCP specification allows. A client must send `Accept: application/json, text/event-stream` (`406` without it) and `Content-Type: application/json` (`415` without it). MCP clients do this for you. In a test, `.json(..)` sets `Accept` to `application/json` only, so add the header after it, as [Testing](testing.md#testing-mcp-tools) shows.
 
+**The MCP server answers `403` with "The request's origin isn't allowed."**
+
+The request came from a browser page on another origin, such as a frontend on `http://localhost:5173` calling an API on `http://localhost:8000`. List that origin in `src/config/cors.rs`, and add the server's path, such as `mcp/*`, to its `paths`. `Allowed::Any` doesn't count: name each origin. See [Calling the MCP server from a browser](mcp.md#calling-the-mcp-server-from-a-browser).
+
 **`POST /teams/1/attach/users` answers `400` with "Missing BelongsToMany or MorphToMany related for [users]"**
 
 Three things cause it:

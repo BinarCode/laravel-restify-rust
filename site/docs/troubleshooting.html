@@ -257,6 +257,8 @@
 <p><code class="whole">Repository::query</code> leaves it out, or the key in the URL isn't of the key's type.</p>
 <p><strong>The MCP server answers <code class="whole">406</code> or <code class="whole">415</code></strong></p>
 <p>The request isn't one the MCP specification allows. A client must send <code>Accept: application/json, text/event-stream</code> (<code class="whole">406</code> without it) and <code>Content-Type: application/json</code> (<code class="whole">415</code> without it). MCP clients do this for you. In a test, <code class="whole">.json(..)</code> sets <code class="whole">Accept</code> to <code class="whole">application/json</code> only, so add the header after it, as <a href="testing.html#testing-mcp-tools">Testing</a> shows.</p>
+<p><strong>The MCP server answers <code class="whole">403</code> with "The request's origin isn't allowed."</strong></p>
+<p>The request came from a browser page on another origin, such as a frontend on <code class="whole">http://localhost:5173</code> calling an API on <code class="whole">http://localhost:8000</code>. List that origin in <code class="whole">src/config/cors.rs</code>, and add the server's path, such as <code class="whole">mcp/*</code>, to its <code class="whole">paths</code>. <code class="whole">Allowed::Any</code> doesn't count: name each origin. See <a href="mcp.html#calling-the-mcp-server-from-a-browser">Calling the MCP server from a browser</a>.</p>
 <p><strong><code class="whole">POST /teams/1/attach/users</code> answers <code class="whole">400</code> with "Missing BelongsToMany or MorphToMany related for [users]"</strong></p>
 <p>Three things cause it:</p>
 <ul>
