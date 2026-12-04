@@ -332,7 +332,7 @@
 <p><strong>"The posts getter <code class="whole">stats</code> takes input"</strong></p>
 <p>A getter answers <code class="whole">GET</code>, which has no body to send input in. Set its <code>type Input = restify::NoInput</code>, or list it in <code class="whole">actions</code> instead.</p>
 <p><strong>A test on SQLite fails at random, before its first line, with "the SQLite database is locked by another connection's write" and <code>SQL: DELETE FROM refreshed_database</code></strong></p>
-<p>The test started while the test before it was still closing its connection to the same test database. The cause is in <code class="whole">laravel-rust</code> 0.1.6, not in your test. Make each new test connection wait for the old one, as <a href="testing.html#testing-on-sqlite">Testing on SQLite</a> shows.</p>
+<p>The test started while the test before it was still closing its connection to the same test database. The cause is in <code class="whole">laravel-rust</code> (0.1.6 and 0.2.0), not in your test. Make each new test connection wait for the old one, as <a href="testing.html#testing-on-sqlite">Testing on SQLite</a> shows.</p>
 <h2 id="import-errors">Import errors <a class="anchor" href="#import-errors" aria-label="Link to Import errors">#</a></h2>
 <p><code class="whole">restify:import</code> checks the whole manifest before it writes anything. Each of these errors means nothing was written.</p>
 <p><strong>"The manifest has names that give no Rust name, or the same one"</strong></p>

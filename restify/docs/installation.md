@@ -1,6 +1,8 @@
 # Installation
 
 - [Requirements](#requirements)
+    - [Framework versions](#framework-versions)
+- [Creating the application](#creating-the-application)
 - [Adding the crate](#adding-the-crate)
     - [Choosing features](#choosing-features)
 - [Registering the provider](#registering-the-provider)
@@ -10,8 +12,47 @@
 
 ## Requirements
 
-- A Laravel for Rust application on `laravel-rust` 0.1, with the database driver feature for your database: `database-postgres`, `database-mysql` (MySQL and MariaDB) or `database-sqlite`. Restify is tested on PostgreSQL 18, MySQL 8.4, MariaDB 12.3 and SQLite. For MariaDB, start `DATABASE_URL` with `mariadb://`, so the framework writes MariaDB's SQL.
+- A Laravel for Rust application on `laravel-rust` 0.2, with the database driver feature for your database: `database-postgres`, `database-mysql` (MySQL and MariaDB) or `database-sqlite`. Restify is tested on PostgreSQL 18, MySQL 8.4, MariaDB 12.3 and SQLite. For MariaDB, start `DATABASE_URL` with `mariadb://`, so the framework writes MariaDB's SQL. To make one, see [Creating the application](#creating-the-application).
 - Rust 1.99 or later.
+
+### Framework versions
+
+Each version of Restify is built for one minor version of the framework, and requires its exact release in its own `Cargo.toml`:
+
+| Restify (`laravel-restify`) | Framework (`laravel-rust`) |
+| --- | --- |
+| 0.2.x | 0.2.x (0.2.0 exactly) |
+| 0.1.x | 0.1.6 exactly |
+
+Your application's `laravel-rust` line must name the same minor version as the Restify you add: `"0.2"` for Restify 0.2. Cargo picks the release Restify requires within that minor version. It never moves your application from one minor version to another: with `laravel-rust = "0.2"` in your application and Restify 0.1's `"=0.1.6"`, Cargo builds two copies of the framework, and the build fails, because your models are the 0.2 framework's and Restify's traits are the 0.1 framework's. A new application from the starter is on the newest framework, so it takes the newest Restify. To see the versions in use, run `cargo tree -i laravel-rust`.
+
+To move an application to a newer Restify, follow the "Upgrading" part of its section in `CHANGELOG.md`, in the [Restify for Rust repository](https://github.com/BinarCode/laravel-restify-rust/blob/main/CHANGELOG.md).
+
+## Creating the application
+
+Skip this if you have one. Create a new application with the Laravel CLI, as the framework's own `installation.md` shows (install the CLI first, from that guide):
+
+```shell
+laravel new my-api --rust
+cd my-api
+```
+
+`laravel --version` must start with `Laravel CLI`. Laravel Herd's `laravel` command, and the older installer from Composer, are other programs, without `--rust`.
+
+Without the Laravel CLI, copy the official starter application with Git. It is the same application, and it needs only Git and Rust:
+
+```shell
+git clone --depth 1 --branch 0.x https://github.com/laravel/rust.git my-api
+cd my-api
+rm -rf .git && git init
+cargo run -- key:generate
+```
+
+`key:generate` creates `.env` from `.env.example` and writes a new `APP_KEY`. The starter's `0.x` branch follows the newest framework release. For an older framework, clone the starter's tag for it instead, such as `--branch v0.1.3` for `laravel-rust` 0.1.
+
+The new application uses PostgreSQL. For another database, replace `database-postgres` in the `laravel-rust` line of `Cargo.toml` with `database-mysql` or `database-sqlite`, and set `DB_CONNECTION` and `DATABASE_URL` in `.env`.
+
+The starter's `.cargo/config.toml` sends most of the build to `~/.cargo/build/laravel-rust`, a cache that every Laravel application on the machine shares (the framework's `development.md`, "The shared build cache"), not to `target/`. Clean one application with `cargo clean --workspace`. A plain `cargo clean` deletes the shared cache too. If you build in a container that is thrown away after each run, set `CARGO_BUILD_BUILD_DIR` to a folder you keep, or delete the `build-dir` line to keep the whole build in `target/`.
 
 ## Adding the crate
 
@@ -38,13 +79,13 @@ To keep only the endpoints, turn off the default features:
 
 ```toml
 [dependencies]
-laravel-restify = { version = "0.1", default-features = false }
+laravel-restify = { version = "0.2", default-features = false }
 ```
 
 To keep the endpoints and the MCP server, without the OpenAPI document:
 
 ```toml
-laravel-restify = { version = "0.1", default-features = false, features = ["mcp"] }
+laravel-restify = { version = "0.2", default-features = false, features = ["mcp"] }
 ```
 
 With `mcp` off, `Registry::mcp` is `None`, `RepositoryInfo::tools` is empty, and `restify:list` says the MCP server is turned off. With `openapi` off, `Registry::openapi` is `None` and the `restify:openapi` command doesn't exist. A call to `.without_mcp()` or `.openapi(..)` with its feature off doesn't compile: turn the feature on, or remove the call. What each feature costs in build time and binary size is measured in `bench/README.md` in the [Restify for Rust repository](https://github.com/BinarCode/laravel-restify-rust).

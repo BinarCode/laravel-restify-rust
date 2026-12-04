@@ -31,7 +31,7 @@ The guard is behind the `sanctum` Cargo feature:
 ```toml
 # Cargo.toml
 [dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum"] }
+laravel-restify = { version = "0.2", features = ["sanctum"] }
 ```
 
 The guard reads tokens from Sanctum's `personal_access_tokens` table. A database that came from PHP has it: see [What a migrated database needs](#what-a-migrated-database-needs). A new application creates it with the migration in [Authentication](authentication.md#the-tokens-table).

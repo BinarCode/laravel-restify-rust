@@ -4,7 +4,7 @@ JSON:API endpoints and MCP tools from your [Laravel for Rust](https://laravel.co
 
 Describe a model's API once, in a repository. Restify serves it to people over HTTP and to AI agents over the Model Context Protocol, with the same authorization and validation for both.
 
-> Version 0.1, on `laravel-rust` 0.1.
+> Version 0.2, on `laravel-rust` 0.2.
 
 ## Example
 

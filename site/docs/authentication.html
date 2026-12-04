@@ -238,7 +238,7 @@ providers.add(Sanctum::&lt;User&gt;::new());
 <p>Forgot password, reset password and verify each allow 6 requests a minute from one IP address, as in PHP. The seventh answers <code class="whole">429</code>, as described in <a href="#too-many-tries">Too many tries</a>.</p>
 <h2 id="changing-the-emails">Changing the emails <a class="anchor" href="#changing-the-emails" aria-label="Link to Changing the emails">#</a></h2>
 <p>The emails are the framework's: <code class="whole">ResetPasswordEmail</code> for a reset link and <code class="whole">VerificationEmail</code> for a verification link (its <code class="whole">mail.md</code> and <code class="whole">passwords.md</code> guides). They are queued and sent with the framework's mailer, so set its <code class="whole">MAIL_*</code> settings. The framework renders them with MiniJinja: turn on its <code class="whole">minijinja</code> feature in <code class="whole">Cargo.toml</code>, as the example app does:</p>
-<pre><code tabindex="0" class="language-toml">laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "minijinja"] }</code></pre>
+<pre><code tabindex="0" class="language-toml">laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite", "database-postgres", "minijinja"] }</code></pre>
 <p>Without it the email can't be rendered. Forgot password still answers <code class="whole">200</code>, as PHP does when its mailer fails, and the error goes to the log.</p>
 <p>The wording is the framework's, not PHP's. To write your own, put the view in your application, where it replaces the framework's:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>

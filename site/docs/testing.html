@@ -216,7 +216,7 @@ app.assert_database_has(<span class="t-s">"posts"</span>, <span class="t-a">json
 <p>If you are moving an app from Restify for PHP, you can check that the Rust app answers the same requests in the same way. A <em>cassette</em> is a JSON file that holds requests and what the PHP app answered to them. <code class="whole">restify::testing::replay</code> sends those requests to your Rust app and fails the test when any answer is different.</p>
 <p>Turn the module on in <code class="whole">Cargo.toml</code>:</p>
 <pre><code tabindex="0" class="language-toml">[dev-dependencies]
-laravel-restify = { version = "0.1", features = ["testing"] }</code></pre>
+laravel-restify = { version = "0.2", features = ["testing"] }</code></pre>
 <p>Then, in a test, load the rows the recording started from, read the cassette, and replay it:</p>
 <pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::testing::prelude::*;
 <span class="t-k">use</span> restify::testing::{Cassette, replay, seed};
@@ -252,7 +252,7 @@ laravel-restify = { version = "0.1", features = ["testing"] }</code></pre>
 <p>The test file that <code class="whole">restify:import</code> writes uses each one its recordings need: see <a href="migrating-from-php.html#import">Migrating from Restify for PHP</a>.</p>
 <p>A failing test prints one line per difference, such as <code>/body/data/0/attributes/title: PHP "A", Rust "B"</code>, followed by both full answers. The exact comparison rules and the cassette format are in <code class="whole">oracle/README.md</code> of the <a href="https://github.com/BinarCode/laravel-restify-rust">Restify for Rust repository</a>, where this crate's own copy of the check lives (<code class="whole">example/tests/oracle_*.rs</code>).</p>
 <h2 id="testing-on-sqlite">Testing on SQLite <a class="anchor" href="#testing-on-sqlite" aria-label="Link to Testing on SQLite">#</a></h2>
-<p>With <code class="whole">refresh_database()</code>, each test borrows a copy of the database, a numbered file such as <code class="whole">storage/testing_1.sqlite</code>, and gives it back when it ends. In <code class="whole">laravel-rust</code> 0.1.6, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:</p>
+<p>With <code class="whole">refresh_database()</code>, each test borrows a copy of the database, a numbered file such as <code class="whole">storage/testing_1.sqlite</code>, and gives it back when it ends. In <code class="whole">laravel-rust</code> 0.1.6 and 0.2.0, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:</p>
 <pre><code tabindex="0" class="language-text">the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)</code></pre>
 <p>Raising <code class="whole">busy_timeout</code> doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with <code class="whole">BEGIN IMMEDIATE</code>. SQLite does wait for that request, until the previous test's connection has closed. Add it in <code class="whole">src/testing.rs</code> with <code class="whole">with_config</code>, only when the tests use SQLite, as the example app does:</p>
 <pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::Application;
@@ -292,12 +292,12 @@ laravel-restify = { version = "0.1", features = ["testing"] }</code></pre>
 <span class="t-c">/// has really closed its connection.</span>
 <span class="t-c">///</span>
 <span class="t-c">/// Each test borrows a database file, a "slot", and writes in a transaction that never commits.</span>
-<span class="t-c">/// When a test ends, the framework (`laravel-rust` 0.1.6) gives the slot back before that</span>
+<span class="t-c">/// When a test ends, the framework (`laravel-rust` 0.1.6 and 0.2.0) gives the slot back before that</span>
 <span class="t-c">/// connection has closed: SQLx closes it on a thread of its own a moment later. If the next test</span>
 <span class="t-c">/// takes the slot in that moment, its boot reads the slot and then deletes a row from it. SQLite</span>
 <span class="t-c">/// can't make a connection that has already read wait for another connection's write lock, so the</span>
-<span class="t-c">/// delete fails at once with "database is locked", whatever the busy timeout. It happened on CI,</span>
-<span class="t-c">/// on a busy machine.</span>
+<span class="t-c">/// delete fails at once with "database is locked", whatever the busy timeout. It happened on CI, on</span>
+<span class="t-c">/// a busy machine.</span>
 <span class="t-c">///</span>
 <span class="t-c">/// `BEGIN IMMEDIATE` asks for the write lock before the connection reads anything, and SQLite</span>
 <span class="t-c">/// waits for that one through the busy timeout (5 seconds by default), until the old connection</span>

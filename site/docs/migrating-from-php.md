@@ -75,16 +75,16 @@ rm -rf .git && git init
 cargo run -- key:generate
 ```
 
-`key:generate` creates `.env` from `.env.example` and writes a new `APP_KEY`. With the new Laravel CLI installed (the framework's `installation.md`), `laravel new my-api --rust` does all of this in one step. Laravel Herd's `laravel` command is an older installer, without `--rust`: `laravel --version` must start with `Laravel CLI`.
+`key:generate` creates `.env` from `.env.example` and writes a new `APP_KEY`. With the new Laravel CLI installed (the framework's `installation.md`), `laravel new my-api --rust` does all of this in one step. Laravel Herd's `laravel` command is an older installer, without `--rust`: `laravel --version` must start with `Laravel CLI`. The starter's `0.x` branch is on `laravel-rust` 0.2, which Restify 0.2 needs ([Framework versions](installation.md#framework-versions)).
 
 Then add Restify to `Cargo.toml`, with the features the migration uses:
 
 ```toml
 [dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
+laravel-restify = { version = "0.2", features = ["sanctum", "import"] }
 
 [dev-dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }
+laravel-restify = { version = "0.2", features = ["sanctum", "import", "testing"] }
 ```
 
 The generated code also uses `serde` (with its `derive` feature) and `serde_json`. The starter already has both, so add them only if they are missing.
@@ -108,7 +108,7 @@ DB_CONNECTION=mysql
 DATABASE_URL=mysql://user:password@127.0.0.1/php_db_record
 ```
 
-Restify needs one exact version of the framework, and says so in its `Cargo.toml` (`laravel-rust = "=0.1.x"`). So adding Restify can move the starter's `laravel-rust` to that version, up or down. Cargo does this on its own when it builds. To see the version in use, run `cargo tree -i laravel-rust`.
+Restify needs one exact release of the framework, and says so in its `Cargo.toml`: Restify 0.2 requires `laravel-rust = "=0.2.0"`. The starter's `laravel-rust = "0.2"` accepts it, so Cargo builds that release. Restify and the application must be on the same minor version of the framework: Cargo never moves an application from 0.1 to 0.2 or back, and a mix fails to build. The table in [Framework versions](installation.md#framework-versions) says which Restify goes with which framework. To see the version in use, run `cargo tree -i laravel-rust`.
 
 `restify:import --migrations` keeps MySQL's and MariaDB's column types: an `unsigned` integer is read into a Rust type that holds every value it can have (a `tinyint unsigned` is an `i16`) and stays `unsigned` in the migration; an `enum(..)` keeps its values in the migration and gets a `one_of` rule when PHP has none; a `year` is an `i32`; a `bit(1)` is a `bool`; a MariaDB `json` column, which MariaDB reports as `longtext`, is JSON when the model casts it to `array` or `json`. An index keeps PHP's name when it isn't the usual one, and a name longer than MySQL's 64 characters is shortened.
 
