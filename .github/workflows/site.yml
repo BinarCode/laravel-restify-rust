@@ -1,0 +1,37 @@
+# Deploys the website to https://laravel-restify.com/rust/ when a push to main changes it.
+# bin/deploy-site does the work; wrangler.toml says where the site is served.
+#
+# Two repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts and Workers Routes: Edit) and
+# CLOUDFLARE_ACCOUNT_ID.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "wrangler.toml"
+      - "bin/deploy-site"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy the website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bin/deploy-site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"

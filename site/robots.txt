@@ -52,4 +52,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://restify-rust.example/sitemap.xml
+Sitemap: https://laravel-restify.com/rust/sitemap.xml

@@ -36,7 +36,7 @@ from highlight import escape, highlight
 from markdown import inline
 
 # The site's address. The only place it is set: change it here and run this script.
-ORIGIN = "https://restify-rust.example"
+ORIGIN = "https://laravel-restify.com/rust"
 
 SITE = Path(__file__).resolve().parent.parent
 CRATE = SITE.parent / "restify"

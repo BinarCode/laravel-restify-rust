@@ -1,0 +1,16 @@
+# The website, served by Cloudflare at https://laravel-restify.com/rust/.
+# bin/deploy-site copies site/ to dist/rust/ and runs `wrangler deploy` with this file.
+name = "laravel-restify-rust-site"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "laravel-restify.com/rust", zone_name = "laravel-restify.com" },
+  { pattern = "laravel-restify.com/rust/*", zone_name = "laravel-restify.com" },
+]
+
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"

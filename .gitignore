@@ -22,3 +22,7 @@ __pycache__/
 /vendor
 /composer.lock
 /.phpunit.cache
+
+# The website as it is deployed: bin/deploy-site makes it and removes it.
+/dist
+/.wrangler

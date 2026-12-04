@@ -126,7 +126,13 @@ To render `og.png` again, open `og.svg` in a browser window of 1200 by 630 and s
 
 ## The site's address
 
-The address is set in one place: `ORIGIN` at the top of `tools/build.py`. Today it is the placeholder `https://restify-rust.example`. Change it and run the script. It updates every absolute URL in `index.html`, `read.html`, the pages under `docs/`, `sitemap.xml` and `robots.txt`. `llms.txt` uses relative links, so it needs no change.
+The address is set in one place: `ORIGIN` at the top of `tools/build.py`. It is `https://laravel-restify.com/rust`. To move the site, change it and run the script. It updates every absolute URL in `index.html`, `read.html`, the pages under `docs/`, `sitemap.xml` and `robots.txt`. `llms.txt` uses relative links, so it needs no change.
+
+## Deploying
+
+The site is served by Cloudflare at <https://laravel-restify.com/rust/>, beside the documentation of Restify for PHP at the same domain. A push to `main` that changes `site/` deploys it: `.github/workflows/site.yml` runs `bin/deploy-site`, which copies `site/` without `tools/` and this file to `dist/rust/` and uploads it with `wrangler deploy`. `wrangler.toml` at the root of the repository names the two routes, `/rust` and `/rust/*`.
+
+Cloudflare serves `read.html` as `/rust/read` and redirects the address with `.html` to it; the links between the pages are relative, so both work.
 
 ## Third-party files
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Deploy the website to https://laravel-restify.com/rust/ (see wrangler.toml).
+# Needs Node.js, and CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
+# The site is served under /rust, so its files go in dist/rust/. site/tools and site/README.md
+# are for the people who build the site, not for its visitors.
+set -eu
+cd "$(dirname "$0")/.."
+rm -rf dist
+mkdir -p dist/rust
+tar -C site --exclude ./tools --exclude ./README.md -cf - . | tar -C dist/rust -xf -
+npx --yes wrangler@4.171.0 deploy "$@"
+rm -rf dist
