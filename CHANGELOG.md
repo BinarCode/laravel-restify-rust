@@ -41,6 +41,7 @@ An application moves Restify and the framework together. Cargo never moves an ap
 - `authentication.md` shows the `meta.authorizedTo*` flags of the login and register answers, which are `false` even for an admin, and says to read permissions from the profile.
 - `filtering.md` shows a named advanced-filter function and its signature, and says that items may repeat a key.
 - `testing.md` shows the lines a new application's `src/testing.rs` needs to run its tests on a SQLite file of their own.
+- `MIGRATION.md`'s "Known differences" no longer says that Rust's login and register routes aren't throttled: they have had PHP's limits since 0.1.0.
 
 ## [0.1.2] - 2026-12-04
 
