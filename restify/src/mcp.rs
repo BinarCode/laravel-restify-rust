@@ -195,7 +195,8 @@ impl Server {
 impl ServerHandler for Server {
     /// Lists the same capabilities as PHP's server: tools, resources and prompts, none of whose
     /// lists change while the server runs. There are no resources or prompts, so `rmcp` answers
-    /// their lists with empty ones, as PHP does.
+    /// their lists with empty ones. PHP's server has no prompts either, but lists one resource,
+    /// `file://instructions/application-info.md`, a text about the application and its versions.
     fn get_info(&self) -> ServerConfig {
         let mut capabilities = ServerCapabilities::builder()
             .enable_tools()

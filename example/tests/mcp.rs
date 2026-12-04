@@ -103,7 +103,8 @@ async fn the_default_mode_lists_the_wrapper_tools(app: Application) -> laravel::
 
 /// The server lists the same capabilities as PHP's (`oracle/cassettes/mcp-direct.json`): tools,
 /// resources and prompts, none of whose lists change while it runs. It has no resources and no
-/// prompts, so their lists are empty, as in PHP.
+/// prompts, so their lists are empty. PHP's has no prompts either, but lists one resource,
+/// `application-info.md`, which Rust doesn't serve.
 #[laravel::test]
 async fn the_server_lists_the_capabilities_php_lists(app: Application) -> laravel::Result<()> {
     common::user("Taylor").await?;
