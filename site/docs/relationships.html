@@ -353,10 +353,11 @@
 <tbody>
 <tr><td><code class="whole">404</code></td><td>No team has the key in the URL, or no user has one of the keys sent. A detach also finds soft-deleted users.</td></tr>
 <tr><td><code class="whole">400</code></td><td>The repository has no <code class="whole">Related::many</code> with that name. Or the request may not use the related repository, because its <code class="whole">Action::AllowRestify</code> refuses. Or the relationship's <code class="whole">can_see</code> refuses.</td></tr>
-<tr><td><code class="whole">422</code></td><td>A key is neither a number nor a string, or a pivot breaks its rules.</td></tr>
+<tr><td><code class="whole">422</code></td><td>A key is neither a number nor a string, or a pivot breaks its rules. Or an attach names a user who is already a member, or names one user twice: the error is under the relationship's name, such as <code>{"users": ["User 3 is already attached to this Team. Leave it out, or detach it first."]}</code>, and nothing is written.</td></tr>
 <tr><td><code class="whole">403</code></td><td>The team's repository refuses the change. See the next section.</td></tr>
 </tbody>
 </table></div>
+<p>Restify for PHP inserts the join row of an attach without checking, so attaching a member again answers its database's error, a <code class="whole">500</code>, when the join table has a unique index, and adds a second row when it hasn't. Restify for Rust answers the <code class="whole">422</code> above instead, whether the table has the index or not. Keep the unique index anyway: two attaches at the same moment can both pass the check, and the index stops the second.</p>
 <p>Two details match Restify for PHP on purpose:</p>
 <ul>
 <li>Detaching a user who isn't a member still answers <code class="whole">204</code>.

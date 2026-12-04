@@ -4,7 +4,7 @@
 use std::any::TypeId;
 use std::marker::PhantomData;
 
-use laravel::db::{Expr, IntoExpr};
+use laravel::db::{Builder, Expr, IntoExpr};
 use laravel::model::{IntoKeys, JoinItem, JoinRow, ManyToMany, Model, Relation};
 use laravel::prelude::*;
 use laravel::validation::{Rule, Rules};
@@ -84,6 +84,10 @@ pub trait ManyRelation<M: Model, N: Model>: Relation<M, Related = N> {
 
     #[doc(hidden)]
     fn __sync(self, parent: &M, related: Vec<N>) -> BoxFuture<'static, laravel::Result<()>>;
+
+    /// The models attached to `parent`.
+    #[doc(hidden)]
+    fn __query(self, parent: &M) -> Builder<N>;
 }
 
 impl<M, N, J, F> ManyRelation<M, N> for F
@@ -110,6 +114,10 @@ where
         let sync = self(parent).sync(related);
 
         Box::pin(async move { sync.await.map(|_| ()) })
+    }
+
+    fn __query(self, parent: &M) -> Builder<N> {
+        self(parent).query()
     }
 }
 
@@ -296,7 +304,7 @@ where
             request.extensions_mut().insert(Relating(related.clone()));
 
             match change {
-                Change::Attach => self.attach(parent, related, &input).await,
+                Change::Attach => self.attach(name, parent, related, &input).await,
                 Change::Detach => {
                     self.through.relation.__detach(parent, related).await?;
                     Ok(Value::Null)
@@ -369,11 +377,23 @@ where
 
     /// Links `related` to `parent`, each join row with the pivots the request sent, and returns
     /// the new rows as Restify for PHP answers them.
-    async fn attach(&self, parent: &M, related: Vec<N::Model>, input: &Map<String, Value>) -> laravel::Result<Value> {
+    ///
+    /// # Errors
+    ///
+    /// A `422` under the relationship's `name` when a model is already attached, or is sent twice,
+    /// and nothing is written.
+    async fn attach(
+        &self,
+        name: &str,
+        parent: &M,
+        related: Vec<N::Model>,
+        input: &Map<String, Value>,
+    ) -> laravel::Result<Value> {
         let rules = self.pivots.iter().fold(Rules::new(), |rules, pivot| {
             rules.field(pivot.name, pivot.rules.clone())
         });
         rules.validate(input).await?;
+        self.not_attached(name, parent, &related).await?;
 
         let mut columns = Vec::new();
         let mut sent = Map::new();
@@ -410,6 +430,54 @@ where
         self.through.relation.__attach(parent, rows).await?;
 
         Ok(json!({ "data": answer }))
+    }
+
+    /// Checks that none of `related` is attached to `parent` yet, and that none is sent twice.
+    ///
+    /// The framework's attach inserts a join row without looking, as Eloquent's does, so a unique
+    /// index on the join table would answer the database's error, and a table without one would
+    /// get a second row. Restify for PHP does the same. Here it is a `422` that names the ids.
+    async fn not_attached(&self, name: &str, parent: &M, related: &[N::Model]) -> laravel::Result<()> {
+        let key = |model: &N::Model| crate::model::read(&<N::Model as Model>::META.key, model).clone();
+        let attached: Vec<String> = self
+            .through
+            .relation
+            .__query(parent)
+            .find_many(related.iter().map(key).collect::<Vec<_>>())
+            .await?
+            .iter()
+            .map(crate::model::key::<N::Model>)
+            .collect();
+
+        let mut sent = Vec::new();
+        let mut twice = Vec::new();
+        for id in related.iter().map(crate::model::key::<N::Model>) {
+            if sent.contains(&id) {
+                twice.push(id);
+            } else {
+                sent.push(id);
+            }
+        }
+        let model = <N::Model as Model>::META.name;
+        if !attached.is_empty() {
+            let (is, it) = if attached.len() == 1 { ("is", "it") } else { ("are", "them") };
+            return Err(error::invalid(
+                name,
+                format!(
+                    "{model} {} {is} already attached to this {}. Leave {it} out, or detach {it} first.",
+                    attached.join(", "),
+                    M::META.name,
+                ),
+            ));
+        }
+        if !twice.is_empty() {
+            return Err(error::invalid(
+                name,
+                format!("{model} {} is sent more than once. Send each id once.", twice.join(", ")),
+            ));
+        }
+
+        Ok(())
     }
 }
 

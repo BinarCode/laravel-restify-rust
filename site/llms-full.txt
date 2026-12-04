@@ -1561,8 +1561,10 @@ What can go wrong:
 | --- | --- |
 | `404` | No team has the key in the URL, or no user has one of the keys sent. A detach also finds soft-deleted users. |
 | `400` | The repository has no `Related::many` with that name. Or the request may not use the related repository, because its `Action::AllowRestify` refuses. Or the relationship's `can_see` refuses. |
-| `422` | A key is neither a number nor a string, or a pivot breaks its rules. |
+| `422` | A key is neither a number nor a string, or a pivot breaks its rules. Or an attach names a user who is already a member, or names one user twice: the error is under the relationship's name, such as `{"users": ["User 3 is already attached to this Team. Leave it out, or detach it first."]}`, and nothing is written. |
 | `403` | The team's repository refuses the change. See the next section. |
+
+Restify for PHP inserts the join row of an attach without checking, so attaching a member again answers its database's error, a `500`, when the join table has a unique index, and adds a second row when it hasn't. Restify for Rust answers the `422` above instead, whether the table has the index or not. Keep the unique index anyway: two attaches at the same moment can both pass the check, and the index stops the second.
 
 Two details match Restify for PHP on purpose:
 
@@ -2707,7 +2709,11 @@ A refusal is an error with the status `403`. Restify answers it with the message
 | `Action::AllowRestify` | `Unauthorized to view repository posts. Check "allowRestify" policy.` |
 | `Action::Store` | `Unauthorized to store.` |
 | `Action::StoreBulk` | `Unauthorized to store bulk.` |
+| `Action::Attach` | `You cannot attach model:User, to the model:Team, check your permissions.`, with the related model's name and the repository's model's name |
+| `Action::Sync` | `You cannot sync key to the model:Team, check your permissions.` |
 | Any other | `This action is unauthorized.` |
+
+Where PHP's attach and sync messages name the model classes, such as `App\Models\Team`, Restify names the model, such as `Team`.
 
 An endpoint answers with the status and the message:
 
@@ -5375,6 +5381,7 @@ Restify for Rust answers these cases differently from PHP on purpose. Most are P
 | A list with `?related=` naming a relationship whose model the user may not see | `403` "You are not authorized to see the [App\Models\Task] relationship from the BelongsTo field from the BelongsTo field. Check the [show] method from the [App\Policies\TaskPolicy]" | `403` "You are not authorized to see the task relationship: the tasks repository refuses to show it. Check what its `authorize` answers for `Action::Show`.": Rust has no PHP class or policy to name |
 | A field with `required` and `string`, sent as `""` | `422` with two messages, "The title field is required." and "The title field must be a string.": Laravel's `ConvertEmptyStringsToNull` middleware turns `""` into `null` before the rules run, and `null` isn't a string | `422` with "The title field is required." only |
 | An attach to a relationship declared with `withTimestamps()` | `201` with each pivot row's `created_at` and `updated_at` as a raw PHP `DateTime` object, such as `{"date": "2026-12-03 22:17:24.001726", "timezone_type": 3, "timezone": "UTC"}`: Restify for PHP fills them with `new DateTime`, which nothing turns into a date string | `201` with the pivot rows, without `created_at` and `updated_at` |
+| An attach of a model that is already attached, such as `POST /api/restify/teams/1/attach/users` with `{"users": [3]}` when user 3 is a member | `500` with the database's error when the join table has a unique index on its two keys; `201` and a second join row when it hasn't: Eloquent's `attach()` inserts without checking | `422` that names the ids under the relationship's name, such as "User 3 is already attached to this Team. Leave it out, or detach it first.", and nothing is written. The same for one id sent twice in one attach |
 | A match on a column that `$match` lists with the type `date`, such as `?due_date=2026-10-12` for `'due_date' => 'date'` | `200` with every row: PHP's `MatchFilter` knows the type `datetime`, not `date`, so it adds no condition | `200` with the rows of that day |
 | `?related=` or `include` deeper than 3 relationships, such as `?include=tasks.comments.task.project`, or naming more than 20 | `200` with the related rows: PHP has no limit | `422` that names the limit ([How deep, and how many](relationships.md#how-deep-and-how-many)). This is a safety limit, not a PHP bug. List the step with `/status` and with `/body`. Raising `RESTIFY_RELATED_MAX_DEPTH` or `RESTIFY_RELATED_MAX_PATHS`, or setting one to `0`, matches PHP but lets one request load the same rows again at every level |
 
