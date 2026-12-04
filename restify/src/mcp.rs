@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use laravel::auth::Authenticatable;
+use laravel::config::cors::Allowed;
 use laravel::axum::body::Body;
 use laravel::axum::http::request::Parts;
 use laravel::container::Registrar;
@@ -125,7 +126,7 @@ pub(crate) fn service(tools: Arc<[Arc<Tool>]>, registry: Registry) -> Service {
         tools,
     };
     // rmcp's `Host` allowlist guards a server on a developer's machine against DNS rebinding.
-    // `same_origin` already does that for any host, so the allowlist would only refuse the
+    // `allowed_origin` already does that for any host, so the allowlist would only refuse the
     // application's own domains.
     let config = StreamableHttpServerConfig::default()
         .with_legacy_session_mode(false)
@@ -375,17 +376,37 @@ fn protocol_error(error: laravel::Error) -> ErrorData {
 }
 
 /// Refuses a browser page on another site, which could otherwise reach a local server through DNS
-/// rebinding. Clients that aren't browsers send no `Origin`.
-fn same_origin(request: &Request) -> bool {
-    match request.header("origin") {
-        None => true,
-        Some(origin) => origin == request.origin(),
+/// rebinding, as the MCP specification requires. Clients that aren't browsers send no `Origin`.
+///
+/// A page on another origin passes when the application's `cors` section lets it call the server:
+/// a pattern of `paths` matches the server's path, and `origins` or `origin_patterns` name the
+/// origin. `Allowed::Any`, the framework's default for `api/*`, names none, so a server under
+/// `/api` isn't opened to every site by accident.
+fn allowed_origin(request: &Request) -> bool {
+    let Some(origin) = request.header("origin") else {
+        return true;
+    };
+    if origin == request.origin() {
+        return true;
     }
+    let cors = &laravel::config().cors;
+    let listed = match &cors.origins {
+        Allowed::Only(origins) => origins.as_slice(),
+        Allowed::Any => &[],
+    };
+
+    cors.paths.iter().any(|path| request.resembles(path))
+        && (listed.iter().any(|allowed| {
+            allowed == origin
+                || allowed
+                    .to_str()
+                    .is_ok_and(|allowed| allowed.contains('*') && crate::model::origin_wildcard(allowed).matches(origin))
+        }) || cors.origin_patterns.iter().any(|pattern| pattern.matches(origin)))
 }
 
 /// Answers one MCP request, after the provider's middleware, in the request's own context.
 pub(crate) async fn handle(service: Service, request: Request) -> laravel::Result<Response> {
-    if !same_origin(&request) {
+    if !allowed_origin(&request) {
         let error = JsonRpcError::new(
             None,
             ErrorData::invalid_request("The request's origin isn't allowed.", None),

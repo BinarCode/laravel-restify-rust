@@ -100,6 +100,8 @@ Restify keeps these rules so PHP clients keep working. A request body has the fr
 
 By default, the framework lets JavaScript on any website call routes under `api/*`, without cookies. Restify's routes are under `api/`, so any website can call them with a token it holds. If only your own frontend should, list its origins in `src/config/cors.rs`. See the framework's guide on [CORS](https://github.com/laravel/rust-framework/blob/0.x/docs/routing.md#cors).
 
+The MCP server refuses every other site's page, unless `src/config/cors.rs` lists the origin for its path: see [Calling the MCP server from a browser](mcp.md#calling-the-mcp-server-from-a-browser).
+
 <a name="turn-debug-mode-off"></a>
 ## Turn debug mode off
 

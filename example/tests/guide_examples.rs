@@ -177,6 +177,14 @@ fn the_guides_show_these_examples() {
         );
     }
 
+    // mcp.md, "Calling the MCP server from a browser", shows the example app's whole
+    // `src/config/cors.rs`, which `tests/mcp.rs` calls the server through.
+    assert_eq!(
+        guide_block(include_str!("../../restify/docs/mcp.md"), "fn cors()"),
+        include_str!("../src/config/cors.rs").trim_end(),
+        "The example in mcp.md, \"Calling the MCP server from a browser\", differs from example/src/config/cors.rs. Copy the file to the guide."
+    );
+
     // testing.md, "Testing on SQLite", shows the example app's whole `src/testing.rs`, which every
     // test here runs.
     assert_eq!(

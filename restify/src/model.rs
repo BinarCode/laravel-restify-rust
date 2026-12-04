@@ -223,3 +223,12 @@ pub(crate) fn returned_error(answer: &mut laravel::axum::response::Response) -> 
         .remove::<laravel_core::errors::report::PendingError>()
         .map(|pending| pending.0)
 }
+
+/// Returns the pattern of an origin with a `*` in it from the `cors` section, such as
+/// `https://*.example.com`, read as the framework's CORS middleware reads it. The framework hides
+/// `OriginPattern::wildcard`, which builds it, and the MCP server's origin check accepts the same
+/// origins as the middleware.
+#[cfg(feature = "mcp")]
+pub(crate) fn origin_wildcard(origin: &str) -> laravel::config::cors::OriginPattern {
+    laravel::config::cors::OriginPattern::wildcard(origin)
+}

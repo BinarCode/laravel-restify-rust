@@ -11,6 +11,7 @@
 - [When a call fails](#when-a-call-fails)
 - [Behaviour kept from Restify for PHP](#behaviour-kept-from-restify-for-php)
 - [Connecting an agent](#connecting-an-agent)
+- [Calling the MCP server from a browser](#calling-the-mcp-server-from-a-browser)
 - [Writing for agents](#writing-for-agents)
 - [The protocol](#the-protocol)
 
@@ -236,6 +237,40 @@ claude mcp add --transport http shop https://example.com/mcp/restify --header "A
 
 Change the path with `Restify::new().mcp("/mcp/shop")`, and turn the server off with `.without_mcp()`.
 
+## Calling the MCP server from a browser
+
+The server refuses a request whose `Origin` header names another site, with `403`, as the MCP specification requires of a Streamable HTTP server. A browser sends that header, so this protects a server on a developer's machine from a web page in their browser, which could otherwise reach it through DNS rebinding. Agents and other clients that aren't browsers send no `Origin`, and pass.
+
+The server's own origin passes: the scheme, host and port of the request, such as `https://example.com`. A page anywhere else, such as a frontend on `http://localhost:5173` calling an API on `http://localhost:8000`, gets:
+
+```json
+{ "jsonrpc": "2.0", "error": { "code": -32600, "message": "The request's origin isn't allowed." } }
+```
+
+To let your own frontend call the server, list its origin in the framework's CORS settings, `src/config/cors.rs`, and add the server's path to `paths`. The browser needs that anyway, for the preflight request it sends before a `POST` with `Content-Type: application/json`. The server accepts every origin that `origins` lists, with `*` as a wildcard, and every origin that `origin_patterns` matches, when a pattern of `paths` matches its path. The example app's `src/config/cors.rs` is the starter's, with `mcp/*` and two origins:
+
+```rust
+use laravel::config;
+use laravel::config::cors::{Allowed, Cors};
+use laravel::time::ToSpan;
+
+#[config::section]
+fn cors() -> Cors {
+    Cors {
+        paths: vec!["api/*".to_owned(), "mcp/*".to_owned()],
+        methods: Allowed::Any,
+        origins: Allowed::only(["http://localhost:5173", "https://*.example.org"]),
+        origin_patterns: Vec::new(),
+        headers: Allowed::Any,
+        exposed_headers: Vec::new(),
+        max_age: Some(0.seconds().into()),
+        credentials: false,
+    }
+}
+```
+
+`Allowed::Any`, the framework's default, lists no origin, so it doesn't open the server: list each origin. An origin listed only for `api/*` doesn't open it either. Nothing else changes for those requests: the token, the middleware and `authorize` apply as for any client. The framework's guide on [CORS](https://github.com/laravel/rust-framework/blob/0.x/docs/routing.md#cors) describes the section.
+
 ## Writing for agents
 
 An agent knows only what the tools tell it. Three habits make a repository easy for an agent to use correctly:
@@ -254,7 +289,7 @@ The server is built on [`rmcp`](https://crates.io/crates/rmcp), the official Rus
 - Each request is independent: there are no sessions, and each answer is one JSON object. The server sends no requests of its own.
 - A client must accept both `application/json` and `text/event-stream` (`406` otherwise) and send `Content-Type: application/json` (`415` otherwise).
 - A `2026-07-28` request must repeat its version, method and tool name in the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers. A header that doesn't match the body is refused with `400` and error `-32020`.
-- A request whose `Origin` header names another site is refused with `403`. This protects a server on a developer's machine from a web page in their browser.
+- A request whose `Origin` header names another site is refused with `403`, unless the framework's CORS settings list that origin for the server's path. See [Calling the MCP server from a browser](#calling-the-mcp-server-from-a-browser).
 - An unknown tool, or one the user may not use, answers JSON-RPC error `-32602` with the message `Tool [name] not found.`, with HTTP status `200`. PHP sends the same error with status `400`. An unknown method answers `-32601`, with HTTP status `404` for a `2026-07-28` request.
 
 Laravel is adding MCP servers to the framework itself. When that ships, Restify will register its tools with it and this server will go away. The tools, their names and their results will stay the same.
