@@ -191,7 +191,29 @@ fn scopes() -> Vec<Scope<Post>> {
 }
 ```
 
-The closure gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`. The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
+A filter's function may be a closure or a named function. Either gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`, and returns the query. `votes_compared` above is the example app's:
+
+```rust
+/// The votes compared with the payload's `operator`, `>=` unless it is `<=` or `=`.
+fn votes_compared(posts: Builder<Post>, value: &Value, rest: &Map<String, Value>) -> Builder<Post> {
+    let votes = value
+        .as_i64()
+        .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
+        .unwrap_or_default();
+
+    match rest.get("operator").and_then(Value::as_str) {
+        Some("<=") => posts.filter(Post::votes.le(votes)),
+        Some("=") => posts.filter(Post::votes.eq(votes)),
+        _ => posts.filter(Post::votes.ge(votes)),
+    }
+}
+```
+
+`Value` and `Map` are `serde_json`'s, and `Builder` is `laravel::db::Builder`.
+
+Several items may have the same key. Each applies, in the order sent, so `[{"key": "votes", "value": 10, "operator": ">="}, {"key": "votes", "value": 20, "operator": "<="}]` is a range. An item whose key no filter has is ignored.
+
+The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
 
 `value` is the item's `value` exactly as the client sent it, or `null` when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:
 

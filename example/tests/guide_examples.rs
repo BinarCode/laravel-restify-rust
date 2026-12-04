@@ -177,6 +177,16 @@ fn the_guides_show_these_examples() {
         );
     }
 
+    // filtering.md, "Advanced filters", shows the example app's `votes_compared`.
+    let article = include_str!("../src/models/article.rs");
+    let start = article.find("/// The votes compared").expect("the function's doc comment");
+    let length = article[start..].find("\n}\n").expect("the function's end") + 2;
+    assert_eq!(
+        guide_block(include_str!("../../restify/docs/filtering.md"), "fn votes_compared"),
+        &article[start..start + length],
+        "The example in filtering.md, \"Advanced filters\", differs from `votes_compared` in example/src/models/article.rs. Copy the function to the guide."
+    );
+
     // mcp.md, "Calling the MCP server from a browser", shows the example app's whole
     // `src/config/cors.rs`, which `tests/mcp.rs` calls the server through.
     assert_eq!(

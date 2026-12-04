@@ -141,8 +141,16 @@ providers.add(Sanctum::&lt;User&gt;::new());
   <span class="t-p">"id"</span>: <span class="t-s">"2"</span>,
   <span class="t-p">"type"</span>: <span class="t-s">"users"</span>,
   <span class="t-p">"attributes"</span>: { <span class="t-p">"name"</span>: <span class="t-s">"Bob Writer"</span>, <span class="t-p">"is_admin"</span>: <span class="t-k">false</span>, <span class="t-p">"email_verified_at"</span>: <span class="t-k">null</span>, <span class="t-p">"created_at"</span>: <span class="t-s">"2026-01-01T10:00:00.000000Z"</span> },
-  <span class="t-p">"meta"</span>: { <span class="t-p">"token"</span>: <span class="t-s">"6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19"</span>, <span class="t-p">"expires_in"</span>: <span class="t-k">null</span> }
+  <span class="t-p">"meta"</span>: {
+    <span class="t-p">"authorizedToShow"</span>: <span class="t-k">false</span>,
+    <span class="t-p">"authorizedToStore"</span>: <span class="t-k">false</span>,
+    <span class="t-p">"authorizedToUpdate"</span>: <span class="t-k">false</span>,
+    <span class="t-p">"authorizedToDelete"</span>: <span class="t-k">false</span>,
+    <span class="t-p">"token"</span>: <span class="t-s">"6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19"</span>,
+    <span class="t-p">"expires_in"</span>: <span class="t-k">null</span>
+  }
 }</code></pre>
+<p>The <code class="whole">authorizedTo*</code> flags of a login or register answer are always <code class="whole">false</code>, even for an admin, because Restify builds the answer as a guest sees it (see <a href="#fields-and-gates-on-guest-routes">Fields and gates on guest routes</a>). Don't read permissions from them. Read them from the profile, <code class="whole">GET /api/restify/profile</code> with the new token, whose <code class="whole">meta</code> has the user's real flags, or from the user's own attributes, such as a role. Restify for PHP logs the user in first, so its flags are the user's.</p>
 <p>The rules are PHP's:</p>
 <ul>
 <li><strong>Register</strong> needs an email that is valid, at most 255 characters, and not in the users table yet, and a password of at least 6 characters with a matching <code class="whole">password_confirmation</code>. The email is stored in lower case. The password is hashed with bcrypt, which PHP verifies too. Register writes only <code class="whole">name</code>, <code class="whole">email</code>, <code class="whole">password</code> and the timestamps, so its answer shows every other column as <code class="whole">null</code>, such as <code class="whole">"is_admin": null</code>, even when the database gave it a default. A field with <code class="whole">.default(..)</code> shows that value instead of <code class="whole">null</code>: a <code class="whole">role</code> field declared <code>Field::new(User::role).default("member")</code> answers <code class="whole">"role": "member"</code>. PHP answers the same way, because its answer is the model it filled, and a field's <code class="whole">-&gt;default()</code> replaces a <code class="whole">null</code>.
@@ -272,7 +280,7 @@ providers.add(Sanctum::&lt;User&gt;::new());
 
     Ok(user.is_some_and(|user| user.is_admin))
 }</code></pre>
-<p>PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework has no public way to log a user into a request without a guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own <code class="whole">email</code>, is missing from it.</p>
+<p>PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework (<code class="whole">laravel-rust</code> 0.2) has no public way to log a user into a request without a session guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own <code class="whole">email</code>, is missing from it, and the <code class="whole">meta.authorizedTo*</code> flags are <code class="whole">false</code>.</p>
 <h2 id="settings">Settings <a class="anchor" href="#settings" aria-label="Link to Settings">#</a></h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Variable</th><th scope="col"><code class="whole">RestifyConfig</code> field</th><th scope="col">Default</th><th scope="col">Does</th></tr></thead>

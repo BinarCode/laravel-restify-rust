@@ -56,9 +56,18 @@ A login or register answer is the user as its repository shows it, with no `data
   "id": "2",
   "type": "users",
   "attributes": { "name": "Bob Writer", "is_admin": false, "email_verified_at": null, "created_at": "2026-01-01T10:00:00.000000Z" },
-  "meta": { "token": "6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19", "expires_in": null }
+  "meta": {
+    "authorizedToShow": false,
+    "authorizedToStore": false,
+    "authorizedToUpdate": false,
+    "authorizedToDelete": false,
+    "token": "6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19",
+    "expires_in": null
+  }
 }
 ```
+
+The `authorizedTo*` flags of a login or register answer are always `false`, even for an admin, because Restify builds the answer as a guest sees it (see [Fields and gates on guest routes](#fields-and-gates-on-guest-routes)). Don't read permissions from them. Read them from the profile, `GET /api/restify/profile` with the new token, whose `meta` has the user's real flags, or from the user's own attributes, such as a role. Restify for PHP logs the user in first, so its flags are the user's.
 
 The rules are PHP's:
 
@@ -235,7 +244,7 @@ pub async fn is_admin(request: &Request) -> laravel::Result<bool> {
 }
 ```
 
-PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework has no public way to log a user into a request without a guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own `email`, is missing from it.
+PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework (`laravel-rust` 0.2) has no public way to log a user into a request without a session guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own `email`, is missing from it, and the `meta.authorizedTo*` flags are `false`.
 
 <a name="settings"></a>
 ## Settings

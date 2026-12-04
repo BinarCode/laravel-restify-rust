@@ -201,7 +201,26 @@ With `refresh_database()`, each test borrows a copy of the database, a numbered 
 the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)
 ```
 
-Raising `busy_timeout` doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with `BEGIN IMMEDIATE`. SQLite does wait for that request, until the previous test's connection has closed. Add it in `src/testing.rs` with `with_config`, only when the tests use SQLite, as the example app does:
+Raising `busy_timeout` doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with `BEGIN IMMEDIATE`. SQLite does wait for that request, until the previous test's connection has closed.
+
+In a new application, the tests use the database that `.env` names, PostgreSQL by default, or the one in `.env.testing` when that file exists: `for_testing` then reads it instead of `.env`. So without either change below, the tests run on the application's own database. To run them on a SQLite file of their own, with the fix, add three lines to the starter's `src/testing.rs`, and the function `wait_for_the_previous_test` from the example app's file below:
+
+```rust
+pub fn configure() -> ApplicationBuilder {
+    crate::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("APP_ENV", "testing"),
+            // .. the starter's other settings
+        ])
+        .with_env("DB_CONNECTION", "sqlite")
+        .with_env("DATABASE_URL", "sqlite://storage/testing.sqlite?mode=rwc")
+        .with_config(|config, _| wait_for_the_previous_test(config))
+        .refresh_database()
+}
+```
+
+The application needs the `database-sqlite` feature in its `laravel-rust` line for that. The example app's whole `src/testing.rs` does the same, but lets `TEST_DATABASE_URL` pick another database, such as PostgreSQL on CI, and adds the statement only on SQLite, where it belongs:
 
 ```rust
 use laravel::Application;
