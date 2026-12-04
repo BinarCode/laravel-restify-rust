@@ -132,7 +132,7 @@ The address is set in one place: `ORIGIN` at the top of `tools/build.py`. It is 
 
 The site is served by Cloudflare at <https://laravel-restify.com/rust/>, beside the documentation of Restify for PHP at the same domain. A push to `main` that changes `site/` deploys it: `.github/workflows/site.yml` runs `bin/deploy-site`, which copies `site/` without `tools/` and this file to `dist/rust/` and uploads it with `wrangler deploy`. `wrangler.toml` at the root of the repository names the two routes, `/rust` and `/rust/*`.
 
-Cloudflare serves `read.html` as `/rust/read` and redirects the address with `.html` to it; the links between the pages are relative, so both work.
+Every file is served under the address it has in the pages, the sitemap and the canonical links, with no redirect. `tools/worker.js` answers the rest: a folder gets its `index.html`, `/rust` and a page asked for without `.html` are redirected, and anything else is a `404`.
 
 ## Third-party files
 

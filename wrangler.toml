@@ -1,6 +1,7 @@
 # The website, served by Cloudflare at https://laravel-restify.com/rust/.
 # bin/deploy-site copies site/ to dist/rust/ and runs `wrangler deploy` with this file.
 name = "laravel-restify-rust-site"
+main = "site/tools/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
@@ -12,5 +13,8 @@ routes = [
 
 [assets]
 directory = "./dist"
-html_handling = "auto-trailing-slash"
-not_found_handling = "404-page"
+binding = "ASSETS"
+# Files are served under the addresses they have: read.html stays read.html, with no redirect.
+# A folder's index.html and a missing page are the Worker's job (site/tools/worker.js).
+html_handling = "none"
+not_found_handling = "none"

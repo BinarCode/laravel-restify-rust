@@ -34,6 +34,16 @@ _HEAD = """<!DOCTYPE html>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{origin}/docs/{address}">
 <meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Restify for Laravel for Rust">
+<meta property="og:title" content="{title} · Restify for Laravel for Rust">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{origin}/docs/{address}">
+<meta property="og:image" content="{origin}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{structured}</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070605">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -165,7 +175,41 @@ def _pager(before: dict | None, after: dict | None) -> str:
 
 
 def _head(origin: str, title: str, description: str, address: str, markdown: str) -> str:
-    return _HEAD.format(origin=origin, title=escape(title), description=escape(description, quote=True), address=address, markdown=markdown)
+    return _HEAD.format(
+        origin=origin,
+        title=escape(title),
+        description=escape(description, quote=True),
+        address=address,
+        markdown=markdown,
+        structured=_structured(origin, title, description, address),
+    )
+
+
+def _structured(origin: str, title: str, description: str, address: str) -> str:
+    """What a search engine or an AI assistant reads about a guide: what it is, and where it sits in the site."""
+    trail = [("Restify for Laravel for Rust", f"{origin}/"), ("The guides", f"{origin}/docs/")]
+    if address:
+        trail.append((title, f"{origin}/docs/{address}"))
+    graph = [
+        {
+            "@type": "TechArticle",
+            "headline": title,
+            "description": description,
+            "url": f"{origin}/docs/{address}",
+            "inLanguage": "en",
+            "image": f"{origin}/og.png",
+            "isPartOf": {"@id": f"{origin}/#crate"},
+            "publisher": {"@id": f"{origin}/#binarcode"},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": place, "name": name, "item": url}
+                for place, (name, url) in enumerate(trail, start=1)
+            ],
+        },
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
 
 
 def _split(markdown: str) -> tuple[str, str]:
