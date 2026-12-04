@@ -460,7 +460,11 @@ where
         }
         let model = <N::Model as Model>::META.name;
         if !attached.is_empty() {
-            let (is, it) = if attached.len() == 1 { ("is", "it") } else { ("are", "them") };
+            let (is, it) = if attached.len() == 1 {
+                ("is", "it")
+            } else {
+                ("are", "them")
+            };
             return Err(error::invalid(
                 name,
                 format!(
@@ -473,7 +477,10 @@ where
         if !twice.is_empty() {
             return Err(error::invalid(
                 name,
-                format!("{model} {} is sent more than once. Send each id once.", twice.join(", ")),
+                format!(
+                    "{model} {} is sent more than once. Send each id once.",
+                    twice.join(", ")
+                ),
             ));
         }
 

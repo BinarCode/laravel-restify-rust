@@ -179,7 +179,9 @@ fn the_guides_show_these_examples() {
 
     // filtering.md, "Advanced filters", shows the example app's `votes_compared`.
     let article = include_str!("../src/models/article.rs");
-    let start = article.find("/// The votes compared").expect("the function's doc comment");
+    let start = article
+        .find("/// The votes compared")
+        .expect("the function's doc comment");
     let length = article[start..].find("\n}\n").expect("the function's end") + 2;
     assert_eq!(
         guide_block(include_str!("../../restify/docs/filtering.md"), "fn votes_compared"),
