@@ -408,7 +408,7 @@ pub(crate) fn unsupported(manifest: &Manifest) -> Vec<Unsupported> {
 
 /// The differences every migrated application has today, as `docs/migrating-from-php.md` lists them. They are
 /// listed so nobody mistakes them for mistakes of the migration.
-pub(crate) const KNOWN_DIFFERENCES: [&str; 11] = [
+pub(crate) const KNOWN_DIFFERENCES: [&str; 10] = [
     "A 404's message names the PHP model class (`No query results for model [App\\Models\\Post] 1`). Rust names \
      its own model.",
     "A refused attach or sync answers `403` with a message that names the PHP model classes in PHP, and the Rust \
@@ -425,7 +425,6 @@ pub(crate) const KNOWN_DIFFERENCES: [&str; 11] = [
      `0.0.1`.",
     "Rust fixes some PHP bugs instead of copying them, such as the `500` that logout and an unknown repository \
      answer in PHP. `docs/migrating-from-php.md`, \"Where Restify for Rust doesn't copy PHP\", lists them.",
-    "PHP's routes are throttled (6 a minute for login and register); Rust's aren't yet.",
     "A `?related=` or `include` deeper than 3 relationships, such as `?include=tasks.comments.task.project`, or \
      naming more than 20, answers `422` in Rust. PHP has no limit, and answers `200`. List the step with `/status` \
      and with `/body`. Raising `RESTIFY_RELATED_MAX_DEPTH` or `RESTIFY_RELATED_MAX_PATHS`, or setting one to `0`, \
