@@ -4,7 +4,7 @@ JSON:API endpoints and MCP tools from your [Laravel for Rust](https://laravel.co
 
 Describe a model's API once, in a repository. Restify serves it to people over HTTP and to AI agents over the Model Context Protocol, with the same authorization and validation for both. It answers with the same JSON as [Restify for Laravel in PHP](https://github.com/BinarCode/laravel-restify), so a PHP application can move to Rust without its clients noticing.
 
-> **Status: version 0.1, on `laravel-rust` 0.1.** See [Status](#status).
+> **Status: version 0.2, on `laravel-rust` 0.2.** See [Status](#status).
 
 ## Example
 
@@ -114,7 +114,7 @@ That application serves:
 
 ## Install
 
-You need a Laravel for Rust application on `laravel-rust` 0.1 and Rust 1.99 or later. Add the crate from [crates.io](https://crates.io/crates/laravel-restify):
+You need a Laravel for Rust application on `laravel-rust` 0.2 and Rust 1.99 or later ([Restify 0.1 is for `laravel-rust` 0.1](restify/docs/installation.md#framework-versions)). Add the crate from [crates.io](https://crates.io/crates/laravel-restify):
 
 ```shell
 cargo add laravel-restify
@@ -132,7 +132,7 @@ The package is named `laravel-restify`, and your code imports it as `restify`. T
 
 ## Status
 
-Version 0.1, on `laravel-rust` 0.1. The crate is on [crates.io](https://crates.io/crates/laravel-restify), and the Composer package for moving from PHP is on [Packagist](https://packagist.org/packages/binarcode/laravel-restify-rust-migrate). Until 1.0, a minor version can change the API. [`CHANGELOG.md`](CHANGELOG.md) lists what each version holds.
+Version 0.2, on `laravel-rust` 0.2. The crate is on [crates.io](https://crates.io/crates/laravel-restify), and the Composer package for moving from PHP is on [Packagist](https://packagist.org/packages/binarcode/laravel-restify-rust-migrate). Until 1.0, a minor version can change the API. [`CHANGELOG.md`](CHANGELOG.md) lists what each version holds.
 
 ## Running the tests
 

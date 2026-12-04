@@ -190,7 +190,7 @@ Forgot password, reset password and verify each allow 6 requests a minute from o
 The emails are the framework's: `ResetPasswordEmail` for a reset link and `VerificationEmail` for a verification link (its `mail.md` and `passwords.md` guides). They are queued and sent with the framework's mailer, so set its `MAIL_*` settings. The framework renders them with MiniJinja: turn on its `minijinja` feature in `Cargo.toml`, as the example app does:
 
 ```toml
-laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "minijinja"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite", "database-postgres", "minijinja"] }
 ```
 
 Without it the email can't be rendered. Forgot password still answers `200`, as PHP does when its mailer fails, and the error goes to the log.

@@ -162,9 +162,9 @@ Paths are relative to the repository root.
 | 41 recordings, 697 requests, replayed on SQLite, PostgreSQL, MySQL and MariaDB; the documented differences | `oracle/cassettes/`, `oracle/divergences.json`, the `replay_except` lists in `example/tests/oracle_*.rs` |
 | Every benchmark figure, and what was not measured | `bench/README.md` |
 | The line counts of the benchmark's two sides | `bench/src/main.rs` |
-| Version 0.1 on `laravel-rust` 0.1; on crates.io and Packagist; the repository on GitHub | `Cargo.toml`, `composer.json`, `AGENTS.md` ("Status and open decisions") |
+| Version 0.2 on `laravel-rust` 0.2 (0.1 on 0.1); on crates.io and Packagist; the repository on GitHub | `Cargo.toml`, `composer.json`, `AGENTS.md` ("Status and open decisions") |
 | Rust 1.99 or later; `cargo add laravel-restify` | `restify/docs/installation.md` |
-| `laravel new my-api --rust` creates the application | `restify/docs/migrating-from-php.md` ("Create the Rust application") |
+| `laravel new my-api --rust` creates the application | `restify/docs/installation.md` ("Creating the application"), `restify/docs/migrating-from-php.md` ("Create the Rust application") |
 | What `restify:install` writes | `restify/docs/installation.md` ("Installing the agent skill"), `restify/src/console.rs` |
 | The comments repository, its endpoints and its two MCP tools | `example/src/models/comment.rs`, `restify/docs/reference.md`, `restify/docs/mcp.md` |
 | Made by BinarCode, who also make Restify for Laravel in PHP | The PHP package's `composer.json` |

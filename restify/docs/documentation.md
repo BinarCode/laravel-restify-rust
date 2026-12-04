@@ -31,4 +31,4 @@ Run `laravel restify:install` once in an application. It writes a skill to `.age
 
 ## Status
 
-Restify for Laravel for Rust is at version 0.1, on `laravel-rust` 0.1.
+Restify for Laravel for Rust is at version 0.2, on `laravel-rust` 0.2.

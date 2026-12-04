@@ -155,7 +155,7 @@ Turn the module on in `Cargo.toml`:
 
 ```toml
 [dev-dependencies]
-laravel-restify = { version = "0.1", features = ["testing"] }
+laravel-restify = { version = "0.2", features = ["testing"] }
 ```
 
 Then, in a test, load the rows the recording started from, read the cassette, and replay it:
@@ -195,7 +195,7 @@ A failing test prints one line per difference, such as `/body/data/0/attributes/
 
 ## Testing on SQLite
 
-With `refresh_database()`, each test borrows a copy of the database, a numbered file such as `storage/testing_1.sqlite`, and gives it back when it ends. In `laravel-rust` 0.1.6, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:
+With `refresh_database()`, each test borrows a copy of the database, a numbered file such as `storage/testing_1.sqlite`, and gives it back when it ends. In `laravel-rust` 0.1.6 and 0.2.0, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:
 
 ```text
 the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)

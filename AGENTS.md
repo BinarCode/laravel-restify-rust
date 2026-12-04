@@ -87,4 +87,4 @@ The guides follow the framework's own: a short table of contents, an introductio
 
 ## Status and open decisions
 
-See `RESEARCH.md`. In short: version 0.1, on `laravel-rust` 0.1. The crates `laravel-restify` and `laravel-restify-macros` are on crates.io, the Composer package `binarcode/laravel-restify-rust-migrate` is on Packagist, and the source is at <https://github.com/BinarCode/laravel-restify-rust>. Laravel's own MCP server (framework pull request #321, also built on `rmcp`) will replace the server half of `src/mcp.rs` when it ships.
+See `RESEARCH.md`. In short: version 0.2, on `laravel-rust` 0.2. The crates `laravel-restify` and `laravel-restify-macros` are on crates.io, the Composer package `binarcode/laravel-restify-rust-migrate` is on Packagist, and the source is at <https://github.com/BinarCode/laravel-restify-rust>. Laravel's own MCP server (framework pull request #321, also built on `rmcp`) will replace the server half of `src/mcp.rs` when it ships.

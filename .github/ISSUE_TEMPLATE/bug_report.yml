@@ -18,7 +18,7 @@ body:
     attributes:
       label: laravel-rust version
       description: The `laravel-rust` version in your Cargo.lock.
-      placeholder: "0.1.6"
+      placeholder: "0.2.0"
     validations:
       required: true
   - type: dropdown

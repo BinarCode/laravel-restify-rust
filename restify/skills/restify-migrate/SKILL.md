@@ -67,16 +67,16 @@ cargo run -- key:generate
 
 ```toml
 [dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum", "import"] }
+laravel-restify = { version = "0.2", features = ["sanctum", "import"] }
 
 [dev-dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum", "import", "testing"] }
+laravel-restify = { version = "0.2", features = ["sanctum", "import", "testing"] }
 ```
 
 - The generated code also needs `serde` (with `derive`) and `serde_json`. The starter already has both. Add them only if they are missing.
 - Leave out `sanctum` if the PHP routes don't use `auth:sanctum`. `mcp` and `openapi` are on by default.
 - Use the database the PHP application uses: replace `database-postgres` in the `laravel-rust` line with `database-sqlite` or `database-mysql`, and set `DB_CONNECTION` and `DATABASE_URL` in `.env` (the framework's `installation.md`, "Databases and migrations"). While you migrate, point it at the copy you record on in step 4, never at PHP's real database. For SQLite, give the copy's full path: `DATABASE_URL=sqlite:///full/path/to/php-app/database/record.sqlite?mode=rw`. Switch to PHP's real database only at the cut-over (step 10).
-- Restify pins one exact framework version in its `Cargo.toml`, so adding it can move the starter's `laravel-rust` up or down. That is expected. `cargo tree -i laravel-rust` shows the version in use.
+- Restify 0.2 requires `laravel-rust` 0.2 (exactly 0.2.0), and the starter's `0.x` branch is on 0.2. The application's `laravel-rust` line and Restify must be on the same minor version: Cargo never moves the application from one to the other, and a mix fails to build. `cargo tree -i laravel-rust` shows the version in use. The table is in `installation.md`, "Framework versions".
 
 Register Restify in `src/app.rs`, right after `Application::configure()`. This gives the application Restify's commands. The import replaces this line with the generated providers in step 5.
 

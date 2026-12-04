@@ -155,7 +155,7 @@ Turn the module on in `Cargo.toml`:
 
 ```toml
 [dev-dependencies]
-laravel-restify = { version = "0.1", features = ["testing"] }
+laravel-restify = { version = "0.2", features = ["testing"] }
 ```
 
 Then, in a test, load the rows the recording started from, read the cassette, and replay it:
@@ -195,7 +195,7 @@ A failing test prints one line per difference, such as `/body/data/0/attributes/
 
 ## Testing on SQLite
 
-With `refresh_database()`, each test borrows a copy of the database, a numbered file such as `storage/testing_1.sqlite`, and gives it back when it ends. In `laravel-rust` 0.1.6, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:
+With `refresh_database()`, each test borrows a copy of the database, a numbered file such as `storage/testing_1.sqlite`, and gives it back when it ends. In `laravel-rust` 0.1.6 and 0.2.0, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:
 
 ```text
 the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)
@@ -241,12 +241,12 @@ pub fn configure_with(restify: restify::Restify) -> ApplicationBuilder {
 /// has really closed its connection.
 ///
 /// Each test borrows a database file, a "slot", and writes in a transaction that never commits.
-/// When a test ends, the framework (`laravel-rust` 0.1.6) gives the slot back before that
+/// When a test ends, the framework (`laravel-rust` 0.1.6 and 0.2.0) gives the slot back before that
 /// connection has closed: SQLx closes it on a thread of its own a moment later. If the next test
 /// takes the slot in that moment, its boot reads the slot and then deletes a row from it. SQLite
 /// can't make a connection that has already read wait for another connection's write lock, so the
-/// delete fails at once with "database is locked", whatever the busy timeout. It happened on CI,
-/// on a busy machine.
+/// delete fails at once with "database is locked", whatever the busy timeout. It happened on CI, on
+/// a busy machine.
 ///
 /// `BEGIN IMMEDIATE` asks for the write lock before the connection reads anything, and SQLite
 /// waits for that one through the busy timeout (5 seconds by default), until the old connection

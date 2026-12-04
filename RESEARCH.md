@@ -358,3 +358,13 @@ Found in the framework's history: the check came in with pull request #443, "Opt
 
 **What stayed the same.** Nothing that Restify works around became public: the hidden functions in `restify/src/model.rs`, `PendingError` (still in the core's hidden `errors` module, so the `laravel-rust-core` dependency stays), `hash::check_login` (in the core, but not re-exported by `laravel-rust`), and a way to log a user in for one request with a token guard (`Auth::login` still needs a session guard). 0.1.5 dropped the `Send + Sync` bound on `JoinItem::Item`, and 0.1.6 put it back. `InputValue::Number` now holds an `InputNumber`, which has the `as_i64` that Restify calls.
 
+
+## On `laravel-rust` 0.2.0 (4 December 2026)
+
+Restify 0.2.0 moved from 0.1.6 to 0.2.0, the framework's first new minor version, released that day. The starter application (`laravel/rust`, branch `0.x`, tag `v0.2.0`) requires it, so a new application can't use Restify 0.1: Cargo treats 0.1 and 0.2 as incompatible, and builds two copies of the framework. Read from the framework's `docs/upgrade.md`, the comparison `v0.1.6...v0.2.0` (16 commits, 43 files) and the sources of 0.2.0.
+
+**One breaking change, and it is mechanical.** `laravel::db::migrations!` is now declared at module level, `laravel::db::migrations!(fn migrations = "database/migrations");`, and called as `.with_migrations(migrations())`. The example app, the benchmark and the imported app follow it. Restify's own code doesn't call the macro, and `restify:import` doesn't write it.
+
+**Behaviour changes, none of which a recording shows.** Sticky database connections are on by default (`DB_STICKY=false` turns them off). A zero `Decimal` keeps its scale, so a `DECIMAL(10,2)` zero shows `"0.00"`, as PHP's string does, instead of `"0"`. A JSON body's keys, counted with their parents, may add up to ten times the route's `LimitBody`, or the answer is `413`. The validation error lists stop at 256 KB. The 41 recordings replay as before.
+
+**What stayed the same.** `Request::transform_input` still skips a request with no input (`laravel-rust-http` 0.2.0, `src/http/request.rs:434`), so `Input::edit` keeps its workaround. Nothing Restify works around became public: the hidden functions in `restify/src/model.rs`, `PendingError`, `hash::check_login`, and a way to log a user in for one request with a token guard (`Auth::login` still needs a session guard, `src/auth/guard.rs:486`). The test database slot is still given back before its connection closes, so the example app's `src/testing.rs` keeps `BEGIN IMMEDIATE`. `ManyToMany::attach` still inserts without checking for existing rows.

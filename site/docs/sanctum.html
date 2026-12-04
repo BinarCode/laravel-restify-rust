@@ -119,7 +119,7 @@
 <p>The guard is behind the <code class="whole">sanctum</code> Cargo feature:</p>
 <pre><code tabindex="0" class="language-toml"># Cargo.toml
 [dependencies]
-laravel-restify = { version = "0.1", features = ["sanctum"] }</code></pre>
+laravel-restify = { version = "0.2", features = ["sanctum"] }</code></pre>
 <p>The guard reads tokens from Sanctum's <code class="whole">personal_access_tokens</code> table. A database that came from PHP has it: see <a href="#what-a-migrated-database-needs">What a migrated database needs</a>. A new application creates it with the migration in <a href="authentication.html#the-tokens-table">Authentication</a>.</p>
 <h2 id="protecting-routes">Protecting routes <a class="anchor" href="#protecting-routes" aria-label="Link to Protecting routes">#</a></h2>
 <p>Add the guard once as a provider. That registers it in the container and reads its <a href="#settings">settings</a>. Then give its middleware to Restify, as you would any request guard:</p>
