@@ -247,7 +247,23 @@ Scope::sorting(<span class="t-s">"users.attributes.name"</span>, |posts, descend
         ),
     ]
 }</code></pre>
-<p>The closure gets the query, the item's <code class="whole">value</code>, and the rest of the item without <code class="whole">key</code> and <code class="whole">value</code>, such as <code class="whole">operator</code>. The constructor names the filter's <code class="whole">type</code> in the listing: <code class="whole">Filter::value</code> (<code class="whole">value</code>), <code class="whole">boolean</code>, <code class="whole">select</code>, <code class="whole">multiselect</code> and <code class="whole">timestamp</code>.</p>
+<p>A filter's function may be a closure or a named function. Either gets the query, the item's <code class="whole">value</code>, and the rest of the item without <code class="whole">key</code> and <code class="whole">value</code>, such as <code class="whole">operator</code>, and returns the query. <code class="whole">votes_compared</code> above is the example app's:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-c">/// The votes compared with the payload's `operator`, `&gt;=` unless it is `&lt;=` or `=`.</span>
+<span class="t-k">fn</span> votes_compared(posts: Builder&lt;Post&gt;, value: &amp;Value, rest: &amp;Map&lt;String, Value&gt;) -&gt; Builder&lt;Post&gt; {
+    <span class="t-k">let</span> votes = value
+        .as_i64()
+        .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
+        .unwrap_or_default();
+
+    <span class="t-k">match</span> rest.get(<span class="t-s">"operator"</span>).and_then(Value::as_str) {
+        Some(<span class="t-s">"&lt;="</span>) =&gt; posts.filter(Post::votes.le(votes)),
+        Some(<span class="t-s">"="</span>) =&gt; posts.filter(Post::votes.eq(votes)),
+        _ =&gt; posts.filter(Post::votes.ge(votes)),
+    }
+}</code></pre>
+<p><code class="whole">Value</code> and <code class="whole">Map</code> are <code class="whole">serde_json</code>'s, and <code class="whole">Builder</code> is <code class="whole">laravel::db::Builder</code>.</p>
+<p>Several items may have the same key. Each applies, in the order sent, so <code>[{"key": "votes", "value": 10, "operator": "&gt;="}, {"key": "votes", "value": 20, "operator": "&lt;="}]</code> is a range. An item whose key no filter has is ignored.</p>
+<p>The constructor names the filter's <code class="whole">type</code> in the listing: <code class="whole">Filter::value</code> (<code class="whole">value</code>), <code class="whole">boolean</code>, <code class="whole">select</code>, <code class="whole">multiselect</code> and <code class="whole">timestamp</code>.</p>
 <p><code class="whole">value</code> is the item's <code class="whole">value</code> exactly as the client sent it, or <code class="whole">null</code> when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Filter</th><th scope="col">Item</th><th scope="col"><code class="whole">value</code></th></tr></thead>

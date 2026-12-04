@@ -254,7 +254,21 @@ laravel-restify = { version = "0.2", features = ["testing"] }</code></pre>
 <h2 id="testing-on-sqlite">Testing on SQLite <a class="anchor" href="#testing-on-sqlite" aria-label="Link to Testing on SQLite">#</a></h2>
 <p>With <code class="whole">refresh_database()</code>, each test borrows a copy of the database, a numbered file such as <code class="whole">storage/testing_1.sqlite</code>, and gives it back when it ends. In <code class="whole">laravel-rust</code> 0.1.6 and 0.2.0, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:</p>
 <pre><code tabindex="0" class="language-text">the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)</code></pre>
-<p>Raising <code class="whole">busy_timeout</code> doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with <code class="whole">BEGIN IMMEDIATE</code>. SQLite does wait for that request, until the previous test's connection has closed. Add it in <code class="whole">src/testing.rs</code> with <code class="whole">with_config</code>, only when the tests use SQLite, as the example app does:</p>
+<p>Raising <code class="whole">busy_timeout</code> doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with <code class="whole">BEGIN IMMEDIATE</code>. SQLite does wait for that request, until the previous test's connection has closed.</p>
+<p>In a new application, the tests use the database that <code class="whole">.env</code> names, PostgreSQL by default, or the one in <code class="whole">.env.testing</code> when that file exists: <code class="whole">for_testing</code> then reads it instead of <code class="whole">.env</code>. So without either change below, the tests run on the application's own database. To run them on a SQLite file of their own, with the fix, add three lines to the starter's <code class="whole">src/testing.rs</code>, and the function <code class="whole">wait_for_the_previous_test</code> from the example app's file below:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">pub</span> <span class="t-k">fn</span> configure() -&gt; ApplicationBuilder {
+    crate::configure()
+        .for_testing(<span class="t-a">env!</span>(<span class="t-s">"CARGO_MANIFEST_DIR"</span>))
+        .with_envs([
+            (<span class="t-s">"APP_ENV"</span>, <span class="t-s">"testing"</span>),
+            <span class="t-c">// .. the starter's other settings</span>
+        ])
+        .with_env(<span class="t-s">"DB_CONNECTION"</span>, <span class="t-s">"sqlite"</span>)
+        .with_env(<span class="t-s">"DATABASE_URL"</span>, <span class="t-s">"sqlite://storage/testing.sqlite?mode=rwc"</span>)
+        .with_config(|config, _| wait_for_the_previous_test(config))
+        .refresh_database()
+}</code></pre>
+<p>The application needs the <code class="whole">database-sqlite</code> feature in its <code class="whole">laravel-rust</code> line for that. The example app's whole <code class="whole">src/testing.rs</code> does the same, but lets <code class="whole">TEST_DATABASE_URL</code> pick another database, such as PostgreSQL on CI, and adds the statement only on SQLite, where it belongs:</p>
 <pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::Application;
 <span class="t-k">use</span> laravel::foundation::ApplicationBuilder;
 

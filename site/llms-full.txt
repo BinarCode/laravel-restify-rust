@@ -1070,7 +1070,29 @@ fn scopes() -> Vec<Scope<Post>> {
 }
 ```
 
-The closure gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`. The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
+A filter's function may be a closure or a named function. Either gets the query, the item's `value`, and the rest of the item without `key` and `value`, such as `operator`, and returns the query. `votes_compared` above is the example app's:
+
+```rust
+/// The votes compared with the payload's `operator`, `>=` unless it is `<=` or `=`.
+fn votes_compared(posts: Builder<Post>, value: &Value, rest: &Map<String, Value>) -> Builder<Post> {
+    let votes = value
+        .as_i64()
+        .or_else(|| value.as_str().and_then(|text| text.parse().ok()))
+        .unwrap_or_default();
+
+    match rest.get("operator").and_then(Value::as_str) {
+        Some("<=") => posts.filter(Post::votes.le(votes)),
+        Some("=") => posts.filter(Post::votes.eq(votes)),
+        _ => posts.filter(Post::votes.ge(votes)),
+    }
+}
+```
+
+`Value` and `Map` are `serde_json`'s, and `Builder` is `laravel::db::Builder`.
+
+Several items may have the same key. Each applies, in the order sent, so `[{"key": "votes", "value": 10, "operator": ">="}, {"key": "votes", "value": 20, "operator": "<="}]` is a range. An item whose key no filter has is ignored.
+
+The constructor names the filter's `type` in the listing: `Filter::value` (`value`), `boolean`, `select`, `multiselect` and `timestamp`.
 
 `value` is the item's `value` exactly as the client sent it, or `null` when the item has none. Restify doesn't change its shape, and neither does PHP. These are the values that Restify for PHP's recordings send:
 
@@ -3124,9 +3146,18 @@ A login or register answer is the user as its repository shows it, with no `data
   "id": "2",
   "type": "users",
   "attributes": { "name": "Bob Writer", "is_admin": false, "email_verified_at": null, "created_at": "2026-01-01T10:00:00.000000Z" },
-  "meta": { "token": "6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19", "expires_in": null }
+  "meta": {
+    "authorizedToShow": false,
+    "authorizedToStore": false,
+    "authorizedToUpdate": false,
+    "authorizedToDelete": false,
+    "token": "6|A7Ri79DuX5wxx8sqXmLkIMcwYwZBUCRObjOO2ptF9c670a19",
+    "expires_in": null
+  }
 }
 ```
+
+The `authorizedTo*` flags of a login or register answer are always `false`, even for an admin, because Restify builds the answer as a guest sees it (see [Fields and gates on guest routes](#fields-and-gates-on-guest-routes)). Don't read permissions from them. Read them from the profile, `GET /api/restify/profile` with the new token, whose `meta` has the user's real flags, or from the user's own attributes, such as a role. Restify for PHP logs the user in first, so its flags are the user's.
 
 The rules are PHP's:
 
@@ -3303,7 +3334,7 @@ pub async fn is_admin(request: &Request) -> laravel::Result<bool> {
 }
 ```
 
-PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework has no public way to log a user into a request without a guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own `email`, is missing from it.
+PHP logs the user in before it builds the login answer, so the answer shows the fields that user may see. The framework (`laravel-rust` 0.2) has no public way to log a user into a request without a session guard, so here the login answer shows what a guest may see. A field that only the user may see, such as an admin's own `email`, is missing from it, and the `meta.authorizedTo*` flags are `false`.
 
 <a name="settings"></a>
 ## Settings
@@ -3712,7 +3743,7 @@ A successful call returns JSON twice: as `structuredContent`, and as the text of
 
 | Operation | Returns |
 | --- | --- |
-| List | The same document as the endpoint, with `data`, `meta` and `links` |
+| List | The same document as the endpoint, with `data`, `meta` and `links`. The page URLs in `links` and `meta.path` are the MCP server's, such as `https://example.com/mcp/restify?page=2`, as in PHP: they lead nowhere, so page with the `page` argument |
 | Show | The resource itself: `id`, `type`, `attributes`, `relationships` and `meta`, without the `data` key |
 | Create, update | `{ "data": { ... } }`, with only the attributes the input may write, and the relationships `include` names |
 | Delete | `{ "id": "1", "deleted": true }`, with the `id` as the agent sent it |
@@ -3830,7 +3861,7 @@ An agent knows only what the tools tell it. Three habits make a repository easy 
 The server is built on [`rmcp`](https://crates.io/crates/rmcp), the official Rust SDK for MCP. It speaks Streamable HTTP and follows what that SDK implements.
 
 - Its name in `initialize` is `Laravel Restify`, with PHP's instructions. Its version is the crate's.
-- It answers `server/discover`, `initialize`, `ping`, `tools/list` and `tools/call`. It has no prompts or resources.
+- It answers `server/discover`, `initialize`, `ping`, `tools/list` and `tools/call`. Its `initialize` announces tools, resources and prompts, each with `listChanged: false`, as PHP's server does, but it has no resources or prompts: `resources/list` and `prompts/list` answer empty lists. PHP's server has no prompts either, and lists one resource, `file://instructions/application-info.md`, a text about the application and its versions, which this server doesn't serve.
 - It speaks every protocol version from `2024-11-05` to the current `2026-07-28`. A `2026-07-28` client names the version in each request. An older client agrees on it with `initialize`, which answers with the client's version when the server knows it, and `2025-11-25` otherwise.
 - Each request is independent: there are no sessions, and each answer is one JSON object. The server sends no requests of its own.
 - A client must accept both `application/json` and `text/event-stream` (`406` otherwise) and send `Content-Type: application/json` (`415` otherwise).
@@ -4370,7 +4401,26 @@ With `refresh_database()`, each test borrows a copy of the database, a numbered 
 the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)
 ```
 
-Raising `busy_timeout` doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with `BEGIN IMMEDIATE`. SQLite does wait for that request, until the previous test's connection has closed. Add it in `src/testing.rs` with `with_config`, only when the tests use SQLite, as the example app does:
+Raising `busy_timeout` doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with `BEGIN IMMEDIATE`. SQLite does wait for that request, until the previous test's connection has closed.
+
+In a new application, the tests use the database that `.env` names, PostgreSQL by default, or the one in `.env.testing` when that file exists: `for_testing` then reads it instead of `.env`. So without either change below, the tests run on the application's own database. To run them on a SQLite file of their own, with the fix, add three lines to the starter's `src/testing.rs`, and the function `wait_for_the_previous_test` from the example app's file below:
+
+```rust
+pub fn configure() -> ApplicationBuilder {
+    crate::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([
+            ("APP_ENV", "testing"),
+            // .. the starter's other settings
+        ])
+        .with_env("DB_CONNECTION", "sqlite")
+        .with_env("DATABASE_URL", "sqlite://storage/testing.sqlite?mode=rwc")
+        .with_config(|config, _| wait_for_the_previous_test(config))
+        .refresh_database()
+}
+```
+
+The application needs the `database-sqlite` feature in its `laravel-rust` line for that. The example app's whole `src/testing.rs` does the same, but lets `TEST_DATABASE_URL` pick another database, such as PostgreSQL on CI, and adds the statement only on SQLite, where it belongs:
 
 ```rust
 use laravel::Application;
@@ -5420,6 +5470,7 @@ Restify for Rust answers these cases differently from PHP on purpose. Most are P
 | A field with `required` and `string`, sent as `""` | `422` with two messages, "The title field is required." and "The title field must be a string.": Laravel's `ConvertEmptyStringsToNull` middleware turns `""` into `null` before the rules run, and `null` isn't a string | `422` with "The title field is required." only |
 | An attach to a relationship declared with `withTimestamps()` | `201` with each pivot row's `created_at` and `updated_at` as a raw PHP `DateTime` object, such as `{"date": "2026-12-03 22:17:24.001726", "timezone_type": 3, "timezone": "UTC"}`: Restify for PHP fills them with `new DateTime`, which nothing turns into a date string | `201` with the pivot rows, without `created_at` and `updated_at` |
 | An attach of a model that is already attached, such as `POST /api/restify/teams/1/attach/users` with `{"users": [3]}` when user 3 is a member | `500` with the database's error when the join table has a unique index on its two keys; `201` and a second join row when it hasn't: Eloquent's `attach()` inserts without checking | `422` that names the ids under the relationship's name, such as "User 3 is already attached to this Team. Leave it out, or detach it first.", and nothing is written. The same for one id sent twice in one attach |
+| MCP `resources/list` | One resource, `file://instructions/application-info.md`, a text about the application and its versions | An empty list. `initialize` announces resources in both |
 | A match on a column that `$match` lists with the type `date`, such as `?due_date=2026-10-12` for `'due_date' => 'date'` | `200` with every row: PHP's `MatchFilter` knows the type `datetime`, not `date`, so it adds no condition | `200` with the rows of that day |
 | `?related=` or `include` deeper than 3 relationships, such as `?include=tasks.comments.task.project`, or naming more than 20 | `200` with the related rows: PHP has no limit | `422` that names the limit ([How deep, and how many](relationships.md#how-deep-and-how-many)). This is a safety limit, not a PHP bug. List the step with `/status` and with `/body`. Raising `RESTIFY_RELATED_MAX_DEPTH` or `RESTIFY_RELATED_MAX_PATHS`, or setting one to `0`, matches PHP but lets one request load the same rows again at every level |
 
