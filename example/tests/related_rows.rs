@@ -180,8 +180,11 @@ async fn attaching_an_attached_model_again_is_refused(app: Application) -> larav
                 "users": [format!("User {} is already attached to this Team. Leave it out, or detach it first.", taylor.id)],
             },
         }));
-    app.assert_database_has("team_user", json!({ "team_id": team.id, "user_id": taylor.id, "role": "member" }))
-        .await;
+    app.assert_database_has(
+        "team_user",
+        json!({ "team_id": team.id, "user_id": taylor.id, "role": "member" }),
+    )
+    .await;
 
     // One id twice in one request is refused too, before anything is written.
     let other = create!(Team { name: "Docs" }).await?;
@@ -194,7 +197,8 @@ async fn attaching_an_attached_model_again_is_refused(app: Application) -> larav
             "errors.users.0",
             format!("User {} is sent more than once. Send each id once.", taylor.id),
         );
-    app.assert_database_missing("team_user", json!({ "team_id": other.id })).await;
+    app.assert_database_missing("team_user", json!({ "team_id": other.id }))
+        .await;
 
     Ok(())
 }

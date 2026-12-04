@@ -359,7 +359,9 @@ fn api_only_app() -> Application {
 }
 
 fn tools_from(app: &Application, origin: &str) -> TestRequest {
-    mcp(app).header("origin", origin).message(rpc(1, "tools/list", json!({})))
+    mcp(app)
+        .header("origin", origin)
+        .message(rpc(1, "tools/list", json!({})))
 }
 
 /// A browser page on another origin may call the server when the `cors` section names that origin

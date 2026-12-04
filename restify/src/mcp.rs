@@ -8,12 +8,12 @@
 use std::sync::Arc;
 
 use laravel::auth::Authenticatable;
-use laravel::config::cors::Allowed;
 use laravel::axum::body::Body;
 use laravel::axum::http::request::Parts;
+use laravel::config::cors::Allowed;
 use laravel::container::Registrar;
 use laravel::context::Context;
-use laravel::http::MiddlewareGroup;
+use laravel::http::{HeaderValue, MiddlewareGroup};
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use rmcp::model::{
@@ -396,13 +396,14 @@ fn allowed_origin(request: &Request) -> bool {
         Allowed::Any => &[],
     };
 
+    // A listed origin with a `*` is a wildcard, as the framework's CORS middleware reads it.
+    let names = |allowed: &HeaderValue| match allowed.to_str() {
+        Ok(allowed) if allowed.contains('*') => crate::model::origin_wildcard(allowed).matches(origin),
+        _ => allowed == origin,
+    };
+
     cors.paths.iter().any(|path| request.resembles(path))
-        && (listed.iter().any(|allowed| {
-            allowed == origin
-                || allowed
-                    .to_str()
-                    .is_ok_and(|allowed| allowed.contains('*') && crate::model::origin_wildcard(allowed).matches(origin))
-        }) || cors.origin_patterns.iter().any(|pattern| pattern.matches(origin)))
+        && (listed.iter().any(names) || cors.origin_patterns.iter().any(|pattern| pattern.matches(origin)))
 }
 
 /// Answers one MCP request, after the provider's middleware, in the request's own context.
