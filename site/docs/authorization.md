@@ -201,7 +201,11 @@ A refusal is an error with the status `403`. Restify answers it with the message
 | `Action::AllowRestify` | `Unauthorized to view repository posts. Check "allowRestify" policy.` |
 | `Action::Store` | `Unauthorized to store.` |
 | `Action::StoreBulk` | `Unauthorized to store bulk.` |
+| `Action::Attach` | `You cannot attach model:User, to the model:Team, check your permissions.`, with the related model's name and the repository's model's name |
+| `Action::Sync` | `You cannot sync key to the model:Team, check your permissions.` |
 | Any other | `This action is unauthorized.` |
+
+Where PHP's attach and sync messages name the model classes, such as `App\Models\Team`, Restify names the model, such as `Team`.
 
 An endpoint answers with the status and the message:
 

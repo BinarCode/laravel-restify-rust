@@ -248,9 +248,12 @@ providers.add(
 <tr><td><code class="whole">Action::AllowRestify</code></td><td><code>Unauthorized to view repository posts. Check "allowRestify" policy.</code></td></tr>
 <tr><td><code class="whole">Action::Store</code></td><td><code class="whole">Unauthorized to store.</code></td></tr>
 <tr><td><code class="whole">Action::StoreBulk</code></td><td><code>Unauthorized to store bulk.</code></td></tr>
+<tr><td><code class="whole">Action::Attach</code></td><td><code>You cannot attach model:User, to the model:Team, check your permissions.</code>, with the related model's name and the repository's model's name</td></tr>
+<tr><td><code class="whole">Action::Sync</code></td><td><code>You cannot sync key to the model:Team, check your permissions.</code></td></tr>
 <tr><td>Any other</td><td><code>This action is unauthorized.</code></td></tr>
 </tbody>
 </table></div>
+<p>Where PHP's attach and sync messages name the model classes, such as <code class="whole">App\Models\Team</code>, Restify names the model, such as <code class="whole">Team</code>.</p>
 <p>An endpoint answers with the status and the message:</p>
 <pre><code tabindex="0" class="language-json">{ <span class="t-p">"message"</span>: <span class="t-s">"This action is unauthorized."</span> }</code></pre>
 <p>An MCP tool answers with a result the agent can read, not a protocol error. Its text is the message:</p>

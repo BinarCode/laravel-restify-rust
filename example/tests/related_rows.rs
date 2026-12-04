@@ -157,6 +157,48 @@ async fn an_attach_finds_only_the_rows_the_related_repository_reaches(app: Appli
     Ok(())
 }
 
+/// The join table has a unique index on its two keys, as the framework's guide says to add. A second
+/// attach of the same user is a `422` that names it, not the database's error.
+#[laravel::test]
+async fn attaching_an_attached_model_again_is_refused(app: Application) -> laravel::Result<()> {
+    let taylor = common::user("Taylor").await?;
+    let team = create!(Team { name: "Core" }).await?;
+    let attach = format!("/api/restify/teams/{}/attach/users", team.id);
+
+    app.post(&attach)
+        .acting_as(&taylor)
+        .json(json!({ "users": [taylor.id], "role": "member" }))
+        .await
+        .assert_created();
+    app.post(&attach)
+        .acting_as(&taylor)
+        .json(json!({ "users": [taylor.id], "role": "owner" }))
+        .await
+        .assert_unprocessable()
+        .assert_json(json!({
+            "errors": {
+                "users": [format!("User {} is already attached to this Team. Leave it out, or detach it first.", taylor.id)],
+            },
+        }));
+    app.assert_database_has("team_user", json!({ "team_id": team.id, "user_id": taylor.id, "role": "member" }))
+        .await;
+
+    // One id twice in one request is refused too, before anything is written.
+    let other = create!(Team { name: "Docs" }).await?;
+    app.post(format!("/api/restify/teams/{}/attach/users", other.id))
+        .acting_as(&taylor)
+        .json(json!({ "users": [taylor.id, taylor.id], "role": "member" }))
+        .await
+        .assert_unprocessable()
+        .assert_json_path(
+            "errors.users.0",
+            format!("User {} is sent more than once. Send each id once.", taylor.id),
+        );
+    app.assert_database_missing("team_user", json!({ "team_id": other.id })).await;
+
+    Ok(())
+}
+
 #[laravel::test]
 async fn a_refused_change_is_refused_before_missing_ids_are_named(app: Application) -> laravel::Result<()> {
     let taylor = common::user("Taylor").await?;

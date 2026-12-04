@@ -296,8 +296,10 @@ What can go wrong:
 | --- | --- |
 | `404` | No team has the key in the URL, or no user has one of the keys sent. A detach also finds soft-deleted users. |
 | `400` | The repository has no `Related::many` with that name. Or the request may not use the related repository, because its `Action::AllowRestify` refuses. Or the relationship's `can_see` refuses. |
-| `422` | A key is neither a number nor a string, or a pivot breaks its rules. |
+| `422` | A key is neither a number nor a string, or a pivot breaks its rules. Or an attach names a user who is already a member, or names one user twice: the error is under the relationship's name, such as `{"users": ["User 3 is already attached to this Team. Leave it out, or detach it first."]}`, and nothing is written. |
 | `403` | The team's repository refuses the change. See the next section. |
+
+Restify for PHP inserts the join row of an attach without checking, so attaching a member again answers its database's error, a `500`, when the join table has a unique index, and adds a second row when it hasn't. Restify for Rust answers the `422` above instead, whether the table has the index or not. Keep the unique index anyway: two attaches at the same moment can both pass the check, and the index stops the second.
 
 Two details match Restify for PHP on purpose:
 
