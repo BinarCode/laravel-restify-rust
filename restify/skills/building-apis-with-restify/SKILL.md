@@ -153,4 +153,5 @@ Restify's commands, such as `restify:install` and `restify:list`, come with the 
 
 - Write an HTTP test for each behaviour you changed: `app.get("/api/restify/posts").acting_as(&user)`. See `testing.md`.
 - Test an MCP tool with a `tools/call` request to `/mcp/restify`, from an app in `direct` mode so each operation is its own tool, such as `posts-store-tool`. The tools run the same code as the endpoints, so one test of each rule is enough. See `testing.md`.
+- If the tests run on SQLite, make each test connection wait for the previous test's, as `testing.md` ("Testing on SQLite") shows. Without it, tests fail at random with "the SQLite database is locked".
 - Run `cargo test`, then `laravel restify:list` to confirm the columns and tools you expect, and `laravel restify:list --json` for the fields.

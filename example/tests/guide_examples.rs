@@ -176,4 +176,12 @@ fn the_guides_show_these_examples() {
             "The example with `{marker}` in {guide} differs from `mod {module}` in tests/guide_examples.rs, which runs it. Copy the module's body to the guide."
         );
     }
+
+    // testing.md, "Testing on SQLite", shows the example app's whole `src/testing.rs`, which every
+    // test here runs.
+    assert_eq!(
+        guide_block(testing, "fn wait_for_the_previous_test"),
+        include_str!("../src/testing.rs").trim_end(),
+        "The example in testing.md, \"Testing on SQLite\", differs from example/src/testing.rs. Copy the file to the guide."
+    );
 }
