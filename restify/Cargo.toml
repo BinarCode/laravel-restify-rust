@@ -46,7 +46,7 @@ sha1 = { version = "0.11", optional = true }
 sha2 = { version = "0.11", optional = true }
 subtle = { version = "2.6", optional = true }
 # Decodes the advanced filters of `?filters=`.
-base64 = "0.22"
+base64 = "0.23"
 laravel-rust = { version = "=0.1.6", default-features = false, features = ["database"] }
 # The framework's core, which `laravel-rust` is built on, for the error a middleware returned. See
 # `model::returned_error`. Always the same version as `laravel-rust`.
