@@ -223,7 +223,7 @@
 <div class="scroll" tabindex="0" role="region" aria-label="Table"><table>
 <thead><tr><th scope="col">Operation</th><th scope="col">Returns</th></tr></thead>
 <tbody>
-<tr><td>List</td><td>The same document as the endpoint, with <code class="whole">data</code>, <code class="whole">meta</code> and <code class="whole">links</code></td></tr>
+<tr><td>List</td><td>The same document as the endpoint, with <code class="whole">data</code>, <code class="whole">meta</code> and <code class="whole">links</code>. The page URLs in <code class="whole">links</code> and <code class="whole">meta.path</code> are the MCP server's, such as <code>https://example.com/mcp/restify?page=2</code>, as in PHP: they lead nowhere, so page with the <code class="whole">page</code> argument</td></tr>
 <tr><td>Show</td><td>The resource itself: <code class="whole">id</code>, <code class="whole">type</code>, <code class="whole">attributes</code>, <code class="whole">relationships</code> and <code class="whole">meta</code>, without the <code class="whole">data</code> key</td></tr>
 <tr><td>Create, update</td><td><code class="whole">{ "data": { ... } }</code>, with only the attributes the input may write, and the relationships <code class="whole">include</code> names</td></tr>
 <tr><td>Delete</td><td><code>{ "id": "1", "deleted": true }</code>, with the <code class="whole">id</code> as the agent sent it</td></tr>
@@ -325,7 +325,7 @@
 <ul>
 <li>Its name in <code class="whole">initialize</code> is <code class="whole">Laravel Restify</code>, with PHP's instructions. Its version is the crate's.
 </li>
-<li>It answers <code class="whole">server/discover</code>, <code class="whole">initialize</code>, <code class="whole">ping</code>, <code class="whole">tools/list</code> and <code class="whole">tools/call</code>. It has no prompts or resources.
+<li>It answers <code class="whole">server/discover</code>, <code class="whole">initialize</code>, <code class="whole">ping</code>, <code class="whole">tools/list</code> and <code class="whole">tools/call</code>. Its <code class="whole">initialize</code> announces tools, resources and prompts, each with <code class="whole">listChanged: false</code>, as PHP's server does, but it has no resources or prompts: <code class="whole">resources/list</code> and <code class="whole">prompts/list</code> answer empty lists. PHP's server has no prompts either, and lists one resource, <code>file://instructions/application-info.md</code>, a text about the application and its versions, which this server doesn't serve.
 </li>
 <li>It speaks every protocol version from <code class="whole">2024-11-05</code> to the current <code class="whole">2026-07-28</code>. A <code class="whole">2026-07-28</code> client names the version in each request. An older client agrees on it with <code class="whole">initialize</code>, which answers with the client's version when the server knows it, and <code class="whole">2025-11-25</code> otherwise.
 </li>

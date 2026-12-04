@@ -166,7 +166,7 @@ A successful call returns JSON twice: as `structuredContent`, and as the text of
 
 | Operation | Returns |
 | --- | --- |
-| List | The same document as the endpoint, with `data`, `meta` and `links` |
+| List | The same document as the endpoint, with `data`, `meta` and `links`. The page URLs in `links` and `meta.path` are the MCP server's, such as `https://example.com/mcp/restify?page=2`, as in PHP: they lead nowhere, so page with the `page` argument |
 | Show | The resource itself: `id`, `type`, `attributes`, `relationships` and `meta`, without the `data` key |
 | Create, update | `{ "data": { ... } }`, with only the attributes the input may write, and the relationships `include` names |
 | Delete | `{ "id": "1", "deleted": true }`, with the `id` as the agent sent it |
@@ -284,7 +284,7 @@ An agent knows only what the tools tell it. Three habits make a repository easy 
 The server is built on [`rmcp`](https://crates.io/crates/rmcp), the official Rust SDK for MCP. It speaks Streamable HTTP and follows what that SDK implements.
 
 - Its name in `initialize` is `Laravel Restify`, with PHP's instructions. Its version is the crate's.
-- It answers `server/discover`, `initialize`, `ping`, `tools/list` and `tools/call`. It has no prompts or resources.
+- It answers `server/discover`, `initialize`, `ping`, `tools/list` and `tools/call`. Its `initialize` announces tools, resources and prompts, each with `listChanged: false`, as PHP's server does, but it has no resources or prompts: `resources/list` and `prompts/list` answer empty lists. PHP's server has no prompts either, and lists one resource, `file://instructions/application-info.md`, a text about the application and its versions, which this server doesn't serve.
 - It speaks every protocol version from `2024-11-05` to the current `2026-07-28`. A `2026-07-28` client names the version in each request. An older client agrees on it with `initialize`, which answers with the client's version when the server knows it, and `2025-11-25` otherwise.
 - Each request is independent: there are no sessions, and each answer is one JSON object. The server sends no requests of its own.
 - A client must accept both `application/json` and `text/event-stream` (`406` otherwise) and send `Content-Type: application/json` (`415` otherwise).
