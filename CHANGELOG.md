@@ -6,6 +6,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+Restify 0.2 is built on `laravel-rust` 0.2 (exactly 0.2.0), the framework's first new minor version, which the starter application now requires. Restify 0.1 stays on `laravel-rust` 0.1.6. `installation.md`, "Framework versions", has the table.
+
+### Upgrading from 0.1
+
+An application moves Restify and the framework together. Cargo never moves an application from one minor version of the framework to another, and a mix of 0.1 and 0.2 fails to build.
+
+1. In `Cargo.toml`, change the `laravel-rust` line to `version = "0.2"`, and every `laravel-restify` line, in `[dependencies]` and `[dev-dependencies]`, to `version = "0.2"`. Keep their features.
+2. Declare the migrations at module level, the framework's one breaking change (its `docs/upgrade.md`). In `src/app.rs`, add `laravel::db::migrations!(fn migrations = "database/migrations");` above `configure`, and replace `.with_migrations(laravel::db::migrations!("database/migrations"))` with `.with_migrations(migrations())`. Do the same in any service provider that calls `app.migrations().add(laravel::db::migrations!(..))`. `restify:import` doesn't write this macro, so imported code needs no change.
+3. Read the framework's other changes in its `docs/upgrade.md`, and act on those that apply: database connections with read replicas are sticky by default (`DB_STICKY=false` to turn that off); a zero `Decimal` with a scale shows as `"0.00"`, not `"0"`, in JSON too, so check tests that compare one; a JSON body whose keys, counted with their parent keys, add up to more than ten times the route's `LimitBody` answers `413`; PostgreSQL applications on the database queue may add an index on `jobs (queue, id)`.
+4. Run `laravel restify:install` again, so the skills in `.agents/skills` and `.claude/skills` are 0.2's.
+5. Check the two changes of Restify's below that a client sees: an attach of a model that is already attached answers `422`, not `500`; and the MCP server now accepts a browser page on an origin that `src/config/cors.rs` lists for the server's path.
+6. Build and run the tests: `cargo test`.
+
+### Framework
+
+- `laravel-rust` 0.2.0 and `laravel-rust-core` 0.2.0, exactly. Nothing Restify works around changed: `Request::transform_input` still skips a request with no input, so updates of the body `{}` keep their workaround, and tests on SQLite still need `BEGIN IMMEDIATE` (`testing.md`, "Testing on SQLite").
+
+### API
+
+- Attaching a model that is already attached, such as `POST /api/restify/teams/1/attach/users` with `{"users": [3]}` when user 3 is a member, answers `422` under the relationship's name: "User 3 is already attached to this Team. Leave it out, or detach it first." An id sent twice in one attach answers `422` too. Nothing is written. It answered `500` with the database's error when the join table has a unique index. Restify for PHP answers that `500`, or adds a second join row without the index: `migrating-from-php.md` lists the difference.
+
+### MCP
+
+- A browser page on another origin may call the MCP server when the framework's CORS settings, `src/config/cors.rs`, list its origin (in `origins`, with `*` wildcards, or `origin_patterns`) and a pattern of `paths` covers the server's path, such as `mcp/*`. `Allowed::Any`, the framework's default, lists none, so the server still refuses every other site by default, as the MCP specification requires. `mcp.md` has a new section, "Calling the MCP server from a browser".
+
+### Documentation
+
+- `installation.md` says how to create the application, with `laravel new my-api --rust` or, without the Laravel CLI, a clone of the starter, and which Restify goes with which framework. The migration guide and the skill no longer say that Cargo moves the framework up or down on its own.
+- `authorization.md` lists the messages of a refused attach and sync, which are Restify for PHP's.
+- `mcp.md` says what `initialize` announces and what is served: resources and prompts are announced, as in PHP, and both lists are empty. 0.1.0's entry said PHP's lists are empty too, but PHP's resource list has one resource, `application-info.md`, which Rust doesn't serve. It also says that a list tool's page links name the MCP server's URL, as in PHP, so an agent pages with the `page` argument.
+- `authentication.md` shows the `meta.authorizedTo*` flags of the login and register answers, which are `false` even for an admin, and says to read permissions from the profile.
+- `filtering.md` shows a named advanced-filter function and its signature, and says that items may repeat a key.
+- `testing.md` shows the lines a new application's `src/testing.rs` needs to run its tests on a SQLite file of their own.
+
 ## [0.1.2] - 2026-12-04
 
 ### Testing
