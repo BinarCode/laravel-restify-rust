@@ -307,9 +307,11 @@ fn restify() -> Restify {
     Restify::new().repository::<BenchPosts>().repository::<TokenPosts>()
 }
 
+laravel::db::migrations!(fn migrations = "../example/database/migrations");
+
 fn main() -> ExitCode {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("../example/database/migrations"))
+        .with_migrations(migrations())
         .with_providers(|providers| {
             providers.add(Sanctum::<User>::new());
             providers.add(restify());

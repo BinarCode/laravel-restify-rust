@@ -13,6 +13,8 @@ use crate::models::{
     NoteRepository, PostRepository, TagRepository, TeamRepository, User, UserRepository, view_restify,
 };
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     configure_with(restify())
 }
@@ -21,7 +23,7 @@ pub fn configure() -> ApplicationBuilder {
 /// own passes `app::restify().repository::<Its>()`.
 pub fn configure_with(restify: Restify) -> ApplicationBuilder {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_providers(|providers| {
             // Accepts the Sanctum tokens of `personal_access_tokens`, as PHP's `auth:sanctum` does.
             providers.add(Sanctum::<User>::new());

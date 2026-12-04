@@ -18,7 +18,7 @@ import = ["laravel-restify/import"]
 
 [dependencies]
 # `minijinja` renders the framework's mail views, such as the password reset email.
-laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql", "minijinja"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql", "minijinja"] }
 laravel-restify = { path = "../restify", default-features = false, features = ["sanctum"] }
 hex = "0.4"
 serde = { version = "1", features = ["derive"] }
