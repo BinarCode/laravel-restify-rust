@@ -541,7 +541,7 @@
       <li>In the login answer, the <code>authorizedTo…</code> flags are those of a guest in Rust and of the logged-in user in PHP. After register, <code>is_admin</code> is <code>null</code> in PHP and <code>false</code> in Rust.</li>
       <li>A file field that gets a web address as text instead of a file: PHP saves the address, and Rust refuses it.</li>
     </ul>
-    <p>The move is also a faster application. A small project tracker was migrated this way and measured against its PHP original on 3 December 2026: the same data in SQLite on the same disk, a token on every request, 10 connections. PHP ran on nginx and php-fpm with opcache and production settings.</p>
+    <p>The move is also a faster application. A small project tracker was migrated this way and measured against its PHP original: the same data in SQLite on the same disk, a token on every request, 10 connections. PHP ran on nginx and php-fpm with opcache and production settings.</p>
     <table>
       <thead><tr><th scope="col">Request</th><th scope="col">PHP</th><th scope="col">Rust</th><th scope="col">Rust is</th></tr></thead>
       <tbody>
@@ -574,7 +574,7 @@
       <li><strong>Code.</strong> In the benchmark’s source, the list, show and create written by hand take 135 lines. The Restify repository takes 33 lines, and also serves update, delete, bulk requests and the MCP tools. Both use the same 11-line input struct.</li>
       <li><strong>Only what you use.</strong> The MCP server and the OpenAPI document are Cargo features. An application that doesn’t need one turns it off, and its code leaves the build.</li>
     </ul>
-    <p>Measured on 2 December 2026 in Docker Desktop on a Mac, with the load tool and the database on the same machine. The numbers mean something only as a comparison between the two sides, not as production figures. No difference smaller than the run-to-run noise is claimed. There are no measurements against Restify for PHP or against any other framework.</p>
+    <p>Measured in Docker Desktop on a Mac, with the load tool and the database on the same machine. The numbers mean something only as a comparison between the two sides, not as production figures. No difference smaller than the run-to-run noise is claimed. There are no measurements against Restify for PHP or against any other framework.</p>
     <p>The method and every measurement are in the benchmark’s write-up, <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md"><code>bench/README.md</code></a>.</p>
   </div>
 </section>

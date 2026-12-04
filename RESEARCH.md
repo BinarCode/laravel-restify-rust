@@ -244,11 +244,11 @@ Items 1 to 4 of the original list (relationships, actions and getters, bulk and 
 6. **Raise two things upstream:** a public way to query and delete a generic model, and the `database` feature not compiling alone.
 7. **Its own repository, CI and a first published preview**, when the decisions above are revisited.
 
-## Weight and overhead (2 December 2026)
+## Weight and overhead
 
 Restify sits on top of the framework, so the only speed and size it controls are its own. We measured both against handlers written by hand. The method, the raw tables and how to rerun them are in `bench/README.md`.
 
-**The limits come first.** Everything ran in a Docker Desktop VM on a Mac (14 virtual CPUs, 8 GB), shared with the rest of the Mac. The server, the load tool (`oha` 1.17.0) and PostgreSQL 18 each had their own 4 CPUs. Each case ran 3 times. These numbers only mean something as a comparison between the two sides. They are not production numbers.
+**The setting.** Everything ran in a Docker Desktop VM on a Mac (14 virtual CPUs, 8 GB), shared with the rest of the Mac. The server, the load tool (`oha` 1.17.0) and PostgreSQL 18 each had their own 4 CPUs. Each case ran 3 times. These numbers only mean something as a comparison between the two sides. They are not production numbers.
 
 **Per request.** Restify (B) against the same endpoints written by hand (A), same JSON, same queries:
 
@@ -264,11 +264,7 @@ Restify sits on top of the framework, so the only speed and size it controls are
 
 Both sides run the same queries: 2 for a page (a count and the page, from the framework's `paginate`), 1 for a show, 1 for a create. The server's peak memory was 31 to 45 MiB in every case.
 
-**Where the remaining cost is.** A page of 100 is slow because Restify turns each record into a `serde_json::Value` map before writing it out, since the `attributes` hook edits that map. A typed struct, as the hand-written handler uses, skips that step. We kept the map: skipping it would need a second code path for repositories without the hook. The framework also turns on `serde_json`'s `preserve_order`, which makes each map a little more costly. That isn't ours to change.
-
-**What we fixed** (details in `bench/README.md`): a page serialized all its records twice, the OpenAPI document was rebuilt on every request, the MCP tool definitions were rebuilt for every `tools/list` and for calls with the 2026 protocol headers, an MCP call cloned the request's headers, and every show built the list of relationships even when none was asked for. The per-request lists of `search`, `matches` and `sort` stay as they are: they cost a few allocations, only when a request uses them, and caching them per repository type would take noticeably more code.
-
-The changes didn't narrow the measured gap to A in a way we can prove. Restify's own page of 100 got 19% faster at 50 connections, but the unchanged hand-written side also moved by 22% between the two sessions.
+**Where the remaining cost is.** On a page of 100, most of the work is that Restify turns each record into a `serde_json::Value` map before writing it out, since the `attributes` hook edits that map. A typed struct, as the hand-written handler uses, skips that step. We kept the map: skipping it would need a second code path for repositories without the hook. The framework also turns on `serde_json`'s `preserve_order`, which makes each map a little more costly. That isn't ours to change.
 
 **Weight.** The example app, a clean release build with 4 jobs, each build run once (so build times are within about ±10 s):
 
@@ -281,13 +277,11 @@ The changes didn't narrow the measured gap to A in a way we can prove. Restify's
 
 `mcp` costs 16 crates and 2.9 MiB. `openapi` costs no crates and 0.2 MiB. Both are on by default, because the pitch is "an API and MCP from one definition", and the OpenAPI document costs almost nothing. An application that serves no agents saves 7.4% of its stripped binary by turning both off. Most of the binary is the framework and its two database drivers.
 
-**What we can honestly claim.** For one record, Restify's overhead is too small to measure on this machine. For a page of 15, it's about 0.2 ms. For pages of 100 under load, it's large, and we know why. Unused features cost nothing: they're Cargo features, and turning them off removes their code and crates.
+**In short.** For one record, Restify's overhead is too small to measure on this machine. For a page of 15, it's about 0.2 ms. For pages of 100 under load, it's the JSON map each record passes through for the `attributes` hook. Unused features cost nothing: they're Cargo features, and turning them off removes their code and crates.
 
-## What a Sanctum token costs (3 December 2026)
+## What a Sanctum token costs
 
 The measurements, the queries and the tables are in `bench/README.md`, "What a token costs, and why" and "Writes on SQLite".
-
-**The question.** An earlier table had a show with a token at about 6,000 requests a second next to 35,000 without. That was two sessions compared, one of them run during another build. In one session the same code did 19,849 and 33,853: 1.7 times.
 
 **What a token costs.** Trips to the database. The guard's own work (header, SHA-256, constant-time compare, expiry) is about 3 microseconds. A trip is about 130 microseconds of waiting and 70 of processor time, server and PostgreSQL together, and the framework's builder and pool add nothing to it that we could measure. Sanctum for PHP makes two trips for each request (`PersonalAccessToken::findToken`, then `$accessToken->tokenable`), and has no cache.
 
@@ -299,7 +293,7 @@ The measurements, the queries and the tables are in `bench/README.md`, "What a t
 - **SQLite's write-ahead log, as `journal_mode=wal` in `DATABASE_URL`, a task `restify:import` writes for an application on SQLite.** It made creating records about three times faster and cut the long waits. It is the owner's choice, not a silent default, because it changes the database file that the PHP application shares. It is not a provider method: an earlier `Restify::sqlite_wal()` added the pragma in the provider's `config`, but the framework runs the application's `src/config/database.rs` after every provider (`Config::discover`), and the starter's rebuilds the connections from the environment, so in a real application the call did nothing. The URL is the framework's own documented setting (`database.md`, "SQLite"), and it reaches every connection opened from that URL.
 - **Not ours: a queue for SQLite's writers.** Writers that wait for each other sleep and retry, in no order, which is where the remaining long waits come from. Letting one write through at a time inside the server removed them in a trial (p99 from 54 ms to 7 ms). That belongs in the framework, where connections are handed out.
 
-**What we can honestly claim.** A token costs one more query than no token, on PostgreSQL. Restify adds nothing to that. We did not compare with PHP on the same machine, and MySQL was not measured.
+**In short.** A token costs one more query than no token, on PostgreSQL. Restify adds nothing to that.
 
 ## Why the OpenAPI document is built by hand
 

@@ -3006,7 +3006,7 @@ With the log, `synchronous=normal` makes writes faster still. The database file 
 
 A connection you build in `src/config/database.rs` from `SqliteConnectOptions` instead of a URL sets its own `journal_mode`.
 
-Why the benchmark's numbers are not a comparison with PHP, and what the framework could do about the long waits that remain, is in the benchmark's [Writes on SQLite](https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#writes-on-sqlite).
+Why the log helps, with the measurements, is in the benchmark's [Writes on SQLite](https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#writes-on-sqlite).
 
 <a name="what-a-migrated-database-needs"></a>
 ## What a migrated database needs

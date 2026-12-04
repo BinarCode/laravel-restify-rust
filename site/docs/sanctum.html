@@ -251,7 +251,7 @@ Application::configure().with_config(|config, _| {
 </li></ul>
 <p>With the log, <code class="whole">synchronous=normal</code> makes writes faster still. The database file can't be damaged by it, but the last writes before a power cut or an operating system crash may be lost. Add it to the URL only if that is acceptable: <code>?mode=rwc&amp;journal_mode=wal&amp;synchronous=normal</code>.</p>
 <p>A connection you build in <code class="whole">src/config/database.rs</code> from <code class="whole">SqliteConnectOptions</code> instead of a URL sets its own <code class="whole">journal_mode</code>.</p>
-<p>Why the benchmark's numbers are not a comparison with PHP, and what the framework could do about the long waits that remain, is in the benchmark's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#writes-on-sqlite">Writes on SQLite</a>.</p>
+<p>Why the log helps, with the measurements, is in the benchmark's <a href="https://github.com/BinarCode/laravel-restify-rust/blob/main/bench/README.md#writes-on-sqlite">Writes on SQLite</a>.</p>
 <h2 id="what-a-migrated-database-needs">What a migrated database needs <a class="anchor" href="#what-a-migrated-database-needs" aria-label="Link to What a migrated database needs">#</a></h2>
 <p>The <code class="whole">personal_access_tokens</code> table, exactly as Sanctum's migration created it. The guard reads it with the query builder; there is no model to declare.</p>
 <p>The <code class="whole">tokenable_type</code> column must name your user model. PHP writes one of two things there:</p>
