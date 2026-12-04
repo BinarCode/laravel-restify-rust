@@ -195,7 +195,7 @@ def build_read() -> None:
         page,
         flags=re.S,
     )
-    old_origin = re.search(r'<link rel="canonical" href="(https?://[^/"]+)/', page)[1]
+    old_origin = re.search(r'<link rel="canonical" href="(https?://[^"]+)/read\.html"', page)[1]
     READ.write_text(page.replace(old_origin, ORIGIN))
     film = SITE / "index.html"
     film.write_text(film.read_text().replace(old_origin, ORIGIN))
