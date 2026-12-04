@@ -1768,7 +1768,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-restify"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "crc",
@@ -1789,7 +1789,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-restify-macros"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "proc-macro2",
  "quote",

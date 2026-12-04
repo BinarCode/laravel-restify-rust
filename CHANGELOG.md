@@ -6,9 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-04
+
 ### Testing
 
 - Tests on SQLite could fail at random before their first line, with "the SQLite database is locked" on `DELETE FROM refreshed_database`: a test could start on a database file while the test before it was still closing its connection to it, which `laravel-rust` 0.1.6 allows. The example app's `src/testing.rs` now makes each new connection wait for the old one, and the testing guide's new section "Testing on SQLite" shows how to do the same in your app.
+
+### Dependencies
+
+- `syn` 3 in `laravel-restify-macros`, `base64` 0.23 in `laravel-restify`.
 
 ## [0.1.1] - 2026-12-04
 
