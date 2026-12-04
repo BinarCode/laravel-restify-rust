@@ -132,6 +132,7 @@ As in Restify for PHP, there is no `last` link, a page link carries the page num
 | Status | When | Body |
 | --- | --- | --- |
 | `401` | The middleware found no user | `{ "message": "Unauthenticated." }` |
+| `403` | A request to the MCP server from a browser page on another origin that the CORS settings don't list for its path. See [MCP](mcp.md#calling-the-mcp-server-from-a-browser) | `{ "jsonrpc": "2.0", "error": { "code": -32600, "message": "The request's origin isn't allowed." } }` |
 | `403` | `authorize`, a policy, or the input's own check refused | `{ "message": "This action is unauthorized." }`, or another text of [Authorization](authorization.md#what-a-refusal-looks-like) |
 | `404` | No model has the key, or `query` leaves it out | `{ "message": "No query results for model [Post]." }` |
 | `404` | No action or getter has the key, or no route has the path | `{ "message": ".." }`, such as `Action not found.` |

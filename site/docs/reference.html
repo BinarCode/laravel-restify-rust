@@ -213,6 +213,7 @@
 <thead><tr><th scope="col">Status</th><th scope="col">When</th><th scope="col">Body</th></tr></thead>
 <tbody>
 <tr><td><code class="whole">401</code></td><td>The middleware found no user</td><td><code>{ "message": "Unauthenticated." }</code></td></tr>
+<tr><td><code class="whole">403</code></td><td>A request to the MCP server from a browser page on another origin that the CORS settings don't list for its path. See <a href="mcp.html#calling-the-mcp-server-from-a-browser">MCP</a></td><td><code>{ "jsonrpc": "2.0", "error": { "code": -32600, "message": "The request's origin isn't allowed." } }</code></td></tr>
 <tr><td><code class="whole">403</code></td><td><code class="whole">authorize</code>, a policy, or the input's own check refused</td><td><code>{ "message": "This action is unauthorized." }</code>, or another text of <a href="authorization.html#what-a-refusal-looks-like">Authorization</a></td></tr>
 <tr><td><code class="whole">404</code></td><td>No model has the key, or <code class="whole">query</code> leaves it out</td><td><code>{ "message": "No query results for model [Post]." }</code></td></tr>
 <tr><td><code class="whole">404</code></td><td>No action or getter has the key, or no route has the path</td><td><code class="whole">{ "message": ".." }</code>, such as <code class="whole">Action not found.</code></td></tr>

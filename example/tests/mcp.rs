@@ -7,6 +7,8 @@ mod common;
 use app::models::{ArticleRepository, EditPost, NewPost, Post, User};
 use common::Mcp;
 use laravel::auth::Authenticate;
+use laravel::config::cors::Allowed;
+use laravel::http::HeaderValue;
 use laravel::testing::TestRequest;
 use laravel::testing::prelude::*;
 use restify::auth::Sanctum;
@@ -330,6 +332,75 @@ async fn protocol_errors_are_json_rpc_errors(app: Application) -> laravel::Resul
         .message(rpc(1, "tools/list", json!({})))
         .await
         .assert_forbidden();
+
+    Ok(())
+}
+
+/// The example app, with `cors` letting `origins` call `paths`.
+fn cors_app(paths: &[&str], origins: Allowed<HeaderValue>) -> Application {
+    let paths: Vec<String> = paths.iter().map(|path| (*path).to_owned()).collect();
+    app::testing::configure()
+        .with_config(move |config, _| {
+            config.cors.paths = paths.clone();
+            config.cors.origins = origins.clone();
+        })
+        .create()
+}
+
+/// The framework's default origins, `Allowed::Any`, for the API and the MCP server.
+fn any_origin_app() -> Application {
+    cors_app(&["api/*", "mcp/*"], Allowed::Any)
+}
+
+/// The frontend's origin, listed for the API only.
+fn api_only_app() -> Application {
+    cors_app(&["api/*"], Allowed::only(["http://localhost:5173"]))
+}
+
+fn tools_from(app: &Application, origin: &str) -> TestRequest {
+    mcp(app).header("origin", origin).message(rpc(1, "tools/list", json!({})))
+}
+
+/// A browser page on another origin may call the server when the `cors` section names that origin
+/// for the server's path, as the page's own requests to the API need anyway. The example app's
+/// `src/config/cors.rs` lists `http://localhost:5173` and `https://*.example.org` for `mcp/*`.
+#[laravel::test]
+async fn a_page_on_an_origin_cors_lists_may_call_the_server(app: Application) -> laravel::Result<()> {
+    common::user("Taylor").await?;
+
+    for origin in ["http://localhost:5173", "https://app.example.org"] {
+        tools_from(&app, origin)
+            .await
+            .assert_ok()
+            .assert_json_path("result.tools.0.name", "global-search");
+    }
+    tools_from(&app, "https://evil.example")
+        .await
+        .assert_forbidden()
+        .assert_json(json!({ "error": { "code": -32600, "message": "The request's origin isn't allowed." } }));
+    // A client that isn't a browser sends no `Origin`.
+    mcp(&app).message(rpc(1, "tools/list", json!({}))).await.assert_ok();
+
+    Ok(())
+}
+
+/// `Allowed::Any`, the framework's default, names no origin, so the server still refuses every
+/// other site.
+#[laravel::test(app = any_origin_app)]
+async fn cors_that_allows_any_origin_does_not_open_the_server(app: Application) -> laravel::Result<()> {
+    common::user("Taylor").await?;
+
+    tools_from(&app, "http://localhost:5173").await.assert_forbidden();
+
+    Ok(())
+}
+
+/// An origin listed for other paths doesn't open the server.
+#[laravel::test(app = api_only_app)]
+async fn an_origin_cors_lists_for_other_paths_is_refused(app: Application) -> laravel::Result<()> {
+    common::user("Taylor").await?;
+
+    tools_from(&app, "http://localhost:5173").await.assert_forbidden();
 
     Ok(())
 }

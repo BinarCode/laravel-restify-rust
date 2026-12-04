@@ -106,6 +106,7 @@
         <li><a href="#when-a-call-fails">When a call fails</a></li>
         <li><a href="#behaviour-kept-from-restify-for-php">Behaviour kept from Restify for PHP</a></li>
         <li><a href="#connecting-an-agent">Connecting an agent</a></li>
+        <li><a href="#calling-the-mcp-server-from-a-browser">Calling the MCP server from a browser</a></li>
         <li><a href="#writing-for-agents">Writing for agents</a></li>
         <li><a href="#the-protocol">The protocol</a></li>
       </ul>
@@ -287,6 +288,29 @@
 <p>The server speaks Streamable HTTP. Point an MCP client at the application's URL and send the API token as a bearer token. For Claude Code:</p>
 <pre><code tabindex="0" class="language-shell"><span class="t-m">claude</span> mcp add <span class="t-c">--transport</span> http shop https://example.com/mcp/restify <span class="t-c">--header</span> <span class="t-s">"Authorization: Bearer &lt;token&gt;"</span></code></pre>
 <p>Change the path with <code>Restify::new().mcp("/mcp/shop")</code>, and turn the server off with <code class="whole">.without_mcp()</code>.</p>
+<h2 id="calling-the-mcp-server-from-a-browser">Calling the MCP server from a browser <a class="anchor" href="#calling-the-mcp-server-from-a-browser" aria-label="Link to Calling the MCP server from a browser">#</a></h2>
+<p>The server refuses a request whose <code class="whole">Origin</code> header names another site, with <code class="whole">403</code>, as the MCP specification requires of a Streamable HTTP server. A browser sends that header, so this protects a server on a developer's machine from a web page in their browser, which could otherwise reach it through DNS rebinding. Agents and other clients that aren't browsers send no <code class="whole">Origin</code>, and pass.</p>
+<p>The server's own origin passes: the scheme, host and port of the request, such as <code class="whole">https://example.com</code>. A page anywhere else, such as a frontend on <code class="whole">http://localhost:5173</code> calling an API on <code class="whole">http://localhost:8000</code>, gets:</p>
+<pre><code tabindex="0" class="language-json">{ <span class="t-p">"jsonrpc"</span>: <span class="t-s">"2.0"</span>, <span class="t-p">"error"</span>: { <span class="t-p">"code"</span>: -32600, <span class="t-p">"message"</span>: <span class="t-s">"The request's origin isn't allowed."</span> } }</code></pre>
+<p>To let your own frontend call the server, list its origin in the framework's CORS settings, <code class="whole">src/config/cors.rs</code>, and add the server's path to <code class="whole">paths</code>. The browser needs that anyway, for the preflight request it sends before a <code class="whole">POST</code> with <code>Content-Type: application/json</code>. The server accepts every origin that <code class="whole">origins</code> lists, with <code class="whole">*</code> as a wildcard, and every origin that <code class="whole">origin_patterns</code> matches, when a pattern of <code class="whole">paths</code> matches its path. The example app's <code class="whole">src/config/cors.rs</code> is the starter's, with <code class="whole">mcp/*</code> and two origins:</p>
+<pre><code tabindex="0" class="language-rust"><span class="t-k">use</span> laravel::config;
+<span class="t-k">use</span> laravel::config::cors::{Allowed, Cors};
+<span class="t-k">use</span> laravel::time::ToSpan;
+
+<span class="t-a">#[config::section]</span>
+<span class="t-k">fn</span> cors() -&gt; Cors {
+    Cors {
+        paths: <span class="t-a">vec!</span>[<span class="t-s">"api/*"</span>.to_owned(), <span class="t-s">"mcp/*"</span>.to_owned()],
+        methods: Allowed::Any,
+        origins: Allowed::only([<span class="t-s">"http://localhost:5173"</span>, <span class="t-s">"https://*.example.org"</span>]),
+        origin_patterns: Vec::new(),
+        headers: Allowed::Any,
+        exposed_headers: Vec::new(),
+        max_age: Some(0.seconds().into()),
+        credentials: false,
+    }
+}</code></pre>
+<p><code class="whole">Allowed::Any</code>, the framework's default, lists no origin, so it doesn't open the server: list each origin. An origin listed only for <code class="whole">api/*</code> doesn't open it either. Nothing else changes for those requests: the token, the middleware and <code class="whole">authorize</code> apply as for any client. The framework's guide on <a href="https://github.com/laravel/rust-framework/blob/0.x/docs/routing.md#cors">CORS</a> describes the section.</p>
 <h2 id="writing-for-agents">Writing for agents <a class="anchor" href="#writing-for-agents" aria-label="Link to Writing for agents">#</a></h2>
 <p>An agent knows only what the tools tell it. Three habits make a repository easy for an agent to use correctly:</p>
 <ul>
@@ -311,7 +335,7 @@
 </li>
 <li>A <code class="whole">2026-07-28</code> request must repeat its version, method and tool name in the <code class="whole">MCP-Protocol-Version</code>, <code class="whole">Mcp-Method</code> and <code class="whole">Mcp-Name</code> headers. A header that doesn't match the body is refused with <code class="whole">400</code> and error <code class="whole">-32020</code>.
 </li>
-<li>A request whose <code class="whole">Origin</code> header names another site is refused with <code class="whole">403</code>. This protects a server on a developer's machine from a web page in their browser.
+<li>A request whose <code class="whole">Origin</code> header names another site is refused with <code class="whole">403</code>, unless the framework's CORS settings list that origin for the server's path. See <a href="#calling-the-mcp-server-from-a-browser">Calling the MCP server from a browser</a>.
 </li>
 <li>An unknown tool, or one the user may not use, answers JSON-RPC error <code class="whole">-32602</code> with the message <code class="whole">Tool [name] not found.</code>, with HTTP status <code class="whole">200</code>. PHP sends the same error with status <code class="whole">400</code>. An unknown method answers <code class="whole">-32601</code>, with HTTP status <code class="whole">404</code> for a <code class="whole">2026-07-28</code> request.
 </li></ul>
