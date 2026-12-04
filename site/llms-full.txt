@@ -4091,6 +4091,7 @@ An MCP tool returns an error as a tool result with `isError: true`, in the words
 - [Testing authorization](#testing-authorization)
 - [Testing MCP tools](#testing-mcp-tools)
 - [Comparing with a PHP app](#comparing-with-a-php-app)
+- [Testing on SQLite](#testing-on-sqlite)
 - [What to test](#what-to-test)
 
 ## Introduction
@@ -4277,6 +4278,79 @@ The module has a few more helpers for recordings of a real application:
 The test file that `restify:import` writes uses each one its recordings need: see [Migrating from Restify for PHP](migrating-from-php.md#import).
 
 A failing test prints one line per difference, such as `/body/data/0/attributes/title: PHP "A", Rust "B"`, followed by both full answers. The exact comparison rules and the cassette format are in `oracle/README.md` of the [Restify for Rust repository](https://github.com/BinarCode/laravel-restify-rust), where this crate's own copy of the check lives (`example/tests/oracle_*.rs`).
+
+## Testing on SQLite
+
+With `refresh_database()`, each test borrows a copy of the database, a numbered file such as `storage/testing_1.sqlite`, and gives it back when it ends. In `laravel-rust` 0.1.6, a test gives its file back a moment before its connection to the file has closed. If the next test takes that file in that moment, it fails before its first line runs, at random and rarely, most often on a busy CI machine:
+
+```text
+the application failed to boot: booting `laravel::db::provider::DatabaseServiceProvider` failed: the SQLite database is locked by another connection's write, and the busy timeout passed. [..] (Connection: sqlite, Driver: SQLite, SQL: DELETE FROM refreshed_database WHERE fingerprint = ?)
+```
+
+Raising `busy_timeout` doesn't help: SQLite reports this kind of lock at once, without waiting. What helps is to make each new connection ask for the write lock first, with `BEGIN IMMEDIATE`. SQLite does wait for that request, until the previous test's connection has closed. Add it in `src/testing.rs` with `with_config`, only when the tests use SQLite, as the example app does:
+
+```rust
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+
+pub fn create() -> Application {
+    configure().create()
+}
+
+/// Tests run on SQLite unless `TEST_DATABASE_URL` names another database, such as PostgreSQL.
+pub fn configure() -> ApplicationBuilder {
+    configure_with(crate::restify())
+}
+
+/// [`configure`] with `restify` as the Restify provider, for a test with a repository of its own.
+pub fn configure_with(restify: restify::Restify) -> ApplicationBuilder {
+    let database =
+        std::env::var("TEST_DATABASE_URL").unwrap_or_else(|_| "sqlite://storage/testing.sqlite?mode=rwc".to_owned());
+    let connection = database.split(':').next().unwrap_or("sqlite").to_owned();
+
+    let sqlite = connection == "sqlite";
+
+    crate::configure_with(restify)
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([("APP_ENV", "testing"), ("APP_DEBUG", "true")])
+        .with_env("DB_CONNECTION", connection)
+        .with_env("DATABASE_URL", database)
+        .with_config(move |config, _| {
+            if sqlite {
+                wait_for_the_previous_test(config);
+            }
+        })
+        .refresh_database()
+}
+
+/// Make each new SQLite connection wait until the test that used the database file before it
+/// has really closed its connection.
+///
+/// Each test borrows a database file, a "slot", and writes in a transaction that never commits.
+/// When a test ends, the framework (`laravel-rust` 0.1.6) gives the slot back before that
+/// connection has closed: SQLx closes it on a thread of its own a moment later. If the next test
+/// takes the slot in that moment, its boot reads the slot and then deletes a row from it. SQLite
+/// can't make a connection that has already read wait for another connection's write lock, so the
+/// delete fails at once with "database is locked", whatever the busy timeout. It happened on CI,
+/// on a busy machine.
+///
+/// `BEGIN IMMEDIATE` asks for the write lock before the connection reads anything, and SQLite
+/// waits for that one through the busy timeout (5 seconds by default), until the old connection
+/// closes and rolls back. The empty transaction then commits, so the test's own transaction
+/// begins as usual. Remove this when the framework closes a slot's connections before giving it
+/// back.
+fn wait_for_the_previous_test(config: &mut laravel::config::Config) {
+    let database = config.section_mut::<laravel::config::database::Database>();
+    let name = database.default.clone();
+    if let Some(connection) = database.connections.get_mut(&name) {
+        connection
+            .init_sql
+            .push(laravel::db::sqlx::SqlStr::from_static("BEGIN IMMEDIATE; COMMIT"));
+    }
+}
+```
+
+The statement only waits; it changes nothing in the database. You can remove it once the framework closes a test's connection before it gives the file back.
 
 ## What to test
 
@@ -4850,6 +4924,10 @@ The column's type has no `Property::parse`, so no filter value could ever equal 
 **"The posts getter `stats` takes input"**
 
 A getter answers `GET`, which has no body to send input in. Set its `type Input = restify::NoInput`, or list it in `actions` instead.
+
+**A test on SQLite fails at random, before its first line, with "the SQLite database is locked by another connection's write" and `SQL: DELETE FROM refreshed_database`**
+
+The test started while the test before it was still closing its connection to the same test database. The cause is in `laravel-rust` 0.1.6, not in your test. Make each new test connection wait for the old one, as [Testing on SQLite](testing.md#testing-on-sqlite) shows.
 
 ## Import errors
 

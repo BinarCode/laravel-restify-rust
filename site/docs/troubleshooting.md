@@ -409,6 +409,10 @@ The column's type has no `Property::parse`, so no filter value could ever equal 
 
 A getter answers `GET`, which has no body to send input in. Set its `type Input = restify::NoInput`, or list it in `actions` instead.
 
+**A test on SQLite fails at random, before its first line, with "the SQLite database is locked by another connection's write" and `SQL: DELETE FROM refreshed_database`**
+
+The test started while the test before it was still closing its connection to the same test database. The cause is in `laravel-rust` 0.1.6, not in your test. Make each new test connection wait for the old one, as [Testing on SQLite](testing.md#testing-on-sqlite) shows.
+
 ## Import errors
 
 `restify:import` checks the whole manifest before it writes anything. Each of these errors means nothing was written.
